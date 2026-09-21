@@ -17,8 +17,13 @@
 - **Open-text identification**: raw text visible only to editor+ staff without identity columns; public sees reviewed themes. Reviewers must not infer affiliation, voting intention, ethnicity or religion.
 - **Coercion / eligibility**: participation and answers never affect NGAAF, bursaries, services or benefits. Stated in consent, footer, landing, methodology and registration UI.
 - **Retention**: 24-month default (`app_settings.retention_months`); deletion requests processed by admins with audit entries.
+- **AI processing (Groq, optional)**: outbound payloads are limited to response text (with obvious phone/email/ID patterns scrubbed locally in `lib/ai/pii.ts`) plus the fixed theme taxonomy or already-suppressed theme counts. Never voter identity, digests, ward, consent timestamps or registration data. AI output is advisory: theme suggestions and moderation flags are stored per-response in service-role-only tables (`ai_suggestions`, `moderation_flags`) and never alter public content. Every AI call is audited and metered against a daily budget; without `GROQ_API_KEY` no outbound AI call can occur.
 
 ## Recorded trade-offs
 - Local-dev has no trustworthy remote IP (Next dev server); rate limiting still applies per browser digest + a `no-ip` bucket. Production on Netlify uses the edge-authored header gated on the `NETLIFY` runtime marker (see `lib/network.ts`).
 - Answer inserts clean up the parent submission on partial failure (no partial completed poll), with DB UNIQUE constraints as the race guard.
-- Audit writes are best-effort (never break primary flow); DB trigger keeps `audit_log` append-only.
+- Audit writes are best-effort (never break primary flow); DB trigger keeps `audit_log` append-only. Failures are surfaced as structured `console.error` lines (`lib/observability.ts`) so an audit outage is visible in Netlify function logs rather than silent.
+- Poll editing after responses exist is block-and-version: a poll's questions are frozen once responses exist (results must mean what they said), and admins create a versioned draft copy via `POST /api/admin/polls/[id]/version` instead of editing in place.
+- Dark mode follows `prefers-color-scheme` (media query, no JS/toggle); light remains the designed default and civic-green stays the constant accent.
+- Bilingual support covers UI chrome + consent notice (English/Kiswahili); DB-stored poll content stays in its authored language. Full i18n deferred deliberately.
+- Logging redacts identity-shaped keys (IP, digest, voter, email, phone, token…) before serialization, so a caller mistake cannot leak PII into function logs; no third-party observability SDK is bundled.

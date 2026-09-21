@@ -1,4 +1,5 @@
 import { createSupabaseServiceClient } from "./supabase-server";
+import { logError } from "./observability";
 
 export async function writeAudit(entry: {
   actorUserId?: string | null;
@@ -9,16 +10,21 @@ export async function writeAudit(entry: {
 }) {
   try {
     const sb = await createSupabaseServiceClient();
-    await sb.from("audit_log").insert({
+    const { error } = await sb.from("audit_log").insert({
       actor_user_id: entry.actorUserId ?? null,
       action: entry.action,
       entity: entry.entity,
       entity_id: entry.entityId ?? "",
       details: entry.details ?? {},
     });
-  } catch {
-    // Audit must never break the primary flow; failures are intentionally silent
-    // here but the route should still return success. DB trigger keeps log append-only.
+    // Audit must never break the primary flow. Failures are surfaced as a
+    // structured log line (visible in Netlify function logs) instead of being
+    // silently swallowed — an invisible audit outage is an operational risk.
+    if (error) {
+      logError("audit.write_failed", error.message, { action: entry.action, entity: entry.entity });
+    }
+  } catch (err) {
+    logError("audit.write_failed", err, { action: entry.action, entity: entry.entity });
   }
 }
 

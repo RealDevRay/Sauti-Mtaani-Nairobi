@@ -1,34 +1,29 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { NAIROBI_CONSTITUENCIES, AGE_BANDS, GENDERS } from "@/lib/nairobi-wards";
+import { AGE_BANDS, GENDERS } from "@/lib/nairobi-wards";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { WardCombobox } from "@/components/WardCombobox";
+import { Spinner } from "@/components/Spinner";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const [lang] = useLang();
   const [ward, setWard] = useState("");
-  const [search, setSearch] = useState("");
   const [ageBand, setAgeBand] = useState("");
   const [gender, setGender] = useState("");
   const [firstName, setFirstName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return NAIROBI_CONSTITUENCIES.map((c) => ({
-      ...c,
-      wards: c.wards.filter(
-        (w) => !q || w.name.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-      ),
-    })).filter((c) => c.wards.length > 0);
-  }, [search]);
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!ward) return setError("Please select your ward.");
-    if (!ageBand) return setError("Please select your age band.");
-    if (!gender) return setError("Please select your gender.");
+    if (!ward) return setError(t(lang, "register.errWard"));
+    if (!ageBand) return setError(t(lang, "register.errAge"));
+    if (!gender) return setError(t(lang, "register.errGender"));
     setBusy(true);
     try {
       const voterUuid = localStorage.getItem("smn_voter") ?? crypto.randomUUID();
@@ -36,7 +31,13 @@ export default function RegisterPage() {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ voterUuid, wardSlug: ward, ageBand, gender, firstName: firstName.trim() || undefined }),
+        body: JSON.stringify({
+          voterUuid,
+          wardSlug: ward,
+          ageBand,
+          gender,
+          firstName: firstName.trim() || undefined,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -47,7 +48,7 @@ export default function RegisterPage() {
       document.cookie = `smn_voter=${voterUuid}; path=/; max-age=31536000; samesite=lax`;
       router.push("/polls");
     } catch {
-      setError("Network error. Please try again.");
+      setError(t(lang, "register.errNetwork"));
     } finally {
       setBusy(false);
     }
@@ -55,44 +56,35 @@ export default function RegisterPage() {
 
   return (
     <form onSubmit={submit} className="card space-y-5">
-      <h1 className="text-2xl font-extrabold text-nairobi-deep">Register (first time)</h1>
-      <p className="text-sm text-muted-stone">
-        We only ask for ward, age band and gender. No surname, ID, phone, email or address.
-      </p>
+      <LanguageToggle />
+      <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">
+        {t(lang, "register.heading")}
+      </h1>
+      <p className="text-sm text-muted-stone">{t(lang, "register.sub")}</p>
 
-      <div>
-        <label htmlFor="ward-search" className="label">Find your ward</label>
-        <input
-          id="ward-search"
-          className="input"
-          placeholder="Type to search, e.g. Kangemi…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <label htmlFor="ward" className="label">Ward *</label>
-        <select id="ward" className="input" value={ward} onChange={(e) => setWard(e.target.value)} required>
-          <option value="">— Select ward —</option>
-          {filtered.map((c) => (
-            <optgroup key={c.slug} label={c.name}>
-              {c.wards.map((w) => (
-                <option key={w.slug} value={w.slug}>
-                  {w.name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </div>
+      {/* Type-ahead combobox: 100+ wards grouped under 17 constituencies is painful
+          to scroll in a native <select> on the phones most residents use. */}
+      <WardCombobox value={ward} onChange={setWard} invalid={error === t(lang, "register.errWard")} />
 
       <fieldset>
-        <legend className="label">Age band *</legend>
+        <legend className="label">{t(lang, "register.ageLegend")} *</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {AGE_BANDS.map((a) => (
-            <label key={a} className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${ageBand === a ? "border-civic-green bg-civic-green/5" : "border-stone-300"}`}>
-              <input type="radio" name="age" value={a} checked={ageBand === a} onChange={() => setAgeBand(a)} className="h-5 w-5 accent-[#1F6B52]" required />
+            <label
+              key={a}
+              className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${
+                ageBand === a ? "border-civic-green bg-civic-green/5" : "border-stone-300"
+              }`}
+            >
+              <input
+                type="radio"
+                name="age"
+                value={a}
+                checked={ageBand === a}
+                onChange={() => setAgeBand(a)}
+                className="h-5 w-5 accent-[#1F6B52]"
+                required
+              />
               {a}
             </label>
           ))}
@@ -100,11 +92,24 @@ export default function RegisterPage() {
       </fieldset>
 
       <fieldset>
-        <legend className="label">Gender *</legend>
+        <legend className="label">{t(lang, "register.genderLegend")} *</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {GENDERS.map((g) => (
-            <label key={g} className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${gender === g ? "border-civic-green bg-civic-green/5" : "border-stone-300"}`}>
-              <input type="radio" name="gender" value={g} checked={gender === g} onChange={() => setGender(g)} className="h-5 w-5 accent-[#1F6B52]" required />
+            <label
+              key={g}
+              className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${
+                gender === g ? "border-civic-green bg-civic-green/5" : "border-stone-300"
+              }`}
+            >
+              <input
+                type="radio"
+                name="gender"
+                value={g}
+                checked={gender === g}
+                onChange={() => setGender(g)}
+                className="h-5 w-5 accent-[#1F6B52]"
+                required
+              />
               {g}
             </label>
           ))}
@@ -112,7 +117,9 @@ export default function RegisterPage() {
       </fieldset>
 
       <div>
-        <label htmlFor="fname" className="label">First name (optional)</label>
+        <label htmlFor="fname" className="label">
+          {t(lang, "register.firstName")}
+        </label>
         <input
           id="fname"
           className="input"
@@ -121,15 +128,17 @@ export default function RegisterPage() {
           maxLength={60}
           autoComplete="given-name"
         />
-        <p className="mt-1 text-xs text-muted-stone">
-          Optional. Never shown publicly. Used only where necessary to address you respectfully.
-        </p>
+        <p className="mt-1 text-xs text-muted-stone">{t(lang, "register.firstNameNote")}</p>
       </div>
 
-      {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-red-700">
+          {error}
+        </p>
+      )}
 
       <button type="submit" disabled={busy} className="btn-primary w-full">
-        {busy ? "Saving…" : "Save and view polls"}
+        {busy ? <Spinner label={t(lang, "register.saving")} /> : t(lang, "register.submit")}
       </button>
     </form>
   );

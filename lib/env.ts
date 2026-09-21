@@ -17,6 +17,12 @@ const envSchema = z.object({
   ANTI_ABUSE_MAX_PER_HOUR: z.coerce.number().int().positive().default(10),
   ALERT_VOTE_COUNT: z.coerce.number().int().positive().optional(),
   ALERT_WINDOW_MINUTES: z.coerce.number().int().positive().optional(),
+  // --- Groq AI assist (server-only; optional and fully degradable) ---
+  // These must NEVER be exposed with a NEXT_PUBLIC_ prefix.
+  GROQ_API_KEY: z.string().min(1).optional(),
+  GROQ_BASE_URL: z.string().url().optional(),
+  GROQ_TIMEOUT_MS: z.coerce.number().int().positive().max(60000).default(8000),
+  AI_MAX_CALLS_PER_DAY: z.coerce.number().int().positive().max(10000).default(200),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -47,4 +53,32 @@ export function isSupabaseConfigured(): boolean {
 
 export function isServiceRoleConfigured(): boolean {
   return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+/**
+ * True when the Groq API key is present. AI features are additive: when this is
+ * false every AI surface degrades to fully-manual staff tagging (mirroring the
+ * existing "Supabase not configured" fallback pattern) and no network call is made.
+ */
+export function isGroqConfigured(): boolean {
+  return Boolean(process.env.GROQ_API_KEY);
+}
+
+/** Guardrail ceiling for AI calls in a rolling 24h window. */
+export function aiDailyCallBudget(): number {
+  return getEnv().AI_MAX_CALLS_PER_DAY;
+}
+
+/** Timeout applied to every outbound AI request. */
+export function aiRequestTimeoutMs(): number {
+  return getEnv().GROQ_TIMEOUT_MS;
+}
+
+/** Alert defaults are shipped with sane values so production cannot be silently misconfigured. */
+export function alertVoteCount(): number {
+  return getEnv().ALERT_VOTE_COUNT ?? 50;
+}
+
+export function alertWindowMinutes(): number {
+  return getEnv().ALERT_WINDOW_MINUTES ?? 10;
 }

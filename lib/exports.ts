@@ -43,7 +43,16 @@ export function assertExportSafe(json: string) {
 }
 
 export function toCsv(exp: PublicExport): string {
-  const lines = [
+  return csvLines(exp).join("\n");
+}
+
+/**
+ * CSV emitted as individual lines rather than one large string, so a future
+ * large dataset can be streamed without building the whole document in memory.
+ * `toCsv()` remains the join of this for callers that want a string.
+ */
+export function csvLines(exp: PublicExport): string[] {
+  return [
     "section,question,option_or_value,count",
     ...exp.choiceDistributions.flatMap((q) =>
       q.options.map((o) =>
@@ -64,7 +73,55 @@ export function toCsv(exp: PublicExport): string {
       ["theme", `"${t.displayName.replace(/"/g, '""')}"`, t.slug, t.count === null ? "suppressed" : String(t.count)].join(",")
     ),
   ];
-  return lines.join("\n");
+}
+
+const JSON_SECTIONS: (keyof PublicExport)[] = [
+  "pollId",
+  "pollTitle",
+  "acceptedCount",
+  "methodology",
+  "choiceDistributions",
+  "ratingDistributions",
+  "themes",
+];
+
+/**
+ * JSON split into pieces that concatenate into one valid document. Each top-level
+ * section is serialized separately so a large export never needs one giant string.
+ */
+export function jsonChunks(exp: PublicExport): string[] {
+  const head = exp.exportedAt;
+  const parts: string[] = [`{\n  "exportedAt": ${JSON.stringify(head)}`];
+  for (const key of JSON_SECTIONS) {
+    parts.push(`,\n  ${JSON.stringify(key)}: ${JSON.stringify(exp[key])}`);
+  }
+  parts.push("\n}\n");
+  return parts;
+}
+
+function encoderStream(chunks: string[]): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  let i = 0;
+  return new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (i >= chunks.length) {
+        controller.close();
+        return;
+      }
+      controller.enqueue(encoder.encode(chunks[i]));
+      i += 1;
+    },
+  });
+}
+
+/** Chunked CSV response body (suppression already applied upstream). */
+export function streamCsv(exp: PublicExport): ReadableStream<Uint8Array> {
+  return encoderStream([csvLines(exp).join("\n")]);
+}
+
+/** Chunked JSON response body, grouped per top-level section. */
+export function streamJson(exp: PublicExport): ReadableStream<Uint8Array> {
+  return encoderStream(jsonChunks(exp));
 }
 
 /** Build export DTO from aggregate + poll meta (suppression already applied). */

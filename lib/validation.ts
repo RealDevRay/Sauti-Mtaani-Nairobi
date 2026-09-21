@@ -70,6 +70,75 @@ export const pollCreateSchema = z.object({
   isPerennial: z.boolean().default(false),
 });
 
+// ---------- Poll authoring (all five question types) ----------
+// Mirrors lib/polls-authoring.ts validateDraft(); the server copy is authoritative.
+
+export const questionTypeSchema = z.enum([
+  "single_choice",
+  "multi_choice",
+  "star_rating",
+  "emoji_scale",
+  "open_text",
+]);
+
+const requiresOptions = (type: z.infer<typeof questionTypeSchema>) =>
+  type === "single_choice" || type === "multi_choice";
+
+export const authoringQuestionSchema = z
+  .object({
+    type: questionTypeSchema,
+    prompt: z.string().min(5).max(500),
+    isRequired: z.boolean().default(false),
+    maxChoices: z.number().int().min(1).max(20).nullable().optional().default(null),
+    allowOther: z.boolean().default(false),
+    options: z.array(z.object({ label: z.string().min(1).max(120) }).strict()).max(20).default([]),
+  })
+  .strict()
+  .superRefine((q, ctx) => {
+    const needs = requiresOptions(q.type);
+    if (needs && q.options.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["options"],
+        message: "Choice questions need at least 2 options",
+      });
+    }
+    if (!needs && q.options.length > 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["options"],
+        message: "This question type takes no options",
+      });
+    }
+    if (q.type !== "multi_choice" && q.maxChoices !== null && q.maxChoices !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["maxChoices"],
+        message: "Only multiple choice accepts maxChoices",
+      });
+    }
+    if (q.type === "multi_choice" && q.maxChoices && q.maxChoices > Math.max(q.options.length, 1)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["maxChoices"],
+        message: "maxChoices cannot exceed the number of options",
+      });
+    }
+    if (!needs && q.allowOther) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["allowOther"],
+        message: "Only choice questions can allow other",
+      });
+    }
+  });
+
+export const pollCreateWithQuestionsSchema = pollCreateSchema
+  .extend({ questions: z.array(authoringQuestionSchema).min(1).max(20) })
+  .strict();
+
+export type AuthoringQuestionInput = z.infer<typeof authoringQuestionSchema>;
+
 export const deletionRequestSchema = z.object({
   voterUuid: z.string().uuid(),
   reason: z.string().max(500).optional().default(""),

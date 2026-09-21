@@ -5,6 +5,41 @@ export function suppressSmallCell(n: number, threshold = 10): number | null {
   return n < threshold ? null : n;
 }
 
+function isoDay(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/**
+ * Bucket submissions into a fixed, gap-free daily series ending today.
+ * Used only for the staff trend sparkline — identity columns are never selected.
+ * Exported (and injectable `now`) so it can be unit-tested deterministically.
+ */
+export function buildDailyTrend(
+  rows: { submitted_at: string }[],
+  days = 7,
+  now: Date = new Date()
+): { day: string; n: number }[] {
+  const total = Math.max(1, days);
+  const base = new Date(now.getTime());
+  base.setHours(0, 0, 0, 0);
+  const keys: string[] = [];
+  for (let i = total - 1; i >= 0; i--) {
+    const d = new Date(base.getTime());
+    d.setDate(d.getDate() - i);
+    keys.push(isoDay(d));
+  }
+  const counts = new Map<string, number>(keys.map((k) => [k, 0]));
+  for (const r of rows ?? []) {
+    const parsed = new Date(r.submitted_at);
+    if (Number.isNaN(parsed.getTime())) continue;
+    const key = isoDay(parsed);
+    if (counts.has(key)) counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return keys.map((k) => ({ day: k, n: counts.get(k) ?? 0 }));
+}
+
 export interface ChoiceCount {
   questionId: string;
   optionId: string;

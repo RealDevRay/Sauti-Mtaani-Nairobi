@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      # Build/typecheck placeholders only — never real secrets. The salts must be
+      # >= 16 chars so lib/env.ts validation behaves exactly as in production.
+      IP_HASH_SALT: ci-ip-hash-salt-0123456789abcdef
+      FINGERPRINT_HASH_SALT: ci-fingerprint-salt-0123456789abcdef
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit + route integration tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build

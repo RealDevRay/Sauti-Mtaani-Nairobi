@@ -2,6 +2,7 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import type { Poll } from "@/lib/polls";
 import type { PollAggregate } from "@/lib/aggregates";
+import { SuppressionNote, SuppressedValue } from "./SuppressionNote";
 
 // Accessible, non-partisan categorical palette (never party colors for sentiment).
 const PALETTE = ["#1F6B52", "#3A8FB7", "#7A6C5D", "#B08968", "#5C6B73", "#9DB4A0", "#C4B299", "#6D7C6E", "#8FA998", "#D6CFC2"];
@@ -49,10 +50,12 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
                   <ul className="mt-2 space-y-1 text-sm">
                     {data.map((d) => (
                       <li key={d.full}>
-                        {d.full}: <strong>{d.value === null ? "suppressed (<10)" : d.value}</strong>
+                        {d.full}:{" "}
+                        <strong>{d.value === null ? <SuppressedValue /> : d.value}</strong>
                       </li>
                     ))}
                   </ul>
+                  {suppressed > 0 && <SuppressionNote className="mt-2" />}
                   <p className="sr-only">
                     Chart summary for {q.prompt}:{" "}
                     {data.map((d) => `${d.full} ${d.value ?? "suppressed"}`).join("; ")}.
@@ -69,6 +72,7 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
             );
             return { name: String(v), value: found?.suppressed ?? null, color: PALETTE[i % PALETTE.length] };
           });
+          const suppressed = data.filter((d) => d.value === null).length;
           return (
             <section key={q.id} className="card" aria-label={q.prompt}>
               <h2 className="font-bold text-nairobi-deep">{q.prompt}</h2>
@@ -88,9 +92,12 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
               </div>
               <ul className="mt-2 space-y-1 text-sm">
                 {data.map((d) => (
-                  <li key={d.name}>Rating {d.name}: <strong>{d.value === null ? "suppressed (<10)" : d.value}</strong></li>
+                  <li key={d.name}>
+                    Rating {d.name}: <strong>{d.value === null ? <SuppressedValue /> : d.value}</strong>
+                  </li>
                 ))}
               </ul>
+              {suppressed > 0 && <SuppressionNote className="mt-2" />}
             </section>
           );
         }
@@ -103,9 +110,12 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
             <ul className="mt-2 space-y-1 text-sm">
               {aggregate.themes.length === 0 && <li>No reviewed themes yet.</li>}
               {aggregate.themes.map((t) => (
-                <li key={t.slug}>{t.displayName}: <strong>{t.n === null ? "suppressed (<10)" : t.n}</strong></li>
+                <li key={t.slug}>
+                  {t.displayName}: <strong>{t.n === null ? <SuppressedValue /> : t.n}</strong>
+                </li>
               ))}
             </ul>
+            {aggregate.themes.some((t) => t.n === null) && <SuppressionNote className="mt-2" />}
           </section>
         );
       })}
@@ -115,11 +125,12 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
         <ul className="mt-2 space-y-1 text-sm">
           {aggregate.demographicBreakdown.map((d, i) => (
             <li key={i}>
-              {d.dimension}: {d.key} — <strong>{d.n === null ? "suppressed (<10)" : d.n}</strong>
+              {d.dimension}: {d.key} — <strong>{d.n === null ? <SuppressedValue /> : d.n}</strong>
             </li>
           ))}
           {aggregate.demographicBreakdown.length === 0 && <li>No breakdown available yet.</li>}
         </ul>
+        {aggregate.demographicBreakdown.some((d) => d.n === null) && <SuppressionNote className="mt-2" />}
       </section>
     </div>
   );

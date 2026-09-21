@@ -17,7 +17,7 @@ npm run dev                        # http://localhost:3000
 ## Supabase setup
 
 1. Create a project at https://supabase.com.
-2. In the SQL editor, run `supabase/migrations/001_init.sql`, then `supabase/seed.sql`.
+2. In the SQL editor, run `supabase/migrations/001_init.sql`, then `supabase/migrations/002_ai_assist.sql` (optional AI-assist tables), then `supabase/seed.sql`.
 3. Enable **Email** auth provider (magic links). No SMS needed.
 4. Create your first staff row manually (service-role / SQL editor):
    ```sql
@@ -38,6 +38,38 @@ npm run dev                        # http://localhost:3000
 | `npm test` | Vitest unit tests |
 | `npm run build` | Production build (also the Netlify build command) |
 
+CI (`.github/workflows/ci.yml`) gates every PR on typecheck + lint + tests + build.
+
+## AI assist (optional, Groq)
+
+Fully optional. With no `GROQ_API_KEY` set, every feature below degrades to manual
+staff work and no network call is made:
+
+- **Theme suggestions** (`/admin/review` → "Suggest themes (AI)"): `openai/gpt-oss-20b`
+  classifies a response against the fixed theme taxonomy. Suggestions are advisory
+  chips — nothing is tagged until a staff user saves, so `assigned_by` always stays
+  a real staff user.
+- **Content pre-filter** (`gpt-oss-safeguard-20b` plus a deterministic offline
+  heuristic): flags possible personal details / abuse / threats for reviewers.
+  Advisory only — it never changes what the public sees.
+- **Briefing notes** (`llama-3.3-70b-versatile`): staff-only summaries built from
+  already-suppressed theme counts.
+
+Privacy guardrails: only the response text (with obvious phone/email/ID patterns
+scrubbed locally first) and the theme taxonomy ever leave the server; never voter
+identity, digests or registration data. A rolling daily call budget
+(`AI_MAX_CALLS_PER_DAY`) is metered from `audit_log`, and every AI call is audited.
+Scheduled pre-filtering: `POST /api/cron/moderation` with `authorization: Bearer $CRON_SECRET`
+(fails closed when the secret is unset).
+
+## Localisation
+
+The interface chrome and the consent notice are bilingual (English / Kiswahili) via
+`lib/i18n.ts` and `lib/consent.ts`; the preference is stored in localStorage and
+never sent to the server. Poll prompts/options are stored in the database and stay
+in the language staff authored them — full content i18n is deliberately deferred.
+
+
 ## Netlify deployment (only production target)
 
 Netlify's native Next.js support applies its OpenNext-based adapter automatically —
@@ -48,23 +80,25 @@ no adapter package, `wrangler.toml`, or worker configuration in this repo.
 3. Configure the required environment variables in Netlify (see `.env.local.example`;
    server secrets via Netlify environment variables, never `NEXT_PUBLIC_*`).
 4. Deploy (`npm run build`, pinned in `netlify.toml` with Node 22).
-5. Inspect Netlify build/function logs.
+5. Inspect Netlify build/function logs (application logs are structured single-line
+   JSON via `lib/observability.ts`, with identity-shaped keys redacted).
 6. Verify `/api/health`, the public voting flow and `/admin` on the deployed URL.
 
 ## Structure
 
 - `app/` — public resident flow (landing, consent, register, polls, results, privacy, methodology, delete-data) + `/admin` staff area + `/api` routes.
-- `components/` — header/footer, poll form (receipts, validation), charts (admin/result bundles only, dynamically loaded).
-- `lib/` — env validation, wards, validation (Zod), anti-abuse digests, Netlify trusted-IP utility (`network.ts`), submission service, aggregates with suppression, exports DTOs, audit/staff helpers.
-- `supabase/migrations/001_init.sql` — schema + RLS + views + defaults.
+- `components/` — header/footer, poll form (receipts, validation, progress, bilingual), ward combobox, charts (dynamically loaded, admin/result bundles only), AI-assist review UI.
+- `lib/` — env validation, wards + ward search, i18n, validation (Zod), anti-abuse digests, Netlify trusted-IP utility (`network.ts`), submission service, poll authoring + poll-form logic, aggregates with suppression + trend bucketing, exports DTOs + streaming, audit/staff helpers, structured logging (`observability.ts`), `ai/` (Groq client, PII scrubbing, theme suggestion, moderation, summary, guardrails).
+- `supabase/migrations/001_init.sql` — schema + RLS + views + defaults. `002_ai_assist.sql` — optional AI-assist tables (RLS on, no public policies, service-role only).
 - `supabase/seed.sql` — deterministic polls A–D.
-- `tests/` — vitest: duplicate matrix, suppression 9/10/11, validation, exports, wards/rate-limit, Netlify boundary.
+- `tests/` — vitest: duplicate matrix, suppression 9/10/11, validation, exports + streaming, wards/rate-limit, Netlify boundary, AI prompt/PII/degradation, authoring, i18n, observability redaction, trend bucketing, poll-form logic.
 - `netlify.toml` — build command + Node pin (framework auto-detection handles the rest).
-- `.github/workflows/health.yml` — 6-hour `/api/health` check (does not guarantee free-tier availability).
+- `.github/workflows/ci.yml` — typecheck + lint + tests + build gate. `health.yml` — 6-hour `/api/health` check (does not guarantee free-tier availability).
 
 ## Troubleshooting
 
 - **Supabase not configured**: public pages render from the built-in seed fallback; mutations return a clear error or offline-accept for registration preview.
+- **AI assist unavailable**: confirm `GROQ_API_KEY` is set server-side and `supabase/migrations/002_ai_assist.sql` has been applied; the review page states this explicitly instead of failing silently.
 - **Magic link not arriving**: check Supabase Auth → Email provider + SMTP limits; confirm redirect URL includes `/admin`.
 - **Build fails on Netlify**: confirm Node 22 (see `netlify.toml` and `.nvmrc`), clear build cache and retry; check function logs for missing env vars.
 - **RLS errors**: all resident writes go through service-role server routes; anon has SELECT only on live/closed polls, questions, options, consent versions and themes.

@@ -30,5 +30,10 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Admin pages for redirect/session UX, and the admin API routes because their
+  // handlers authenticate with cookie-based Supabase sessions: refreshing the
+  // session at the edge keeps long-lived staff sessions working without each
+  // route having to re-implement refresh logic. Public API routes stay unmatched
+  // (they are unauthenticated by design and must not pay this cost).
+  matcher: ["/admin/:path*", "/api/admin/:path*"],
 };

@@ -6,6 +6,9 @@ const config: Config = {
     "./components/**/*.{ts,tsx}",
     "./lib/**/*.{ts,tsx}",
   ],
+  // Follows the device setting rather than a manual toggle: residents on phones
+  // with system dark mode get a dark surface automatically (no flash, no JS).
+  darkMode: "media",
   theme: {
     extend: {
       colors: {

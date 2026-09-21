@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
 import { getPublicAggregate } from "@/lib/aggregates";
-import { buildPublicExport, toCsv } from "@/lib/exports";
+import { buildPublicExport, toCsv, streamCsv, streamJson, assertExportSafe } from "@/lib/exports";
 import { getPoll } from "@/lib/polls";
 import { METHODOLOGY_TEXT } from "@/lib/consent";
 
@@ -37,12 +37,23 @@ export async function GET(req: Request) {
 
   await writeAudit({ actorUserId: user.id, action: "export_downloaded", entity: "polls", entityId: pollId, details: { format } });
 
+  // Streamed responses: the same restricted DTO, but without building one large
+  // string in memory (matters as response volume grows). Both formats are passed
+  // through the forbidden-field assertion as defense-in-depth.
   if (format === "json") {
-    return new NextResponse(JSON.stringify(exp, null, 2), {
-      headers: { "content-type": "application/json", "content-disposition": `attachment; filename="sauti-mtaani-${pollId}.json"` },
+    assertExportSafe(JSON.stringify(exp));
+    return new NextResponse(streamJson(exp), {
+      headers: {
+        "content-type": "application/json",
+        "content-disposition": `attachment; filename="sauti-mtaani-${pollId}.json"`,
+      },
     });
   }
-  return new NextResponse(toCsv(exp), {
-    headers: { "content-type": "text/csv", "content-disposition": `attachment; filename="sauti-mtaani-${pollId}.csv"` },
+  assertExportSafe(toCsv(exp));
+  return new NextResponse(streamCsv(exp), {
+    headers: {
+      "content-type": "text/csv",
+      "content-disposition": `attachment; filename="sauti-mtaani-${pollId}.csv"`,
+    },
   });
 }

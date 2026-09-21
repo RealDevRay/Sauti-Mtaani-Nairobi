@@ -1,4 +1,5 @@
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
+import { alertVoteCount, alertWindowMinutes } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,15 @@ export default async function AnomaliesPage() {
     }
   } catch { /* preview */ }
 
-  const alertCount = Number(process.env.ALERT_VOTE_COUNT ?? 50);
+  // Sane in-code defaults (mirrored in .env.local.example) so an unset value can
+  // never silently disable the signal.
+  let alertCount = 50;
+  let alertWindow = 10;
+  try {
+    alertCount = alertVoteCount();
+    alertWindow = alertWindowMinutes();
+  } catch { /* invalid env: keep the safe defaults above */ }
+
   const showAlert = events.some((e) => e.n >= alertCount);
 
   return (
@@ -25,11 +34,15 @@ export default async function AnomaliesPage() {
       <h1 className="text-2xl font-extrabold text-nairobi-deep">Anomaly panel</h1>
       {showAlert ? (
         <p role="alert" className="card border-l-4 border-l-office-orange font-bold">
-          Unusual activity detected — concentrated submission activity in the last 7 days.
-          This is a coordinated-activity signal, not proven fraud.
+          Unusual activity detected — a signal type reached {alertCount} or more events in the last
+          7 days (window threshold: {alertWindow} minutes). This is a coordinated-activity signal,
+          not proven fraud.
         </p>
       ) : (
-        <p className="card text-sm">No unusual-activity signal at current thresholds (last 7 days).</p>
+        <p className="card text-sm">
+          No unusual-activity signal at current thresholds ({alertCount} events / {alertWindow} min,
+          last 7 days). Most deployments will legitimately show zero here.
+        </p>
       )}
       <div className="card">
         <p className="text-sm">Submissions with shared-network / repeat signal: <strong>{flagged}</strong></p>
@@ -37,13 +50,19 @@ export default async function AnomaliesPage() {
           {events.map((e) => (
             <li key={e.event_type}>{e.event_type}: <strong>{e.n}</strong></li>
           ))}
-          {events.length === 0 && <li className="text-muted-stone">No events recorded.</li>}
+          {events.length === 0 && (
+            <li className="text-muted-stone">
+              No security events recorded in this window. Nothing needs your attention.
+            </li>
+          )}
         </ul>
       </div>
       <p className="card text-xs text-muted-stone">
         Aggregate signals only. Raw network identifiers and browser digests are never shown
-        to staff.
+        to staff. A signal here never removes a resident&apos;s submission and never affects any
+        programme or benefit.
       </p>
     </div>
   );
 }
+

@@ -7,15 +7,23 @@
 - **Staff misuse**: role separation (viewer/editor/admin), server-side checks on every admin route, append-only audit, exports via DTOs.
 
 ## Boundaries & secrets
-- `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`, `FINGERPRINT_HASH_SALT`, `CRON_SECRET` are server-only; never `NEXT_PUBLIC_*`. Validated in `lib/env.ts`.
+- `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`, `FINGERPRINT_HASH_SALT`, `CRON_SECRET`, `GROQ_API_KEY` are server-only; never `NEXT_PUBLIC_*`. Validated in `lib/env.ts`.
 - Security headers set in `next.config.mjs` (nosniff, restrictive referrer, DENY framing).
 - Error states never expose stack traces, SQL, salts, digests or secrets.
+- Structured logging (`lib/observability.ts`) redacts identity-shaped keys (IP, digest, voter, name, email, phone, token, salt…) before serialization and emits single-line JSON — a caller mistake cannot leak PII into function logs.
 
 ## RLS summary (`supabase/migrations/001_init.sql`)
 - anon/authenticated SELECT: polls (live/closed), questions/options of visible polls, consent versions, themes.
 - `staff_profiles`: authenticated users read only their own row.
 - Everything else: no client policies → service-role server layer only.
 - Aggregate views (`v_poll_accepted_counts`, `v_choice_counts`, `v_rating_counts`) structurally exclude identity/security columns.
+- `002_ai_assist.sql` adds `ai_suggestions` / `moderation_flags` with RLS enabled and **no** client policies: reachable only through service-role server routes.
+
+## AI assist boundary (optional, Groq)
+- Outbound payloads are bounded to: response text (locally scrubbed of obvious phone/email/ID patterns via `lib/ai/pii.ts`) + the fixed theme taxonomy, or already-suppressed theme counts. Never voter identity, digests, ward, consent timestamps or registration data.
+- AI is advisory by construction: the suggestion endpoint performs no DB writes; tags are written only by `POST /api/admin/themes` with a staff session (so `assigned_by` is a real staff user).
+- Guardrails: one cached suggestion row per response (idempotent — refreshes never re-call the provider), a rolling 24h call budget metered from `audit_log`, per-request timeout, and moderation that can never remove a heuristic-found signal.
+- The cron pre-filter (`/api/cron/moderation`) fails closed: no `CRON_SECRET` configured → 501, no work, so it can never act as an unauthenticated cost amplifier.
 
 ## Anti-abuse & rate limiting
 - 10 attempts / IP digest / rolling 60 min (configurable via `ANTI_ABUSE_MAX_PER_HOUR`).

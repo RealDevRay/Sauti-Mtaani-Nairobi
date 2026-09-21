@@ -3,6 +3,17 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Poll } from "@/lib/polls";
 import { uaFamilyOf, screenClassOf } from "@/lib/browser-client";
+import {
+  buildAnswers,
+  orderedQuestions,
+  pollProgress,
+  requiredValidationError,
+  type AnswerDraftState,
+} from "@/lib/poll-form-logic";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
+import { LanguageToggle } from "./LanguageToggle";
+import { Spinner } from "./Spinner";
 
 const EMOJI = [
   { v: 1, e: "😞", label: "Very dissatisfied" },
@@ -18,12 +29,11 @@ function receiptKey(pollId: string) {
 
 export function PollForm({ poll }: { poll: Poll }) {
   const router = useRouter();
+  const [lang] = useLang();
   const [already, setAlready] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [choices, setChoices] = useState<Record<string, string[]>>({});
-  const [ratings, setRatings] = useState<Record<string, number>>({});
-  const [texts, setTexts] = useState<Record<string, string>>({});
+  const [draft, setDraft] = useState<AnswerDraftState>({ choices: {}, ratings: {}, texts: {} });
 
   useEffect(() => {
     try {
@@ -44,29 +54,35 @@ export function PollForm({ poll }: { poll: Poll }) {
     } catch { /* ignore */ }
   }, [poll.id]);
 
+  const questions = useMemo(() => orderedQuestions(poll.questions), [poll.questions]);
+  const progress = useMemo(() => pollProgress(questions, draft), [questions, draft]);
+
   const charCounts = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const [k, v] of Object.entries(texts)) m[k] = [...v].length;
+    for (const [k, v] of Object.entries(draft.texts)) m[k] = [...v].length;
     return m;
-  }, [texts]);
+  }, [draft.texts]);
+
+  function updateChoice(qid: string, updater: (cur: string[]) => string[]) {
+    setDraft((d) => ({ ...d, choices: { ...d.choices, [qid]: updater(d.choices[qid] ?? []) } }));
+  }
+
+  function setRating(qid: string, value: number) {
+    setDraft((d) => ({ ...d, ratings: { ...d.ratings, [qid]: value } }));
+  }
+
+  function setText(qid: string, value: string) {
+    setDraft((d) => ({ ...d, texts: { ...d.texts, [qid]: value.slice(0, 600) } }));
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    // Required validation (client mirrors server rules)
-    for (const q of poll.questions) {
-      if (!q.isRequired) continue;
-      if (q.type === "single_choice" || q.type === "multi_choice") {
-        if ((choices[q.id] ?? []).length === 0) {
-          setError(`Please answer: ${q.prompt}`);
-          return;
-        }
-      } else if (q.type === "star_rating" || q.type === "emoji_scale") {
-        if (!ratings[q.id]) {
-          setError(`Please answer: ${q.prompt}`);
-          return;
-        }
-      }
+    // Client mirror of the server's required-coverage rule (server stays authoritative).
+    const blocking = requiredValidationError(questions, draft);
+    if (blocking) {
+      setError(t(lang, "poll.requiredError", { prompt: blocking.prompt }));
+      return;
     }
     setSubmitting(true);
     try {
@@ -81,24 +97,6 @@ export function PollForm({ poll }: { poll: Poll }) {
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? "unknown",
         language: navigator.language ?? "en",
       };
-      const answers: unknown[] = [];
-      for (const q of poll.questions) {
-        if (q.type === "single_choice" || q.type === "multi_choice") {
-          const ids = choices[q.id] ?? [];
-          if (ids.length === 0 && !q.isRequired) continue;
-          answers.push({ questionId: q.id, optionIds: ids });
-        } else if (q.type === "star_rating" || q.type === "emoji_scale") {
-          if (!ratings[q.id]) {
-            if (!q.isRequired) continue;
-          } else {
-            answers.push({ questionId: q.id, ratingValue: ratings[q.id] });
-          }
-        } else {
-          const t = (texts[q.id] ?? "").trim();
-          if (!t && !q.isRequired) continue;
-          answers.push({ questionId: q.id, textValue: t });
-        }
-      }
       const res = await fetch("/api/submissions", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -106,7 +104,7 @@ export function PollForm({ poll }: { poll: Poll }) {
           pollId: poll.id,
           voterUuid,
           browserSignal: signal,
-          answers,
+          answers: buildAnswers(questions, draft),
           receiptExists: Boolean(localStorage.getItem(receiptKey(poll.id))),
         }),
       });
@@ -152,10 +150,12 @@ export function PollForm({ poll }: { poll: Poll }) {
   if (already) {
     return (
       <div className="card" role="status">
-        <h1 className="text-xl font-bold text-nairobi-deep">Already participated</h1>
-        <p className="mt-2">Thank you. This browser shows that you have already participated in this poll.</p>
+        <h1 className="text-xl font-bold text-nairobi-deep dark:text-warm-sand">
+          {t(lang, "poll.alreadyTitle")}
+        </h1>
+        <p className="mt-2">{t(lang, "poll.alreadyBody")}</p>
         <a href={`/results/${poll.id}`} className="btn-primary mt-4">
-          View live results
+          {t(lang, "poll.alreadyLink")}
         </a>
       </div>
     );
@@ -163,134 +163,183 @@ export function PollForm({ poll }: { poll: Poll }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate={false}>
+      <LanguageToggle />
+
       {poll.intro && (
         <div className="card border-l-4 border-l-ngaaf-pink text-sm leading-relaxed">{poll.intro}</div>
       )}
-      {poll.questions
-        .slice()
-        .sort((a, b) => a.displayOrder - b.displayOrder)
-        .map((q, qi) => (
-          <fieldset key={q.id} className="card">
-            <legend className="font-bold text-nairobi-deep">
-              <span className="mr-2 inline-block rounded-full bg-nairobi-deep px-2 py-0.5 text-xs text-white">
-                {qi + 1}
-              </span>
-              {q.prompt}
-              {q.isRequired && <span aria-hidden="true"> *</span>}
-            </legend>
 
-            {(q.type === "single_choice" || q.type === "multi_choice") && (
-              <div className="mt-3 space-y-2" role={q.type === "single_choice" ? "radiogroup" : "group"} aria-label={q.prompt}>
-                {q.options.map((o) => {
-                  const checked = (choices[q.id] ?? []).includes(o.id);
-                  return (
-                    <label
-                      key={o.id}
-                      className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border p-3 text-[15px] ${checked ? "border-civic-green bg-civic-green/5" : "border-stone-300"}`}
-                    >
-                      <input
-                        type={q.type === "single_choice" ? "radio" : "checkbox"}
-                        name={q.id}
-                        value={o.id}
-                        checked={checked}
-                        onChange={() => {
-                          setChoices((prev) => {
-                            if (q.type === "single_choice") return { ...prev, [q.id]: [o.id] };
-                            const cur = prev[q.id] ?? [];
-                            const next = cur.includes(o.id)
-                              ? cur.filter((x) => x !== o.id)
-                              : [...cur, o.id];
-                            if (q.maxChoices && next.length > q.maxChoices) return prev;
-                            // "None of these" exclusivity
-                            const isNone = (id: string) =>
-                              q.options.find((x) => x.id === id)?.label.toLowerCase() === "none of these";
-                            if (next.some(isNone) && next.length > 1) {
-                              return { ...prev, [q.id]: isNone(o.id) ? [o.id] : next.filter((x) => !isNone(x)) };
-                            }
-                            return { ...prev, [q.id]: next };
-                          });
-                        }}
-                        className="h-5 w-5 accent-[#1F6B52]"
-                        required={q.isRequired && (choices[q.id] ?? []).length === 0}
-                      />
-                      {o.label}
-                    </label>
-                  );
-                })}
-                {q.maxChoices && <p className="text-xs text-muted-stone">Select up to {q.maxChoices}.</p>}
-              </div>
-            )}
+      <div className="card space-y-2" aria-labelledby="poll-progress-label">
+        <p id="poll-progress-label" className="text-sm font-semibold">
+          {t(lang, "poll.progressLabel")}
+        </p>
+        <div
+          className="h-2 w-full overflow-hidden rounded-full bg-warm-sand dark:bg-white/10"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={progress.total}
+          aria-valuenow={progress.answered}
+          aria-labelledby="poll-progress-label"
+        >
+          <div className="h-2 rounded-full bg-civic-green" style={{ width: `${progress.percent}%` }} />
+        </div>
+        <p aria-live="polite" className="text-sm text-muted-stone">
+          {t(lang, "poll.progress", { answered: progress.answered, total: progress.total })}
+          {progress.allRequiredAnswered ? ` — ${t(lang, "poll.progressComplete")}` : ""}
+        </p>
+        {progress.requiredTotal < progress.total && (
+          <p className="text-xs text-muted-stone">{t(lang, "poll.optionalHint")}</p>
+        )}
+      </div>
 
-            {q.type === "star_rating" && (
-              <div className="mt-3 flex gap-2" role="radiogroup" aria-label={`${q.prompt} (1 to 5 stars)`}>
-                {[1, 2, 3, 4, 5].map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    role="radio"
-                    aria-checked={ratings[q.id] === v}
-                    aria-label={`${v} star${v > 1 ? "s" : ""}`}
-                    onClick={() => setRatings((p) => ({ ...p, [q.id]: v }))}
-                    className={`min-h-[48px] min-w-[48px] rounded-lg border text-xl ${ratings[q.id] && v <= ratings[q.id] ? "border-office-orange bg-office-orange/10" : "border-stone-300"}`}
+
+      {questions.map((q, qi) => (
+        <fieldset key={q.id} className="card">
+          <legend className="font-bold text-nairobi-deep dark:text-warm-sand">
+            <span className="mr-2 inline-block rounded-full bg-nairobi-deep px-2 py-0.5 text-xs text-white">
+              {qi + 1}
+            </span>
+            {q.prompt}
+            <span className="ml-2 text-xs font-normal text-muted-stone">
+              {q.isRequired
+                ? `(${t(lang, "common.required")})`
+                : `(${t(lang, "common.optional")}) — ${t(lang, "common.optionalLong")}`}
+            </span>
+          </legend>
+
+          {(q.type === "single_choice" || q.type === "multi_choice") && (
+            <div
+              className="mt-3 space-y-2"
+              role={q.type === "single_choice" ? "radiogroup" : "group"}
+              aria-label={q.prompt}
+            >
+              {q.options.map((o) => {
+                const checked = (draft.choices[q.id] ?? []).includes(o.id);
+                return (
+                  <label
+                    key={o.id}
+                    className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border p-3 text-[15px] ${
+                      checked ? "border-civic-green bg-civic-green/5" : "border-stone-300"
+                    }`}
                   >
-                    ★
-                  </button>
-                ))}
-              </div>
-            )}
+                    <input
+                      type={q.type === "single_choice" ? "radio" : "checkbox"}
+                      name={q.id}
+                      value={o.id}
+                      checked={checked}
+                      onChange={() => {
+                        updateChoice(q.id, (cur) => {
+                          if (q.type === "single_choice") return [o.id];
+                          const next = cur.includes(o.id)
+                            ? cur.filter((x) => x !== o.id)
+                            : [...cur, o.id];
+                          if (q.maxChoices && next.length > q.maxChoices) return cur;
+                          // "None of these" exclusivity
+                          const isNone = (id: string) =>
+                            q.options.find((x) => x.id === id)?.label.toLowerCase() === "none of these";
+                          if (next.some(isNone) && next.length > 1) {
+                            return isNone(o.id) ? [o.id] : next.filter((x) => !isNone(x));
+                          }
+                          return next;
+                        });
+                      }}
+                      className="h-5 w-5 accent-[#1F6B52]"
+                    />
+                    {o.label}
+                  </label>
+                );
+              })}
+              {q.maxChoices && <p className="text-xs text-muted-stone">Select up to {q.maxChoices}.</p>}
+            </div>
+          )}
 
-            {q.type === "emoji_scale" && (
-              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={q.prompt}>
-                {EMOJI.map((m) => (
-                  <button
-                    key={m.v}
-                    type="button"
-                    role="radio"
-                    aria-checked={ratings[q.id] === m.v}
-                    aria-label={`${m.label} (${m.v} of 5)`}
-                    title={m.label}
-                    onClick={() => setRatings((p) => ({ ...p, [q.id]: m.v }))}
-                    className={`min-h-[56px] min-w-[56px] rounded-lg border p-2 text-2xl ${ratings[q.id] === m.v ? "border-civic-green bg-civic-green/10" : "border-stone-300"}`}
-                  >
-                    {m.e}
-                    <span className="block text-[10px] text-muted-stone">{m.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+          {q.type === "star_rating" && (
+            <div
+              className="mt-3 flex flex-wrap gap-3"
+              role="radiogroup"
+              aria-label={`${q.prompt} (1 to 5 stars)`}
+            >
+              {[1, 2, 3, 4, 5].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={draft.ratings[q.id] === v}
+                  aria-label={`${v} star${v > 1 ? "s" : ""}`}
+                  onClick={() => setRating(q.id, v)}
+                  className={`min-h-[48px] min-w-[48px] rounded-lg border text-xl ${
+                    draft.ratings[q.id] && v <= draft.ratings[q.id]
+                      ? "border-office-orange bg-office-orange/10"
+                      : "border-stone-300"
+                  }`}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+          )}
 
-            {q.type === "open_text" && (
-              <div className="mt-3">
-                <label htmlFor={`t-${q.id}`} className="sr-only">{q.prompt}</label>
-                <textarea
-                  id={`t-${q.id}`}
-                  className="input min-h-[120px]"
-                  maxLength={600}
-                  value={texts[q.id] ?? ""}
-                  onChange={(e) => setTexts((p) => ({ ...p, [q.id]: e.target.value.slice(0, 600) }))}
-                  placeholder="Type your answer (max 500 characters)…"
-                  aria-describedby={`c-${q.id}`}
-                />
-                <p id={`c-${q.id}`} className="mt-1 text-xs text-muted-stone">
-                  {(charCounts[q.id] ?? 0)} / 500 characters. Never include your name, phone or address.
-                </p>
-              </div>
-            )}
-          </fieldset>
-        ))}
+          {q.type === "emoji_scale" && (
+            <div className="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label={q.prompt}>
+              {EMOJI.map((m) => (
+                <button
+                  key={m.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={draft.ratings[q.id] === m.v}
+                  aria-label={`${m.label} (${m.v} of 5)`}
+                  title={m.label}
+                  onClick={() => setRating(q.id, m.v)}
+                  className={`min-h-[56px] min-w-[56px] rounded-lg border p-2 text-2xl ${
+                    draft.ratings[q.id] === m.v
+                      ? "border-civic-green bg-civic-green/10"
+                      : "border-stone-300"
+                  }`}
+                >
+                  {m.e}
+                  <span className="block text-[10px] text-muted-stone">{m.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+
+
+          {q.type === "open_text" && (
+            <div className="mt-3">
+              <label htmlFor={`t-${q.id}`} className="sr-only">
+                {q.prompt}
+              </label>
+              <textarea
+                id={`t-${q.id}`}
+                className="input min-h-[120px]"
+                maxLength={600}
+                value={draft.texts[q.id] ?? ""}
+                onChange={(e) => setText(q.id, e.target.value)}
+                placeholder="Type your answer (max 500 characters)…"
+                aria-describedby={`c-${q.id}`}
+              />
+              <p id={`c-${q.id}`} className="mt-1 text-xs text-muted-stone">
+                {charCounts[q.id] ?? 0} / 500 characters. Never include your name, phone or address.
+              </p>
+            </div>
+          )}
+        </fieldset>
+      ))}
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800">
+        <div
+          role="alert"
+          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800"
+        >
           {error}
         </div>
       )}
 
       <button type="submit" disabled={submitting} className="btn-primary w-full">
-        {submitting ? "Submitting…" : "Submit answers"}
+        {submitting ? <Spinner label={t(lang, "poll.submitting")} /> : t(lang, "poll.submit")}
       </button>
-      <p className="text-center text-xs text-muted-stone">
-        One submission per browser per poll. Clearing storage does not bypass duplicate detection.
-      </p>
+      <p className="text-center text-xs text-muted-stone">{t(lang, "poll.receiptNote")}</p>
     </form>
   );
 }
