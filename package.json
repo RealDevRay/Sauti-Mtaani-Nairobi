@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Sauti Mtaani Nairobi — Official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County)",
+  "overrides": {
+    "is-core-module": "2.16.1"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,8 +16,7 @@
     "test:watch": "vitest",
     "db:typecheck": "echo \"Apply supabase/migrations/001_init.sql in Supabase SQL editor, then verify RLS\""
   },
-  "dependencies": {
-    "@supabase/ssr": "^0.5.2",
+  "dependencies": {    "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.45.0",
     "next": "14.2.18",
     "react": "^18.3.1",
