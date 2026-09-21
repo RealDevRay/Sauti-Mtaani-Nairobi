@@ -47,7 +47,7 @@ no adapter package, `wrangler.toml`, or worker configuration in this repo.
 2. Connect/import the repository in Netlify (framework auto-detection picks Next.js).
 3. Configure the required environment variables in Netlify (see `.env.local.example`;
    server secrets via Netlify environment variables, never `NEXT_PUBLIC_*`).
-4. Deploy (`npm run build`, pinned in `netlify.toml` with Node 20).
+4. Deploy (`npm run build`, pinned in `netlify.toml` with Node 22).
 5. Inspect Netlify build/function logs.
 6. Verify `/api/health`, the public voting flow and `/admin` on the deployed URL.
 
@@ -66,5 +66,5 @@ no adapter package, `wrangler.toml`, or worker configuration in this repo.
 
 - **Supabase not configured**: public pages render from the built-in seed fallback; mutations return a clear error or offline-accept for registration preview.
 - **Magic link not arriving**: check Supabase Auth → Email provider + SMTP limits; confirm redirect URL includes `/admin`.
-- **Build fails on Netlify**: confirm Node 20 (see `netlify.toml`), clear build cache and retry; check function logs for missing env vars.
+- **Build fails on Netlify**: confirm Node 22 (see `netlify.toml` and `.nvmrc`), clear build cache and retry; check function logs for missing env vars.
 - **RLS errors**: all resident writes go through service-role server routes; anon has SELECT only on live/closed polls, questions, options, consent versions and themes.
