@@ -1,0 +1,16 @@
+name: health-check
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check /api/health
+        run: |
+          URL="${HEALTH_URL:-https://sauti-mtaani-nairobi.netlify.app/api/health}"
+          echo "Checking $URL (set HEALTH_URL secret to override; this check does not guarantee exemption from third-party inactivity/free-tier policies)"
+          curl -fsS --max-time 30 "$URL"

@@ -1,0 +1,137 @@
+import { createSupabaseServiceClient } from "./supabase-server";
+
+/** Small-cell suppression: cells below threshold are hidden. */
+export function suppressSmallCell(n: number, threshold = 10): number | null {
+  return n < threshold ? null : n;
+}
+
+export interface ChoiceCount {
+  questionId: string;
+  optionId: string;
+  n: number;
+}
+export interface RatingCount {
+  questionId: string;
+  ratingValue: number;
+  n: number;
+}
+
+export interface PollAggregate {
+  pollId: string;
+  acceptedCount: number;
+  choiceCounts: (ChoiceCount & { suppressed: number | null })[];
+  ratingCounts: (RatingCount & { suppressed: number | null })[];
+  demographicBreakdown: {
+    dimension: "ward" | "age_band" | "gender" | "constituency";
+    key: string;
+    n: number | null;
+  }[];
+  themes: { slug: string; displayName: string; n: number | null }[];
+}
+
+/**
+ * Build a privacy-safe aggregate for public display.
+ * All suppression is applied here (API boundary), never only in React.
+ * Raw open-text answers are NEVER included.
+ */
+export async function getPublicAggregate(
+  pollId: string,
+  threshold = 10
+): Promise<PollAggregate | null> {
+  const sb = await createSupabaseServiceClient();
+
+  const { data: poll } = await sb
+    .from("polls")
+    .select("id")
+    .eq("id", pollId)
+    .in("status", ["live", "closed"])
+    .single();
+  if (!poll) return null;
+
+  const { count: acceptedCount } = await sb
+    .from("poll_submissions")
+    .select("id", { count: "exact", head: true })
+    .eq("poll_id", pollId);
+
+  const { data: choiceRows } = await sb.from("v_choice_counts").select("*");
+  const { data: ratingRows } = await sb.from("v_rating_counts").select("*");
+
+  // Demographic snapshots (ward / age / gender) from submissions only.
+  const { data: subs } = await sb
+    .from("poll_submissions")
+    .select("ward_slug, age_band, gender")
+    .eq("poll_id", pollId)
+    .limit(5000);
+
+  const tally = (getKey: (s: { ward_slug: string; age_band: string; gender: string }) => { dim: PollAggregate["demographicBreakdown"][number]["dimension"]; key: string }) => {
+    const m = new Map<string, { dim: PollAggregate["demographicBreakdown"][number]["dimension"]; n: number }>();
+    for (const s of (subs as { ward_slug: string; age_band: string; gender: string }[] | null) ?? []) {
+      const { dim, key } = getKey(s);
+      const e = m.get(key) ?? { dim, n: 0 };
+      e.n += 1;
+      m.set(key, e);
+    }
+    return [...m.entries()].map(([key, v]) => ({
+      dimension: v.dim,
+      key,
+      n: suppressSmallCell(v.n, threshold),
+    }));
+  };
+
+  const demographicBreakdown = [
+    ...tally((s) => ({ dim: "ward", key: s.ward_slug })),
+    ...tally((s) => ({ dim: "age_band", key: s.age_band })),
+    ...tally((s) => ({ dim: "gender", key: s.gender })),
+  ];
+
+  // Staff-reviewed aggregate text themes only (never raw text).
+  const { data: themeRows } = await sb
+    .from("response_theme_assignments")
+    .select("theme_id, responses!inner(question_id, submission_id, poll_submissions!inner(poll_id)), open_text_themes!inner(slug, display_name)")
+    .eq("responses.poll_submissions.poll_id", pollId)
+    .limit(5000);
+
+  const themeTally = new Map<string, { displayName: string; n: number }>();
+  for (const r of (themeRows as unknown as { theme_id: string; open_text_themes: { slug: string; display_name: string } }[] | null) ?? []) {
+    const slug = r.open_text_themes.slug;
+    const e = themeTally.get(slug) ?? { displayName: r.open_text_themes.display_name, n: 0 };
+    e.n += 1;
+    themeTally.set(slug, e);
+  }
+  const themes = [...themeTally.entries()].map(([slug, v]) => ({
+    slug,
+    displayName: v.displayName,
+    n: suppressSmallCell(v.n, threshold),
+  }));
+
+  // Filter choice/rating rows to this poll's questions
+  const { data: qids } = await sb.from("questions").select("id").eq("poll_id", pollId);
+  const qset = new Set(((qids as { id: string }[] | null) ?? []).map((q) => q.id));
+
+  const choiceCounts = (((choiceRows as unknown as { question_id: string; option_id: string; n: number }[] | null) ?? [])
+    .filter((r) => qset.has(r.question_id))
+    .map((r) => ({
+      questionId: r.question_id,
+      optionId: r.option_id,
+      n: r.n,
+      suppressed: suppressSmallCell(Number(r.n), threshold),
+    })));
+
+  const ratingCounts = (((ratingRows as unknown as { question_id: string; rating_value: number; n: number }[] | null) ?? [])
+    .filter((r) => qset.has(r.question_id))
+    .map((r) => ({
+      questionId: r.question_id,
+      ratingValue: r.rating_value,
+      n: Number(r.n),
+      suppressed: suppressSmallCell(Number(r.n), threshold),
+    })));
+
+  return {
+    pollId,
+    acceptedCount: acceptedCount ?? 0,
+    choiceCounts,
+    ratingCounts,
+    demographicBreakdown,
+    themes,
+  };
+}

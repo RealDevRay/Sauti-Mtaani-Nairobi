@@ -1,0 +1,8 @@
+# Netlify production deployment (only production target).
+# Next.js framework auto-detection applies the OpenNext-based Next.js runtime
+# automatically — no adapter package or worker configuration required here.
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"

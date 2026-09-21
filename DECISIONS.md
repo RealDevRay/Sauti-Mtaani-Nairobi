@@ -1,0 +1,24 @@
+# DECISIONS.md
+
+## Architecture choices
+1. **Next.js 14 App Router + Server Components/Actions** for minimal public JS; Recharts dynamically imported (`ssr:false`) so the voting flow stays lean.
+2. **Supabase Postgres + RLS**: anon SELECT only on published content; all mutations via service-role server routes with Zod validation and server-side role checks.
+3. **Duplicate mitigation is described honestly** as mitigation, never "one person one vote".
+4. **Ward list**: IEBC-structure-based slugs across 17 constituencies; codes are local slugs, NOT official IEBC numeric codes. Verify against the IEBC gazette before official use (see `lib/nairobi-wards.ts`).
+5. **No photo of the office holder**: none supplied; header uses text identity only.
+6. **System font stack** (no external font latency); brand tokens in `tailwind.config.ts`.
+7. **Unconfigured-backend fallback**: public pages render from `SEED_POLLS` so the product is reviewable without credentials; writes fail safely with clear messages.
+
+## DPIA-style review
+- **Re-identification / small cells**: public minimum cell = 10, enforced in `lib/aggregates.ts` (API boundary). Demographic tallies computed server-side from snapshots; raw text never published — only staff-reviewed aggregate themes.
+- **Network-derived identifiers**: only `SHA-256(normalized_ip + salt)` persisted; raw IP exists transiently (Netlify trusted request context only, via `extractTrustedClientIp` in `lib/network.ts`) and is never logged/stored. `X-Forwarded-For` and similar headers are never trusted.
+- **Browser signals**: deliberately coarse (UA family, screen class, timezone, language); no canvas/WebGL/audio/font/plugin enumeration. Salted/hashed server-side; raw components never persisted.
+- **Shared networks**: IP-only match with a different browser digest is allowed and flagged (`shared_network_or_repeat_ip` → `resubmission_suspected=true`), so cyber-cafés / shared Wi-Fi are not disenfranchised.
+- **Open-text identification**: raw text visible only to editor+ staff without identity columns; public sees reviewed themes. Reviewers must not infer affiliation, voting intention, ethnicity or religion.
+- **Coercion / eligibility**: participation and answers never affect NGAAF, bursaries, services or benefits. Stated in consent, footer, landing, methodology and registration UI.
+- **Retention**: 24-month default (`app_settings.retention_months`); deletion requests processed by admins with audit entries.
+
+## Recorded trade-offs
+- Local-dev has no trustworthy remote IP (Next dev server); rate limiting still applies per browser digest + a `no-ip` bucket. Production on Netlify uses the edge-authored header gated on the `NETLIFY` runtime marker (see `lib/network.ts`).
+- Answer inserts clean up the parent submission on partial failure (no partial completed poll), with DB UNIQUE constraints as the race guard.
+- Audit writes are best-effort (never break primary flow); DB trigger keeps `audit_log` append-only.

@@ -1,0 +1,49 @@
+import { createSupabaseServiceClient } from "@/lib/supabase-server";
+
+export const dynamic = "force-dynamic";
+
+export default async function AnomaliesPage() {
+  let events: { event_type: string; n: number }[] = [];
+  let flagged = 0;
+  try {
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      const sb = await createSupabaseServiceClient();
+      const { data } = await sb.from("security_events").select("event_type").gte("created_at", new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString()).limit(2000);
+      const m = new Map<string, number>();
+      for (const r of (data as { event_type: string }[] | null) ?? []) m.set(r.event_type, (m.get(r.event_type) ?? 0) + 1);
+      events = [...m.entries()].map(([event_type, n]) => ({ event_type, n }));
+      const { count } = await sb.from("poll_submissions").select("id", { count: "exact", head: true }).eq("resubmission_suspected", true);
+      flagged = count ?? 0;
+    }
+  } catch { /* preview */ }
+
+  const alertCount = Number(process.env.ALERT_VOTE_COUNT ?? 50);
+  const showAlert = events.some((e) => e.n >= alertCount);
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-extrabold text-nairobi-deep">Anomaly panel</h1>
+      {showAlert ? (
+        <p role="alert" className="card border-l-4 border-l-office-orange font-bold">
+          Unusual activity detected — concentrated submission activity in the last 7 days.
+          This is a coordinated-activity signal, not proven fraud.
+        </p>
+      ) : (
+        <p className="card text-sm">No unusual-activity signal at current thresholds (last 7 days).</p>
+      )}
+      <div className="card">
+        <p className="text-sm">Submissions with shared-network / repeat signal: <strong>{flagged}</strong></p>
+        <ul className="mt-3 space-y-1 text-sm">
+          {events.map((e) => (
+            <li key={e.event_type}>{e.event_type}: <strong>{e.n}</strong></li>
+          ))}
+          {events.length === 0 && <li className="text-muted-stone">No events recorded.</li>}
+        </ul>
+      </div>
+      <p className="card text-xs text-muted-stone">
+        Aggregate signals only. Raw network identifiers and browser digests are never shown
+        to staff.
+      </p>
+    </div>
+  );
+}

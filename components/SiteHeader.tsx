@@ -1,0 +1,33 @@
+import Link from "next/link";
+
+export function SiteHeader() {
+  return (
+    <header className="bg-nairobi-deep text-white">
+      <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
+        <Link href="/" className="block">
+          <span className="block text-2xl font-extrabold tracking-wide">SAUTI MTAANI</span>
+          <span className="block text-lg font-bold tracking-[0.2em]">NAIROBI</span>
+          <span className="mt-1 block text-sm italic text-warm-sand">
+            Your voice. Your ward. Your Nairobi.
+          </span>
+        </Link>
+        <p className="mt-3 border-t border-white/20 pt-3 text-xs leading-relaxed text-warm-sand">
+          Office of the Nairobi Woman Representative
+          <br />
+          Hon. Esther Passaris
+          <br />
+          <span className="inline-flex items-center gap-1">
+            <span className="inline-block h-2 w-2 rounded-full bg-office-orange" aria-hidden="true" />
+            NGAAF Patron, Nairobi County
+          </span>
+        </p>
+        <nav aria-label="Primary" className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+          <Link className="underline-offset-4 hover:underline" href="/polls">Polls</Link>
+          <Link className="underline-offset-4 hover:underline" href="/results">Live results</Link>
+          <Link className="underline-offset-4 hover:underline" href="/methodology">Methodology</Link>
+          <Link className="underline-offset-4 hover:underline" href="/privacy">Privacy</Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
