@@ -16,7 +16,11 @@ export default function AdminLogin() {
       const sb = createSupabaseBrowserClient();
       const { error } = await sb.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: `${window.location.origin}/admin` },
+        // Lands on /auth/callback, which exchanges the one-time code for a
+        // session and continues to /admin. Must be allowlisted in the Supabase
+        // dashboard (Authentication → URL Configuration) or Supabase falls
+        // back to the Site URL instead.
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/admin` },
       });
       if (error) throw error;
       setSent(true);

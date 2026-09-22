@@ -17,7 +17,7 @@ vi.mock("@/lib/supabase-server", () => ({
 
 vi.mock("@/lib/staff", async (importOriginal) => {
   const orig = (await importOriginal()) as Record<string, unknown>;
-  const getStaffRole = vi.fn(async () => null);
+  const getStaffRole = vi.fn(async (_userId: string) => null);
   return {
     ...orig,
     getStaffRole,
