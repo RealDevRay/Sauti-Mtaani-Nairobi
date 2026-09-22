@@ -57,9 +57,10 @@ staff work (or a plain fallback message for residents) and no network call is ma
   not an open chatbot. It only answers questions about how the platform works,
   privacy/consent, wards, eligibility and NGAAF, grounded in the platform's own
   published facts (`lib/ai/resident-assist.ts`) so it cannot invent policy.
-  Uses `llama-3.1-8b-instant` — Groq's fastest/cheapest model — since this is
-  the only AI surface the general public can call, and free-tier rate limits
-  matter here more than anywhere else in the app. Rate-limited per IP digest
+  Uses `openai/gpt-oss-20b` — Groq's fastest/cheapest model still available on
+  the free/developer tier (Llama models moved to Groq's Enterprise-only tier) —
+  since this is the only AI surface the general public can call, and free-tier
+  rate limits matter here more than anywhere else in the app. Rate-limited per IP digest
   (`ASSIST_MAX_PER_10MIN`, default 6/10min) and shares the same
   `AI_MAX_CALLS_PER_DAY` budget as the staff features below. Never sends or
   stores ward, age band, gender, voter id or any identity field — only the
@@ -75,7 +76,7 @@ staff work (or a plain fallback message for residents) and no network call is ma
 - **Content pre-filter** (`gpt-oss-safeguard-20b` plus a deterministic offline
   heuristic): flags possible personal details / abuse / threats for reviewers.
   Advisory only — it never changes what the public sees.
-- **Briefing notes** (`llama-3.3-70b-versatile`): staff-only summaries built from
+- **Briefing notes** (`openai/gpt-oss-120b`): staff-only summaries built from
   already-suppressed theme counts.
 
 Privacy guardrails: only the response/question text (with obvious phone/email/ID patterns

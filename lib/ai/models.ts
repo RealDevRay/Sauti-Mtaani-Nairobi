@@ -9,16 +9,22 @@ export const THEME_SUGGESTION_MODEL = "openai/gpt-oss-20b";
 /** Safety/moderation model used as a pre-filter before staff ever read open text. */
 export const MODERATION_MODEL = "openai/gpt-oss-safeguard-20b";
 
-/** Higher-quality prose for low-volume, staff-only briefing notes (aggregates only). */
-export const SUMMARY_MODEL = "llama-3.3-70b-versatile";
+/**
+ * Higher-quality prose for low-volume, staff-only briefing notes (aggregates only).
+ * Note: `llama-3.3-70b-versatile` (and `llama-3.1-8b-instant` below) moved behind
+ * Groq's Enterprise/"Contact Sales" tier and now 404 on standard developer keys
+ * (see https://console.groq.com/docs/models) — use an `openai/gpt-oss-*` model,
+ * which remains available on the free/developer tier.
+ */
+export const SUMMARY_MODEL = "openai/gpt-oss-120b";
 
 /**
  * Resident-facing "Ask Sauti Mtaani" assistant. This is the highest-volume AI
  * surface in the app (any resident, not just staff, can call it), so it
  * deliberately uses Groq's smallest/fastest instant model to stay comfortably
- * inside a free-tier rate limit rather than the larger staff-only models above.
+ * inside a free-tier rate limit rather than the larger staff-only model above.
  */
-export const RESIDENT_ASSIST_MODEL = "llama-3.1-8b-instant";
+export const RESIDENT_ASSIST_MODEL = "openai/gpt-oss-20b";
 
 /** Every AI action is audited with this prefix so the daily call budget can be metered. */
 export const AI_AUDIT_PREFIX = "ai_";
