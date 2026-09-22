@@ -1,8 +1,9 @@
 /**
  * Nairobi wards organized by constituency.
- * Source: IEBC gazetted Nairobi County wards (47 County Assembly Wards
- * across 17 constituencies). Codes below are stable local slugs — NOT
- * official IEBC numeric codes (we do not invent official electoral codes).
+ * Source: IEBC gazetted Nairobi County wards (85 County Assembly Wards
+ * across 17 constituencies; 47 is Kenya's county count, not the ward count).
+ * Codes below are stable local slugs — NOT official IEBC numeric codes
+ * (we do not invent official electoral codes).
  * Verify against IEBC gazette before any official use.
  */
 

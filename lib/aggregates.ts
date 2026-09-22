@@ -1,4 +1,5 @@
 import { createSupabaseServiceClient } from "./supabase-server";
+import { getWardInfo } from "./nairobi-wards";
 
 /** Small-cell suppression: cells below threshold are hidden. */
 export function suppressSmallCell(n: number, threshold = 10): number | null {
@@ -113,10 +114,18 @@ export async function getPublicAggregate(
     }));
   };
 
+  // Constituency is derived from ward_slug via reference data (no migration:
+  // ward-to-constituency mapping cannot drift). Ward cells suppress heavily
+  // at launch (85 buckets); 17 constituencies clear the threshold sooner,
+  // so the report leads on constituency with ward detail only where unsuppressed.
   const demographicBreakdown = [
     ...tally((s) => ({ dim: "ward", key: s.ward_slug })),
     ...tally((s) => ({ dim: "age_band", key: s.age_band })),
     ...tally((s) => ({ dim: "gender", key: s.gender })),
+    ...tally((s) => ({
+      dim: "constituency" as const,
+      key: getWardInfo(s.ward_slug)?.constituencySlug ?? "unknown",
+    })),
   ];
 
   // Staff-reviewed aggregate text themes only (never raw text).

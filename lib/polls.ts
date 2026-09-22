@@ -238,7 +238,7 @@ const RAW_SEED_POLLS: Poll[] = [
     id: "44444444-4444-4444-8444-444444444444",
     title: "What should Nairobi prioritise?",
     description: "Pick the most urgent issues in your ward. This poll stays open all year.",
-    intro: "",
+    intro: "Many of these issues are county-government services this office advocates for rather than delivers directly — your answers guide advocacy and NGAAF priorities.",
     status: "live",
     isPerennial: true,
     questions: [
@@ -259,21 +259,34 @@ export async function listPolls(): Promise<Poll[]> {
     const sb = await createSupabaseServiceClient();
     const { data: polls } = await sb.from("polls").select("*").in("status", ["live", "closed"]).order("created_at");
     if (!polls || (polls as unknown[]).length === 0) return SEED_POLLS;
-    const out: Poll[] = [];
-    for (const p of polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean }[]) {
-      const { data: qs } = await sb.from("questions").select("*").eq("poll_id", p.id).order("display_order");
-      const questions: PollQuestion[] = [];
-      for (const q of (qs as unknown as { id: string; type: PollQuestion["type"]; prompt: string; is_required: boolean; display_order: number; max_choices: number | null; allow_other: boolean }[] | null) ?? []) {
-        const { data: opts } = await sb.from("question_options").select("*").eq("question_id", q.id).order("display_order");
-        questions.push({
-          id: q.id, type: q.type, prompt: q.prompt, isRequired: q.is_required,
-          displayOrder: q.display_order, maxChoices: q.max_choices, allowOther: q.allow_other,
-          options: ((opts as unknown as { id: string; label: string; display_order: number }[] | null) ?? []).map((o) => ({ id: o.id, label: o.label, displayOrder: o.display_order })),
-        });
-      }
-      out.push(withSw({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: p.id.startsWith("3333"), questions }));
+    const rows = polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean }[];
+    const pollIds = rows.map((p) => p.id);
+    // Three queries total, assembled in memory (was N+1: ~17 round trips for 4 polls).
+    const { data: allQs } = await sb.from("questions").select("*").in("poll_id", pollIds).order("display_order");
+    const qs = (allQs as unknown as { id: string; poll_id: string; type: PollQuestion["type"]; prompt: string; is_required: boolean; display_order: number; max_choices: number | null; allow_other: boolean }[] | null) ?? [];
+    const qIds = qs.map((q) => q.id);
+    const { data: allOpts } = qIds.length
+      ? await sb.from("question_options").select("*").in("question_id", qIds).order("display_order")
+      : { data: [] };
+    const optsByQ = new Map<string, { id: string; label: string; display_order: number }[]>();
+    for (const o of (allOpts as unknown as { id: string; question_id: string; label: string; display_order: number }[] | null) ?? []) {
+      const list = optsByQ.get(o.question_id) ?? [];
+      list.push({ id: o.id, label: o.label, display_order: o.display_order });
+      optsByQ.set(o.question_id, list);
     }
-    return out;
+    const qsByPoll = new Map<string, PollQuestion[]>();
+    for (const q of qs) {
+      const list = qsByPoll.get(q.poll_id) ?? [];
+      list.push({
+        id: q.id, type: q.type, prompt: q.prompt, isRequired: q.is_required,
+        displayOrder: q.display_order, maxChoices: q.max_choices, allowOther: q.allow_other,
+        options: (optsByQ.get(q.id) ?? []).map((o) => ({ id: o.id, label: o.label, displayOrder: o.display_order })),
+      });
+      qsByPoll.set(q.poll_id, list);
+    }
+    return rows.map((p) =>
+      withSw({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: p.id.startsWith("3333"), questions: qsByPoll.get(p.id) ?? [] })
+    );
   } catch {
     return SEED_POLLS;
   }

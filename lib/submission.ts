@@ -7,7 +7,6 @@ import {
   type BrowserSignal,
 } from "./anti-abuse";
 import { submissionSchema } from "./validation";
-import { getWardInfo } from "./nairobi-wards";
 import { writeAudit } from "./staff";
 
 export type SubmissionResult =
@@ -51,6 +50,9 @@ export async function submitPollAtomic(
     return { ok: false, code: "server", message: "Server is not configured. Please try again later." };
   }
 
+  // Same shared-bucket note as digestForRateLimit: off-Netlify every client maps
+  // to the "no-ip" digest because no forwarding header is trusted. Per-client
+  // precision returns on Netlify; elsewhere this is one coarse bucket.
   const ipD = ctx.normalizedIp ? ipDigest(ctx.normalizedIp, ipSalt) : ipDigest("no-ip", ipSalt);
   const brD = browserDigest(browserSignal, fpSalt);
 
@@ -224,10 +226,9 @@ export async function submitPollAtomic(
   }
 
   // --- Atomic insert: submission + answers. UNIQUE(poll_id, voter_id) and
-  // UNIQUE(poll_id, browser_digest) make concurrent duplicates race-safe. ---
-  const wardInfo = getWardInfo(v.ward_slug);
-  void wardInfo;
-
+  // UNIQUE(poll_id, browser_digest) make concurrent duplicates race-safe.
+  // Constituency is derived from ward_slug at read time (see getPublicAggregate),
+  // never denormalized here, so the mapping cannot drift. ---
   const { data: inserted, error: insErr } = await sb
     .from("poll_submissions")
     .insert({
