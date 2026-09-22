@@ -1,0 +1,57 @@
+"use client";
+import { useState } from "react";
+import { Spinner } from "@/components/Spinner";
+
+export default function ReportsPage() {
+  const [busy, setBusy] = useState<"pdf" | "docx" | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function download(format: "pdf" | "docx") {
+    setBusy(format);
+    setMsg("Generating report… this can take up to 30 seconds.");
+    try {
+      const res = await fetch(`/api/admin/reports/combined?format=${format}`);
+      if (!res.ok) {
+        const d = (await res.json().catch(() => ({}))) as { message?: string };
+        setMsg(d.message ?? "Report generation failed.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sauti-mtaani-nairobi-report.${format === "pdf" ? "pdf" : "docx"}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setMsg("Downloaded. This report was audit-logged.");
+    } catch {
+      setMsg("Report generation failed. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="card space-y-4">
+      <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">Reports</h1>
+      <p className="text-sm text-muted-stone">
+        One combined report across all polls. Aggregate counts only; cells with fewer
+        than 10 responses are hidden. The summary is AI-drafted and must be reviewed
+        before circulation. Every download is audit-logged.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <button className="btn-primary" disabled={busy !== null} onClick={() => download("pdf")}>
+          {busy === "pdf" ? <Spinner label="Generating PDF…" /> : "Download PDF"}
+        </button>
+        <button className="btn-primary" disabled={busy !== null} onClick={() => download("docx")}>
+          {busy === "docx" ? <Spinner label="Generating DOCX…" /> : "Download DOCX"}
+        </button>
+      </div>
+      {msg && (
+        <p role="status" className="text-sm font-semibold">
+          {msg}
+        </p>
+      )}
+    </div>
+  );
+}

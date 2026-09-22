@@ -1,0 +1,158 @@
+import React from "react";
+import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
+import type { CombinedReportData } from "./report-data";
+
+/**
+ * .pdf buffer builder (@react-pdf/renderer, server-side only — never rendered
+ * to the DOM). Built-in Helvetica only: no Font.register network fetch inside
+ * a Netlify function.
+ *
+ * Privacy: same contract as the DOCX builder — null renders as an em-dash
+ * with a footnote, 0 renders as 0.
+ */
+
+const BRAND = {
+  deep: "#123D32",
+  green: "#1F6B52",
+  sand: "#F5F0E8",
+  stone: "#66736D",
+  pink: "#ED177F",
+};
+
+const styles = StyleSheet.create({
+  page: { padding: 36, fontFamily: "Helvetica", fontSize: 10, color: "#222" },
+  title: { fontSize: 22, color: BRAND.deep, marginBottom: 4 },
+  subtitle: { fontSize: 10, color: BRAND.stone, marginBottom: 8 },
+  method: { fontSize: 9, color: BRAND.stone, marginBottom: 12 },
+  h1: { fontSize: 15, color: BRAND.deep, marginTop: 16, marginBottom: 6 },
+  h2: { fontSize: 12, color: BRAND.green, marginTop: 10, marginBottom: 4 },
+  para: { marginBottom: 6, lineHeight: 1.4 },
+  row: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ddd", paddingVertical: 3 },
+  cellLabel: { flex: 3 },
+  cellCount: { flex: 1, textAlign: "right" },
+  headerRow: { flexDirection: "row", paddingVertical: 3, backgroundColor: BRAND.sand },
+  footnote: { fontSize: 8, color: BRAND.stone, marginTop: 12 },
+  badge: { color: BRAND.pink, fontSize: 9 },
+});
+
+function fmt(n: number | null): string {
+  return n === null ? "—" : String(n);
+}
+
+function ReportDoc({
+  data,
+  summary,
+}: {
+  data: CombinedReportData;
+  summary: { summary: string; source: "ai" | "fallback" };
+}) {
+  const date = data.generatedAt.slice(0, 10);
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        <Text style={styles.title}>Sauti Mtaani Nairobi — Combined Report</Text>
+        <Text style={styles.subtitle}>Office of the Nairobi Woman Representative · {date}</Text>
+        <Text style={styles.method}>{data.methodology}</Text>
+        <Text style={styles.h1}>Executive summary</Text>
+        <Text style={styles.para}>
+          {summary.source === "ai"
+            ? "AI-drafted, reviewed by staff before circulation. "
+            : "Generated from aggregate counts. "}
+        </Text>
+        {summary.summary.split("\n\n").map((p, i) => (
+          <Text key={i} style={styles.para}>
+            {p}
+          </Text>
+        ))}
+        <Text style={styles.h1}>Totals</Text>
+        <Text style={styles.para}>
+          {data.totals.polls} polls · {data.totals.acceptedResponses} accepted responses
+        </Text>
+      </Page>
+      {data.polls.map((poll) => (
+        <Page key={poll.pollId} size="A4" style={{ ...styles.page, paddingTop: 36 }} break>
+          <Text style={styles.title}>{poll.title}</Text>
+          {poll.isNgaaf ? <Text style={styles.badge}>NGAAF</Text> : null}
+          <Text style={styles.subtitle}>
+            Accepted responses: {poll.acceptedCount} · Status: {poll.status}
+          </Text>
+          {poll.questions.map((q) => (
+            <View key={q.questionId}>
+              <Text style={styles.h2}>{q.prompt}</Text>
+              {q.choices.length > 0 ? (
+                <View>
+                  <View style={styles.headerRow}>
+                    <Text style={styles.cellLabel}>Option</Text>
+                    <Text style={styles.cellCount}>Count</Text>
+                  </View>
+                  {q.choices.map((c, i) => (
+                    <View key={i} style={styles.row}>
+                      <Text style={styles.cellLabel}>{c.label}</Text>
+                      <Text style={styles.cellCount}>{fmt(c.count)}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+              {q.ratings.length > 0 ? (
+                <View>
+                  <View style={styles.headerRow}>
+                    <Text style={styles.cellLabel}>Rating</Text>
+                    <Text style={styles.cellCount}>Count</Text>
+                  </View>
+                  {q.ratings.map((r) => (
+                    <View key={r.value} style={styles.row}>
+                      <Text style={styles.cellLabel}>{String(r.value)}</Text>
+                      <Text style={styles.cellCount}>{fmt(r.count)}</Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ))}
+          {poll.demographics.filter((d) => d.dimension === "constituency").length > 0 ? (
+            <View>
+              <Text style={styles.h2}>By constituency</Text>
+              {poll.demographics
+                .filter((d) => d.dimension === "constituency")
+                .map((d, i) => (
+                  <View key={i} style={styles.row}>
+                    <Text style={styles.cellLabel}>{d.key}</Text>
+                    <Text style={styles.cellCount}>{fmt(d.count)}</Text>
+                  </View>
+                ))}
+            </View>
+          ) : null}
+          {poll.themes.length > 0 ? (
+            <View>
+              <Text style={styles.h2}>Open-text themes (staff-reviewed counts only)</Text>
+              {poll.themes.map((t, i) => (
+                <View key={i} style={styles.row}>
+                  <Text style={styles.cellLabel}>{t.displayName}</Text>
+                  <Text style={styles.cellCount}>{fmt(t.count)}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          <Text style={styles.footnote}>
+            — Hidden to protect privacy (fewer than {data.suppressionThreshold} responses). 0 means genuinely no responses.
+          </Text>
+        </Page>
+      ))}
+      <Page size="A4" style={styles.page} break>
+        <Text style={styles.h1}>Methodology &amp; suppression</Text>
+        <Text style={styles.para}>
+          {data.methodology} Cells with fewer than {data.suppressionThreshold} responses are hidden to protect privacy (shown as —). 0 means
+          genuinely no responses. Data controller: {data.controllerName}.
+        </Text>
+      </Page>
+    </Document>
+  );
+}
+
+export async function buildPdfReport(
+  data: CombinedReportData,
+  summary: { summary: string; source: "ai" | "fallback" }
+): Promise<Buffer> {
+  const buf = await renderToBuffer(<ReportDoc data={data} summary={summary} />);
+  return Buffer.from(buf);
+}

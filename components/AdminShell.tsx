@@ -39,6 +39,7 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
         <Link className="underline" href="/admin/review">Open-text review</Link>
         <Link className="underline" href="/admin/anomalies">Anomalies</Link>
         <Link className="underline" href="/admin/exports">Exports</Link>
+        <Link className="underline" href="/admin/reports">Reports</Link>
         <Link className="underline" href="/admin/settings">Settings</Link>
         <span className="ml-auto text-xs text-muted-stone">Role: {role}{preview ? " (preview — no backend)" : ""}</span>
       </nav>

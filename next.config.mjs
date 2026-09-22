@@ -6,6 +6,7 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: "100kb",
     },
+    serverComponentsExternalPackages: ["@react-pdf/renderer"],
   },
   async headers() {
     return [

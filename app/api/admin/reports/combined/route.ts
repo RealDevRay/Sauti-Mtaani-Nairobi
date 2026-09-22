@@ -1,0 +1,59 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
+import { buildCombinedReportData } from "@/lib/reports/report-data";
+import { summarizeCombinedResults } from "@/lib/ai/combined-summary";
+import { buildDocxReport } from "@/lib/reports/docx-report";
+import { buildPdfReport } from "@/lib/reports/pdf-report";
+import { AI_ACTIONS } from "@/lib/ai/models";
+import { logError } from "@/lib/observability";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const formatSchema = z.enum(["pdf", "docx"]);
+
+export async function GET(req: Request) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return NextResponse.json({ ok: false, message: "Backend not configured." }, { status: 501 });
+  }
+  const sb = createSupabaseServerClient();
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
+  const role = await getStaffRole(user.id);
+  if (!roleAtLeast(role, "viewer")) return NextResponse.json({ ok: false, message: "Insufficient privilege." }, { status: 403 });
+
+  const url = new URL(req.url);
+  const parsed = formatSchema.safeParse(url.searchParams.get("format"));
+  if (!parsed.success) return NextResponse.json({ ok: false, message: "Invalid format. Use ?format=pdf|docx." }, { status: 400 });
+  const format = parsed.data;
+
+  try {
+    const data = await buildCombinedReportData();
+    const summary = await summarizeCombinedResults(data);
+    const date = data.generatedAt.slice(0, 10);
+    const buffer = format === "pdf" ? await buildPdfReport(data, summary) : await buildDocxReport(data, summary);
+    await writeAudit({
+      actorUserId: user.id,
+      action: AI_ACTIONS.combinedReportGenerated,
+      entity: "reports",
+      entityId: "combined",
+      details: { format, source: summary.source, polls: data.totals.polls },
+    });
+    const contentType =
+      format === "pdf"
+        ? "application/pdf"
+        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    const body = new Uint8Array(buffer);
+    return new NextResponse(body, {
+      headers: {
+        "content-type": contentType,
+        "content-disposition": `attachment; filename="sauti-mtaani-nairobi-report-${date}.${format}"`,
+      },
+    });
+  } catch (err) {
+    logError("admin.reports.combined_failed", err);
+    return NextResponse.json({ ok: false, message: "Could not generate the report. Please try again." }, { status: 500 });
+  }
+}
