@@ -12,3 +12,20 @@ Thumbs.db
 
 tsconfig.tsbuildinfo
 .playwright-mcp/
+
+# Internal planning / build docs — local only, never pushed.
+# This repo is PUBLIC. These files carry unfixed-defect detail with exact
+# file:line references, so publishing them hands anyone a roadmap to the
+# issues before they are fixed. They also never ship to production: Netlify's
+# build only bundles what Next.js resolves from app/, so root-level .md files
+# are not part of the deployed site either way.
+#
+# Deliberately still tracked (legitimate public documentation):
+#   README.md, DECISIONS.md, SECURITY.md, PRIVACY.md
+implementation.md
+design.md
+new-features.md
+admin-reports-plan.md
+poll-content-review.md
+ui-modernization-plan.md
+sauti-mtaani-nairobi-build-prompt-netlify.md
