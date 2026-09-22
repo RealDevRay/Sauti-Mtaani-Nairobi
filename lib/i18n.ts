@@ -168,6 +168,66 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "pollcard.statusLive": { en: "live", sw: "inaendelea" },
   "pollcard.statusClosed": { en: "closed", sw: "imefungwa" },
   "pollcard.statusDraft": { en: "draft", sw: "rasimu" },
+
+  // --- privacy page ---
+  "privacy.controllerHeading": { en: "Controller", sw: "Msimamizi wa data" },
+  "privacy.controllerBody": {
+    en: "{controller}, Hon. Esther Passaris — NGAAF Patron, Nairobi County.",
+    sw: "{controller}, Mhe. Esther Passaris — Mlezi wa NGAAF, Kaunti ya Nairobi.",
+  },
+  "privacy.collectHeading": { en: "What we collect", sw: "Tunachokusanya" },
+  "privacy.collectBody": {
+    en: "Ward, age band, gender, optional first name, poll answers, consent version and time, plus one-way salted network/browser digests for duplicate mitigation.",
+    sw: "Kata, kikundi cha umri, jinsia, jina la kwanza (si lazima), majibu ya kura, toleo la idhini na muda wake, pamoja na alama za njia moja za mtandao/kivinjari kwa ajili ya kuzuia marudio.",
+  },
+  "privacy.neverCollectHeading": { en: "What we never collect", sw: "Tusichokusanya kamwe" },
+  "privacy.neverCollectBody": {
+    en: "Surname, national ID/passport, telephone, email, exact address, GPS, raw network addresses, or detailed device fingerprints.",
+    sw: "Jina la ukoo, kitambulisho cha taifa/pasipoti, simu, barua pepe, anwani kamili, GPS, anwani halisi za mtandao, au alama za kina za kifaa.",
+  },
+  "privacy.purposeHeading": { en: "Purpose", sw: "Lengo" },
+  "privacy.purposeBody": {
+    en: "Understand resident priorities and improve programmes and services.",
+    sw: "Kuelewa vipaumbele vya wakazi na kuboresha programu na huduma.",
+  },
+  "privacy.retentionHeading": { en: "Retention", sw: "Muda wa kuhifadhi" },
+  "privacy.retentionBody": {
+    en: "Default 24 months, then deleted or further anonymised.",
+    sw: "Kwa kawaida miezi 24, kisha kufutwa au kufichwa utambulisho zaidi.",
+  },
+  "privacy.rightsHeading": { en: "Your rights", sw: "Haki zako" },
+  "privacy.rightsBody": {
+    en: "Request deletion at any time via Delete My Data. Contact the Controller using the footer details.",
+    sw: "Omba kufutiwa data wakati wowote kupitia Futa Data Yangu. Wasiliana na Msimamizi kwa kutumia taarifa za sehemu ya chini ya ukurasa.",
+  },
+  "privacy.resultsHeading": { en: "Results", sw: "Matokeo" },
+  "privacy.resultsBody": {
+    en: "Groups smaller than 10 are hidden. Written answers are never published individually.",
+    sw: "Vikundi vidogo kuliko 10 vinafichwa. Majibu ya maandishi hayachapishwi kamwe moja moja.",
+  },
+
+  // --- methodology page ---
+  "methodology.heading": { en: "Methodology & limitations", sw: "Mbinu na mipaka" },
+  "methodology.eligibilityHeading": { en: "Eligibility:", sw: "Ustahiki:" },
+  "methodology.eligibilityBody": {
+    en: "Nairobi residents aged 18+ with a Nairobi ward.",
+    sw: "Wakazi wa Nairobi wenye umri wa miaka 18+ wenye kata ya Nairobi.",
+  },
+  "methodology.participationHeading": { en: "Participation:", sw: "Ushiriki:" },
+  "methodology.participationBody": {
+    en: "voluntary, online and self-selected.",
+    sw: "kwa hiari, mtandaoni na wa kujichagulia wenyewe.",
+  },
+  "methodology.duplicateHeading": { en: "Duplicate mitigation:", sw: "Kuzuia marudio:" },
+  "methodology.duplicateBody": {
+    en: "one browser receipt per poll plus one-way salted network and browser digests. This makes repeat submissions harder but does not guarantee one human equals one response.",
+    sw: "risiti moja ya kivinjari kwa kila kura pamoja na alama za njia moja za mtandao na kivinjari. Hii inafanya marudio kuwa magumu lakini haihakikishi kwamba mtu mmoja ni sawa na jibu moja.",
+  },
+  "methodology.privacyHeading": { en: "Privacy:", sw: "Faragha:" },
+  "methodology.privacyBody": {
+    en: "only salted digests are stored — never raw network addresses. Public results hide groups smaller than 10 and never show individual written answers (only staff-reviewed aggregate themes).",
+    sw: "ni alama za njia moja tu zinazohifadhiwa — kamwe si anwani halisi za mtandao. Matokeo ya hadharani yanaficha vikundi vidogo kuliko 10 na hayaonyeshi kamwe majibu ya maandishi ya mtu mmoja mmoja (ni mada za jumla zilizopitiwa na wafanyakazi tu).",
+  },
 };
 
 export function t(lang: Lang, key: string, vars?: Record<string, string | number>): string {
