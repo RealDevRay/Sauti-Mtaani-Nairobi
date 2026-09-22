@@ -27,6 +27,11 @@ npm run dev                        # http://localhost:3000
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
+6. Verify the schema landed and re-seed idempotently at any time (reads `.env.local`, never prints your keys):
+   ```bash
+   npm run db:check   # read-only: reports which tables/rows exist
+   npm run db:seed    # idempotent: re-applies consent/settings/themes/polls via the service-role key
+   ```
 
 ## Scripts
 

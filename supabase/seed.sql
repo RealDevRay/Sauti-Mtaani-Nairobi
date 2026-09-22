@@ -80,7 +80,7 @@ on conflict (id) do nothing;
 -- ===== POLL D questions =====
 insert into public.questions(id, poll_id, type, prompt, is_required, display_order, max_choices, allow_other) values
 ('d0000000-0000-4000-8000-000000000001', '44444444-4444-4444-8444-444444444444', 'multi_choice', 'Pick the 3 most urgent issues in YOUR ward:', true, 0, 3, false),
-('d0000000-0000-4000-8000-000000000002', '44444444-4444-4444-8444-444444444444', 'emoji_scale', 'Overall, are things in your ward heading in the right direction?', true, 1, false)
+('d0000000-0000-4000-8000-000000000002', '44444444-4444-4444-8444-444444444444', 'emoji_scale', 'Overall, are things in your ward heading in the right direction?', true, 1, null, false)
 on conflict (id) do nothing;
 
 insert into public.question_options(id, question_id, label, display_order) values
