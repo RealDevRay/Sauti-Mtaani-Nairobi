@@ -4,6 +4,7 @@ import { noEffectNotice } from "@/lib/consent";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { ResidentAssist } from "@/components/ResidentAssist";
+import { ProgrammeSlideshow } from "@/components/ProgrammeSlideshow";
 
 const STEP_KEYS = ["home.step1", "home.step2", "home.step3", "home.step4"] as const;
 
@@ -40,6 +41,8 @@ export default function Home() {
       </section>
 
       <ResidentAssist />
+
+      <ProgrammeSlideshow />
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="card">
