@@ -3,6 +3,7 @@
 ## Architecture choices
 1. **Next.js 14 App Router + Server Components/Actions** for minimal public JS; Recharts dynamically imported (`ssr:false`) so the voting flow stays lean.
 2. **Supabase Postgres + RLS**: anon SELECT only on published content; all mutations via service-role server routes with Zod validation and server-side role checks.
+   **Admin routes live under the `(staff)` route group** (`app/admin/(staff)/...`) so the auth-gated `AdminShell` never wraps `/admin/login` — wrapping the whole `/admin` segment redirected the sign-in page to itself in an infinite loop. URLs are unchanged (route groups are URL-invisible).
 3. **Duplicate mitigation is described honestly** as mitigation, never "one person one vote".
 4. **Ward list**: IEBC-structure-based slugs across 17 constituencies; codes are local slugs, NOT official IEBC numeric codes. Verify against the IEBC gazette before official use (see `lib/nairobi-wards.ts`).
 5. **Photographs of the office holder in programme settings**: authorized assets supplied and approved by the Office (date/recipient recorded with the assets); the no-photograph rule still holds for the header, the icon and the OG image (`app/icon.svg`, `app/opengraph-image.tsx`). Until approved assets land, `PROGRAMME_PHOTOS` stays empty and the slideshow renders nothing. Safeguarding: written consent for any other identifiable person, no identifiable children, no identifiable GBV or PWD programme beneficiaries (venue/staff/wide non-identifying shots only) — recorded alongside each asset, not in code.
