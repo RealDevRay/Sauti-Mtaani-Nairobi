@@ -80,14 +80,36 @@ export function isJevConfigured(): boolean {
   return Boolean(process.env.TYPESAFE_API_KEY);
 }
 
-/** Guardrail ceiling for AI calls in a rolling 24h window. */
+/**
+ * Guardrail ceiling for AI calls in a rolling 24h window.
+ * Non-throwing: a misconfigured deploy must fail loudly at boot (see
+ * validateEnvAtStartup), never as sporadic 500s inside an AI route. Salts
+ * genuinely must not have defaults, so they keep throwing via getEnv().
+ */
 export function aiDailyCallBudget(): number {
-  return getEnv().AI_MAX_CALLS_PER_DAY;
+  try {
+    return getEnv().AI_MAX_CALLS_PER_DAY;
+  } catch {
+    return 200;
+  }
 }
 
-/** Timeout applied to every outbound AI request. */
+/** Timeout applied to every outbound AI request. Non-throwing, same rationale. */
 export function aiRequestTimeoutMs(): number {
-  return getEnv().GROQ_TIMEOUT_MS;
+  try {
+    return getEnv().GROQ_TIMEOUT_MS;
+  } catch {
+    return 8000;
+  }
+}
+
+/**
+ * Validate once at startup so a misconfigured deploy fails loudly and
+ * immediately instead of surfacing as sporadic 500s. Call from
+ * instrumentation.ts (Node runtime) — salts throw here with names only.
+ */
+export function validateEnvAtStartup(): void {
+  getEnv();
 }
 
 /** Alert defaults are shipped with sane values so production cannot be silently misconfigured. */

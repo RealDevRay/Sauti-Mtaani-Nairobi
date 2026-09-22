@@ -17,9 +17,20 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ ok: false, message: "Invalid." }, { status: 400 });
 
   const svc = await createSupabaseServiceClient();
-  await svc.from("response_theme_assignments").delete().eq("response_id", parsed.data.responseId);
-  for (const tid of parsed.data.themeIds) {
-    await svc.from("response_theme_assignments").insert({ response_id: parsed.data.responseId, theme_id: tid, assigned_by: user.id });
+  const { error: delErr } = await svc.from("response_theme_assignments").delete().eq("response_id", parsed.data.responseId);
+  if (delErr) {
+    return NextResponse.json({ ok: false, message: "Could not save themes. Please try again." }, { status: 500 });
+  }
+  // One batched insert with error checking: a partial write must never read
+  // as success, or the response silently loses tags that feed public aggregates.
+  if (parsed.data.themeIds.length > 0) {
+    const { error: insErr } = await svc.from("response_theme_assignments").insert(
+      parsed.data.themeIds.map((tid) => ({ response_id: parsed.data.responseId, theme_id: tid, assigned_by: user.id }))
+    );
+    if (insErr) {
+      // No audit entry: the update did not happen, so logging success would lie.
+      return NextResponse.json({ ok: false, message: "Could not save themes. Please try again." }, { status: 500 });
+    }
   }
   await writeAudit({ actorUserId: user.id, action: "themes_updated", entity: "responses", entityId: parsed.data.responseId, details: { count: parsed.data.themeIds.length } });
   return NextResponse.json({ ok: true });

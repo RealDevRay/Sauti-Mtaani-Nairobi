@@ -24,11 +24,13 @@
 - AI is advisory by construction: the suggestion endpoint performs no DB writes; tags are written only by `POST /api/admin/themes` with a staff session (so `assigned_by` is a real staff user).
 - Guardrails: one cached suggestion row per response (idempotent — refreshes never re-call the provider), a rolling 24h call budget metered from `audit_log`, per-request timeout, and moderation that can never remove a heuristic-found signal.
 - The cron pre-filter (`/api/cron/moderation`) fails closed: no `CRON_SECRET` configured → 501, no work, so it can never act as an unauthenticated cost amplifier.
+- The public assist endpoint (`/api/assist/ask`) fails closed on DB unavailability: no Supabase, no AI call (availability-over-accounting fail-open applies to staff-only AI routes only, where the caller is authenticated + role-checked). Theme assignment (`POST /api/admin/themes`) uses one batched insert with error checking and writes no audit entry on failure, so a partial write is never recorded as success.
 
 ## Anti-abuse & rate limiting
 - 10 attempts / IP digest / rolling 60 min (configurable via `ANTI_ABUSE_MAX_PER_HOUR`).
 - `ALERT_VOTE_COUNT` / `ALERT_WINDOW_MINUTES` surface "Unusual activity detected" (signal, not fraud proof).
 - Blocked attempts → `security_events`, never accepted submissions.
+- Rate limits are check-then-act (count, then insert in `lib/submission.ts` and `lib/assist-service.ts`): concurrent requests can all pass the same check. Duplicate *votes* stay race-safe via `UNIQUE(poll_id, voter_id)` / `UNIQUE(poll_id, browser_digest)`; the exposure is a burst of attempts, not a stuffed ballot. A `SECURITY DEFINER` count-and-insert function would close it.
 
 ## Limitations (must review)
 - Digests mitigate but cannot guarantee one-human-one-vote; shared devices/networks create ambiguity by design.

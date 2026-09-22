@@ -42,14 +42,20 @@ export async function askAssistant(input: {
   }
   const ipDigest = digestForRateLimit(input.normalizedIp, ipSalt);
 
+  // Fail CLOSED on the public assist path: no DB, no AI. This is the one AI
+  // surface an unauthenticated visitor can reach, so a Supabase outage must
+  // not convert it into an unmetered public proxy. Staff-only AI routes keep
+  // failing open (caller already authenticated + role-checked) — see guardrails.
+  // The local-dev bypass is an explicit "not configured" check, not an inferred
+  // client-construction failure, so "Supabase is down" can't be mistaken for it.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return { ok: false, code: "unavailable", message: assistMessage("ai_unavailable", input.lang) };
+  }
   let sb;
   try {
     sb = await createSupabaseServiceClient();
   } catch {
-    // No DB configured (local/dev without Supabase): skip rate-limit
-    // bookkeeping but still let the assistant answer — availability over
-    // accounting, matching lib/ai/guardrails.ts's fail-open budget check.
-    sb = null;
+    return { ok: false, code: "unavailable", message: assistMessage("ai_unavailable", input.lang) };
   }
 
   if (sb) {

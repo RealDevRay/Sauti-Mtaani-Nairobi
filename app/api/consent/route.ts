@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getOrCreateVoterUuid } from "@/lib/voter";
 
 const schema = z.object({
-  voterUuid: z.string().uuid(),
   consentVersion: z.string().min(1).max(20),
   agreed: z.literal(true),
 });
 
-/** Consent acknowledgement. Blocking consent happens before registration data is persisted. */
+/**
+ * Consent acknowledgement. The voter identifier is minted server-side via
+ * getOrCreateVoterUuid() (reads the existing HttpOnly cookie or mints one) —
+ * the client never generates or supplies it, so a consent timestamp can only
+ * be written for an identifier the server itself issued. Returns nothing
+ * identifying; the identifier travels in the HttpUntil cookie alone.
+ * Blocking consent happens before registration data is persisted.
+ */
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);
@@ -16,13 +23,6 @@ export async function POST(req: Request) {
   }
   // Consent text/version is immutable and published; timestamp recorded with registration.
   // Nothing persisted here beyond acknowledgement — registration persists consent_text_version.
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set("smn_voter", parsed.data.voterUuid, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
-  return res;
+  getOrCreateVoterUuid();
+  return NextResponse.json({ ok: true });
 }

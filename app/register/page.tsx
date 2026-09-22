@@ -26,26 +26,25 @@ export default function RegisterPage() {
     if (!gender) return setError(t(lang, "register.errGender"));
     setBusy(true);
     try {
-      const voterUuid = localStorage.getItem("smn_voter") ?? crypto.randomUUID();
-      localStorage.setItem("smn_voter", voterUuid);
+      // Server owns the identifier (HttpOnly cookie minted at /consent); the
+      // body carries demographics only. The response echoes the identifier so
+      // the voting form can keep its localStorage mirror.
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          voterUuid,
           wardSlug: ward,
           ageBand,
           gender,
           firstName: firstName.trim() || undefined,
         }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as { message?: string; voterUuid?: string };
       if (!res.ok) {
         setError(data.message ?? "Could not save registration. Please try again.");
         return;
       }
-      // Cookie mirror for server components
-      document.cookie = `smn_voter=${voterUuid}; path=/; max-age=31536000; samesite=lax`;
+      if (data.voterUuid) localStorage.setItem("smn_voter", data.voterUuid);
       router.push("/polls");
     } catch {
       setError(t(lang, "register.errNetwork"));

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { consentNotice, consentSections } from "@/lib/consent";
 import { t } from "@/lib/i18n";
@@ -7,25 +7,12 @@ import { useLang } from "@/lib/use-lang";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Spinner } from "@/components/Spinner";
 
-function ensureVoter(): string {
-  let v = localStorage.getItem("smn_voter");
-  if (!v) {
-    v = crypto.randomUUID();
-    localStorage.setItem("smn_voter", v);
-  }
-  return v;
-}
-
 export default function ConsentPage() {
   const router = useRouter();
   const [lang] = useLang();
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    ensureVoter();
-  }, []);
 
   async function submit() {
     setError(null);
@@ -35,13 +22,14 @@ export default function ConsentPage() {
     }
     setBusy(true);
     try {
-      const voterUuid = ensureVoter();
-      // Store consent locally first; server persists consent with registration.
+      // The server mints the voter identifier into an HttpOnly cookie; the
+      // client never generates it. Store consent locally first; the server
+      // persists consent with registration.
       localStorage.setItem("smn_consent_v1", new Date().toISOString());
       const res = await fetch("/api/consent", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ voterUuid, consentVersion: "v1", agreed: true }),
+        body: JSON.stringify({ consentVersion: "v1", agreed: true }),
       });
       if (!res.ok) {
         // Offline / unconfigured: allow continuing; registration will persist consent server-side.

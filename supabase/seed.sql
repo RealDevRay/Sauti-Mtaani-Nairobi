@@ -19,7 +19,7 @@ insert into public.polls(id, title, description, intro, status, is_perennial) va
 ('44444444-4444-4444-8444-444444444444',
  'What should Nairobi prioritise?',
  'Pick the most urgent issues in your ward. This poll stays open all year.',
- '', 'live', true)
+ 'Many of these issues are county-government services this office advocates for rather than delivers directly — your answers guide advocacy and NGAAF priorities.', 'live', true)
 on conflict (id) do nothing;
 
 -- ===== POLL A questions =====
