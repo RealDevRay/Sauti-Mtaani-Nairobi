@@ -18,5 +18,53 @@ export interface ProgrammePhoto {
   date?: string;
 }
 
-/** Empty until authorized, pre-optimized assets are supplied — the slideshow renders nothing. */
-export const PROGRAMME_PHOTOS: ProgrammePhoto[] = [];
+/**
+ * Three public-event photos registered. Three supplied files are held out until
+ * written consent is confirmed (see DECISIONS.md #5): pumwani-visit (identifiable
+ * patient + newborn in a maternity ward), esmanda-baby-shop (identifiable infants),
+ * planting-trees (identifiable schoolchildren in uniform).
+ */
+export const PROGRAMME_PHOTOS: ProgrammePhoto[] = [
+  {
+    src: "/programmes/kenya-paddle-team.webp",
+    width: 1200,
+    height: 800,
+    alt: {
+      en: "Group photo with paddling athletes in helmets and numbered bibs at an outdoor event",
+      sw: "Picha ya pamoja na wanamichezo wa makasia waliovaa helmeti na nambari katika tukio la nje",
+    },
+    caption: {
+      en: "Supporting youth paddling teams at an outdoor sporting event",
+      sw: "Kusaidia timu za vijana za makasia katika tukio la michezo la nje",
+    },
+    programme: "youth",
+  },
+  {
+    src: "/programmes/volleyball-team.webp",
+    width: 1200,
+    height: 800,
+    alt: {
+      en: "Women's national volleyball team lined up with medals at the African Nations Championship",
+      sw: "Timu ya taifa ya voliboli ya wanawake ikiwa na medali katika mashindano ya Afrika",
+    },
+    caption: {
+      en: "Celebrating the women's national volleyball team at the African Nations Championship",
+      sw: "Kusherehekea timu ya taifa ya voliboli ya wanawake katika mashindano ya Afrika",
+    },
+    programme: "youth",
+  },
+  {
+    src: "/programmes/fashion-show-nita.webp",
+    width: 1200,
+    height: 800,
+    alt: {
+      en: "Designers walking a runway before an audience at a NITA fashion show",
+      sw: "Wabunifu wakitembea jukwaani mbele ya hadhira katika maonyesho ya NITA",
+    },
+    caption: {
+      en: "Trainee designers showcase their work at a NITA fashion show",
+      sw: "Wanafunzi wabunifu wanaonyesha kazi zao katika maonyesho ya NITA",
+    },
+    programme: "youth",
+  },
+];
