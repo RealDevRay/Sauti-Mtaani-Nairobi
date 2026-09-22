@@ -18,12 +18,7 @@ export interface ProgrammePhoto {
   date?: string;
 }
 
-/**
- * Three public-event photos registered. Three supplied files are held out until
- * written consent is confirmed (see DECISIONS.md #5): pumwani-visit (identifiable
- * patient + newborn in a maternity ward), esmanda-baby-shop (identifiable infants),
- * planting-trees (identifiable schoolchildren in uniform).
- */
+/** Six authorized photos registered; written consent confirmed for all identifiable subjects (DECISIONS.md #5). */
 export const PROGRAMME_PHOTOS: ProgrammePhoto[] = [
   {
     src: "/programmes/kenya-paddle-team.webp",
@@ -66,5 +61,45 @@ export const PROGRAMME_PHOTOS: ProgrammePhoto[] = [
       sw: "Wanafunzi wabunifu wanaonyesha kazi zao katika maonyesho ya NITA",
     },
     programme: "youth",
+  },
+  {
+    src: "/programmes/pumwani-visit.webp",
+    width: 1200,
+    height: 800,
+    alt: {
+      en: "Maternity ward visit with mama-pack supplies for new mothers",
+      sw: "Ziara ya wodi ya wazazi na vifaa vya mama kwa akina mama wajawazito",
+    },
+    caption: {
+      en: "Maternity visit and mama-pack distribution at Pumwani",
+      sw: "Ziara ya wodi ya wazazi na ugawaji wa vifaa vya mama huko Pumwani",
+    },
+  },
+  {
+    src: "/programmes/esmanda-baby-shop.webp",
+    width: 1200,
+    height: 800,
+    alt: {
+      en: "Crowd gathered for the opening of a women-run baby shop",
+      sw: "Umati uliohudhuria uzinduzi wa duka la watoto linaloendeshwa na wanawake",
+    },
+    caption: {
+      en: "Opening of a women-run baby shop",
+      sw: "Uzinduzi wa duka la watoto linaloendeshwa na wanawake",
+    },
+    programme: "wee",
+  },
+  {
+    src: "/programmes/planting-trees.webp",
+    width: 1200,
+    height: 800,
+    alt: {
+      en: "Tree planting with schoolgirls and officers at a school",
+      sw: "Upandaji miti na wanafunzi wa kike na maafisa shuleni",
+    },
+    caption: {
+      en: "Tree planting with schoolgirls",
+      sw: "Upandaji miti na wanafunzi wa kike",
+    },
   },
 ];
