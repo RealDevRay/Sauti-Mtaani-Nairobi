@@ -196,17 +196,25 @@ export function PollForm({ poll }: { poll: Poll }) {
 
       {questions.map((q, qi) => (
         <fieldset key={q.id} className="card">
-          <legend className="font-bold text-nairobi-deep dark:text-warm-sand">
-            <span className="mr-2 inline-block rounded-full bg-nairobi-deep px-2 py-0.5 text-xs text-white">
-              {qi + 1}
-            </span>
+          <legend className="sr-only">
             {questionPrompt(q, lang)}
-            <span className="ml-2 text-xs font-normal text-muted-stone">
+            {q.isRequired ? ` (${t(lang, "common.required")})` : ` (${t(lang, "common.optional")})`}
+          </legend>
+          <div aria-hidden="true">
+            <div className="flex items-start gap-2">
+              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-xs font-bold text-white">
+                {qi + 1}
+              </span>
+              <p className="min-w-0 flex-1 break-words font-bold leading-snug text-nairobi-deep dark:text-warm-sand">
+                {questionPrompt(q, lang)}
+              </p>
+            </div>
+            <p className="mt-1 pl-8 text-xs font-normal leading-snug text-muted-stone">
               {q.isRequired
                 ? `(${t(lang, "common.required")})`
                 : `(${t(lang, "common.optional")}) — ${t(lang, "common.optionalLong")}`}
-            </span>
-          </legend>
+            </p>
+          </div>
 
           {(q.type === "single_choice" || q.type === "multi_choice") && (
             <div

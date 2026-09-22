@@ -23,10 +23,10 @@ insert into public.polls(id, title, description, intro, status, is_perennial) va
 on conflict (id) do nothing;
 
 -- ===== POLL A questions =====
-insert into public.questions(id, poll_id, type, prompt, is_required, display_order, allow_other) values
-('a0000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'emoji_scale', 'Overall, how would you rate Hon. Esther Passaris''s performance as your Nairobi Woman Representative?', true, 0, false),
-('a0000000-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'single_choice', 'Which of her priority areas matters most to you?', true, 1, false),
-('a0000000-0000-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', 'open_text', 'In your own words, what is the ONE thing she should focus on or improve in the next year?', false, 2, false)
+insert into public.questions(id, poll_id, type, prompt, is_required, display_order, allow_other, max_choices) values
+('a0000000-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'emoji_scale', 'Overall, how would you rate Hon. Esther Passaris''s performance as your Nairobi Woman Representative?', true, 0, false, null),
+('a0000000-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'multi_choice', 'Which of her priority areas matters most to you?', true, 1, false, 2),
+('a0000000-0000-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', 'open_text', 'In your own words, what is the ONE thing she should focus on or improve in the next year?', false, 2, false, null)
 on conflict (id) do nothing;
 
 insert into public.question_options(id, question_id, label, display_order) values

@@ -188,7 +188,7 @@ const RAW_SEED_POLLS: Poll[] = [
     questions: [
       { id: "a0000000-0000-4000-8000-000000000001", type: "emoji_scale", prompt: "Overall, how would you rate Hon. Esther Passaris's performance as your Nairobi Woman Representative?", isRequired: true, displayOrder: 0, maxChoices: null, allowOther: false, options: [] },
       {
-        id: "a0000000-0000-4000-8000-000000000002", type: "single_choice", prompt: "Which of her priority areas matters most to you?", isRequired: true, displayOrder: 1, maxChoices: null, allowOther: false,
+        id: "a0000000-0000-4000-8000-000000000002", type: "multi_choice", prompt: "Which of her priority areas matters most to you?", isRequired: true, displayOrder: 1, maxChoices: 2, allowOther: false,
         options: ["Bursaries & education support","Economic empowerment programmes","Women & youth opportunities","Healthcare access","Advocacy & representation","Other"].map((label, i) => ({ id: `a0000000-0000-4000-8000-00000000100${i+1}`, label, displayOrder: i })),
       },
       { id: "a0000000-0000-4000-8000-000000000003", type: "open_text", prompt: "In your own words, what is the ONE thing she should focus on or improve in the next year?", isRequired: false, displayOrder: 2, maxChoices: null, allowOther: false, options: [] },
