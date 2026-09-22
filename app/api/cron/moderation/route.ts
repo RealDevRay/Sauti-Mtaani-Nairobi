@@ -15,8 +15,10 @@ const LOOKBACK = 50;
 /**
  * Scheduled moderation pre-filter.
  *
- * Call this from a scheduler (Netlify scheduled function, Supabase pg_cron +
- * http extension, or a manual ops curl) with the CRON_SECRET:
+ * Call this from a scheduler (Vercel Cron via vercel.json, Supabase pg_cron +
+ * http extension, or a manual ops curl) with the CRON_SECRET. Vercel Cron sends
+ * `authorization: Bearer $CRON_SECRET` automatically when CRON_SECRET is set as
+ * an environment variable — no extra configuration needed:
  *
  *   curl -X POST https://<site>/api/cron/moderation \
  *     -H "authorization: Bearer $CRON_SECRET"

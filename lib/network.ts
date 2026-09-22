@@ -1,13 +1,15 @@
 import { normalizeIp, sha256Hex } from "./anti-abuse";
 
 /**
- * Platform-specific client-address extraction (Netlify production hosting).
+ * Platform-specific client-address extraction (Netlify or Vercel hosting).
  *
- * Trust rule: headers are only honored when the code is provably running in
- * the Netlify runtime (`NETLIFY === "true"`, set by Netlify's build/function
- * environment). There, `x-nf-client-connection-ip` is authored by Netlify's
- * edge — not by the browser. Everywhere else (local dev, unknown hosts) all
- * headers are treated as attacker-controlled and the result is null.
+ * Trust rule: headers are only honored when the code is provably running in a
+ * known platform runtime — `NETLIFY === "true"` (set by Netlify's environment)
+ * or `VERCEL === "1"` (set by Vercel's environment). There, the respective
+ * edge-authored header (`x-nf-client-connection-ip` on Netlify, `x-real-ip` on
+ * Vercel) is written by the platform edge — not by the browser. Everywhere
+ * else (local dev, unknown hosts) all headers are treated as attacker-controlled
+ * and the result is null.
  *
  * `X-Forwarded-For` and other generic forwarding headers are NEVER read.
  */
@@ -15,6 +17,16 @@ export function extractTrustedClientIp(
   headers: Headers,
   env: Record<string, string | undefined>
 ): string | null {
+  // Vercel: x-real-ip is authored by Vercel's edge. Same validation as below.
+  if (env.VERCEL === "1") {
+    const raw = headers.get("x-real-ip");
+    if (!raw) return null;
+    const first = raw.split(",")[0].trim();
+    if (!/^([0-9a-fA-F:.]+)(%\w+)?$/.test(first)) return null;
+    const normalized = normalizeIp(first);
+    if (normalized.length === 0 || normalized.length > 64) return null;
+    return normalized;
+  }
   if (env.NETLIFY !== "true") return null;
   const raw = headers.get("x-nf-client-connection-ip");
   if (!raw) return null;
@@ -32,9 +44,9 @@ export function extractTrustedClientIp(
  * is persisted or compared.
  */
 export function digestForRateLimit(normalizedIp: string | null, salt: string): string {
-  // Deliberate: X-Forwarded-For is never trusted, so off-Netlify every client
+  // Deliberate: X-Forwarded-For is never trusted, so off-platform every client
   // shares one "no-ip" bucket. Correct (no spoofable input), but coarse — one
-  // bucket for everyone in any non-Netlify deployment.
+  // bucket for everyone in any non-Netlify/non-Vercel deployment.
   if (!normalizedIp) return sha256Hex(`no-ip:${salt}`);
   return sha256Hex(`${normalizedIp}:${salt}`);
 }

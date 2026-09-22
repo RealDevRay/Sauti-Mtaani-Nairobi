@@ -7,7 +7,7 @@ function headersOf(obj: Record<string, string>): Headers {
   return h;
 }
 
-describe("extractTrustedClientIp (Netlify boundary, spec §6)", () => {
+describe("extractTrustedClientIp (platform edge boundary, spec §6)", () => {
   it("ignores all headers outside the Netlify runtime (local dev)", () => {
     const h = headersOf({
       "x-nf-client-connection-ip": "203.0.113.7",
@@ -40,6 +40,13 @@ describe("extractTrustedClientIp (Netlify boundary, spec §6)", () => {
         { NETLIFY: "true" }
       )
     ).toBe("192.0.2.1");
+  });
+
+  it("trusts Vercel x-real-ip only inside the Vercel runtime", () => {
+    const h = headersOf({ "x-real-ip": "203.0.113.7" });
+    expect(extractTrustedClientIp(h, {})).toBeNull();
+    expect(extractTrustedClientIp(h, { VERCEL: "1" })).toBe("203.0.113.7");
+    expect(extractTrustedClientIp(headersOf({ "x-forwarded-for": "1.2.3.4" }), { VERCEL: "1" })).toBeNull();
   });
 
   it("forwarding-header spoofing cannot influence the digest off-platform", () => {

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Sauti Mtaani Nairobi — Official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County)",
+  "engines": {
+    "node": "22.x"
+  },
   "overrides": {
     "is-core-module": "2.16.1"
   },
