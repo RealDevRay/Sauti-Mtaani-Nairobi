@@ -48,7 +48,25 @@ CI (`.github/workflows/ci.yml`) gates every PR on typecheck + lint + tests + bui
 ## AI assist (optional, Groq)
 
 Fully optional. With no `GROQ_API_KEY` set, every feature below degrades to manual
-staff work and no network call is made:
+staff work (or a plain fallback message for residents) and no network call is made.
+
+**Resident-facing (primary AI surface):**
+
+- **"Ask Sauti Mtaani"** (homepage, `components/ResidentAssist.tsx` →
+  `POST /api/assist/ask`): a grounded bilingual FAQ assistant for residents —
+  not an open chatbot. It only answers questions about how the platform works,
+  privacy/consent, wards, eligibility and NGAAF, grounded in the platform's own
+  published facts (`lib/ai/resident-assist.ts`) so it cannot invent policy.
+  Uses `llama-3.1-8b-instant` — Groq's fastest/cheapest model — since this is
+  the only AI surface the general public can call, and free-tier rate limits
+  matter here more than anywhere else in the app. Rate-limited per IP digest
+  (`ASSIST_MAX_PER_10MIN`, default 6/10min) and shares the same
+  `AI_MAX_CALLS_PER_DAY` budget as the staff features below. Never sends or
+  stores ward, age band, gender, voter id or any identity field — only the
+  scrubbed question text, and even that is never persisted (only a call count
+  and model name are audited).
+
+**Staff-only (`/admin`):**
 
 - **Theme suggestions** (`/admin/review` → "Suggest themes (AI)"): `openai/gpt-oss-20b`
   classifies a response against the fixed theme taxonomy. Suggestions are advisory
@@ -60,12 +78,20 @@ staff work and no network call is made:
 - **Briefing notes** (`llama-3.3-70b-versatile`): staff-only summaries built from
   already-suppressed theme counts.
 
-Privacy guardrails: only the response text (with obvious phone/email/ID patterns
-scrubbed locally first) and the theme taxonomy ever leave the server; never voter
-identity, digests or registration data. A rolling daily call budget
-(`AI_MAX_CALLS_PER_DAY`) is metered from `audit_log`, and every AI call is audited.
+Privacy guardrails: only the response/question text (with obvious phone/email/ID patterns
+scrubbed locally first) and, for theme suggestion, the theme taxonomy ever leave the
+server; never voter identity, digests or registration data. A rolling daily call budget
+(`AI_MAX_CALLS_PER_DAY`) is metered from `audit_log` and shared across every AI feature
+above, and every AI call is audited.
 Scheduled pre-filtering: `POST /api/cron/moderation` with `authorization: Bearer $CRON_SECRET`
 (fails closed when the secret is unset).
+
+**Groq-only in production:** this app also supports an optional TypeSafe/Jev
+classifier (`TYPESAFE_API_KEY`) as a preferred path for staff theme suggestion
+only — it is fully opt-in and already falls back to Groq automatically when
+unset. To run Groq-only in production (e.g. to stay on Groq's free tier and
+avoid a second AI provider), simply do not set `TYPESAFE_API_KEY` in your
+Netlify environment variables; no code change is required.
 
 ## Localisation
 
@@ -93,7 +119,7 @@ no adapter package, `wrangler.toml`, or worker configuration in this repo.
 
 - `app/` — public resident flow (landing, consent, register, polls, results, privacy, methodology, delete-data) + `/admin` staff area + `/api` routes.
 - `components/` — header/footer, poll form (receipts, validation, progress, bilingual), ward combobox, charts (dynamically loaded, admin/result bundles only), AI-assist review UI.
-- `lib/` — env validation, wards + ward search, i18n, validation (Zod), anti-abuse digests, Netlify trusted-IP utility (`network.ts`), submission service, poll authoring + poll-form logic, aggregates with suppression + trend bucketing, exports DTOs + streaming, audit/staff helpers, structured logging (`observability.ts`), `ai/` (Groq client, PII scrubbing, theme suggestion, moderation, summary, guardrails).
+- `lib/` — env validation, wards + ward search, i18n, validation (Zod), anti-abuse digests, Netlify trusted-IP utility (`network.ts`), submission service, resident-assist orchestration (`assist-service.ts`), poll authoring + poll-form logic, aggregates with suppression + trend bucketing, exports DTOs + streaming, audit/staff helpers, structured logging (`observability.ts`), `ai/` (Groq client, PII scrubbing, theme suggestion, moderation, summary, resident-assist, guardrails).
 - `supabase/migrations/001_init.sql` — schema + RLS + views + defaults. `002_ai_assist.sql` — optional AI-assist tables (RLS on, no public policies, service-role only).
 - `supabase/seed.sql` — deterministic polls A–D.
 - `tests/` — vitest: duplicate matrix, suppression 9/10/11, validation, exports + streaming, wards/rate-limit, Netlify boundary, AI prompt/PII/degradation, authoring, i18n, observability redaction, trend bucketing, poll-form logic.

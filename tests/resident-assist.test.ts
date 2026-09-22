@@ -1,0 +1,162 @@
+import { describe, it, expect } from "vitest";
+import {
+  buildAssistPrompt,
+  answerResidentQuestion,
+  assistMessage,
+} from "../lib/ai/resident-assist";
+import { RESIDENT_ASSIST_MODEL, SUMMARY_MODEL } from "../lib/ai/models";
+
+/** Install a fetch mock for the duration of `fn`, restoring afterwards. */
+async function withMockFetch<T>(
+  impl: (url: string, init?: RequestInit) => Response,
+  fn: () => Promise<T>
+): Promise<T> {
+  const saved = process.env.GROQ_API_KEY;
+  const originalFetch = globalThis.fetch;
+  process.env.GROQ_API_KEY = "test-key";
+  globalThis.fetch = (async (url: unknown, init?: unknown) =>
+    impl(String(url), init as RequestInit | undefined)) as typeof fetch;
+  try {
+    return await fn();
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (saved === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = saved;
+  }
+}
+
+function groqReply(content: string): Response {
+  return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+describe("resident assistant (\"Ask Sauti Mtaani\")", () => {
+  it("prompt never carries voter identity fields, only the question and public facts", () => {
+    const { system, user } = buildAssistPrompt("Will this affect my bursary?", "en");
+    const payload = `${system}\n${user}`.toLowerCase();
+    for (const forbidden of [
+      "voter",
+      "ward_slug",
+      "age_band",
+      "ip_digest",
+      "browser_digest",
+      "consent_timestamp",
+      "poll_submissions",
+    ]) {
+      expect(payload).not.toContain(forbidden);
+    }
+    expect(user).toContain("bursary");
+    expect(system).toContain("nonpartisan");
+  });
+
+  it("instructs the model to answer in the resident's language", () => {
+    const en = buildAssistPrompt("How do I take part?", "en");
+    const sw = buildAssistPrompt("Nawezaje kushiriki?", "sw");
+    expect(en.system).toContain("English");
+    expect(sw.system).toContain("Kiswahili");
+  });
+
+  it("uses the small, fast free-tier-friendly model, not a staff-only model", async () => {
+    let capturedModel = "";
+    await withMockFetch(
+      (_url, init) => {
+        capturedModel = JSON.parse(String(init?.body ?? "{}")).model;
+        return groqReply('{"answer":"Yes it is safe.","inScope":true}');
+      },
+      async () => {
+        await answerResidentQuestion({ question: "Is this safe?", lang: "en" });
+        expect(capturedModel).toBe(RESIDENT_ASSIST_MODEL);
+        expect(capturedModel).not.toBe(SUMMARY_MODEL);
+      }
+    );
+  });
+
+  it("scrubs obvious contact details from the outbound question", async () => {
+    let capturedBody = "";
+    await withMockFetch(
+      (_url, init) => {
+        capturedBody = String(init?.body ?? "");
+        return groqReply('{"answer":"Thanks for your question.","inScope":true}');
+      },
+      async () => {
+        const result = await answerResidentQuestion({
+          question: "Call me on 0712 345 678 about my ward",
+          lang: "en",
+        });
+        expect(result.ok).toBe(true);
+        expect(capturedBody).not.toContain("0712");
+        expect(capturedBody).toContain("[phone removed]");
+      }
+    );
+  });
+
+  it("never calls the model for abusive input — degrades to a flagged refusal", async () => {
+    const saved = process.env.GROQ_API_KEY;
+    process.env.GROQ_API_KEY = "test-key";
+    let called = false;
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      called = true;
+      return groqReply('{"answer":"x","inScope":true}');
+    }) as typeof fetch;
+    try {
+      const result = await answerResidentQuestion({
+        question: "You people are useless idiots",
+        lang: "en",
+      });
+      expect(result).toEqual({ ok: false, reason: "flagged" });
+      expect(called).toBe(false);
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (saved === undefined) delete process.env.GROQ_API_KEY;
+      else process.env.GROQ_API_KEY = saved;
+    }
+  });
+
+  it("degrades gracefully when no API key is configured", async () => {
+    const saved = process.env.GROQ_API_KEY;
+    delete process.env.GROQ_API_KEY;
+    try {
+      const result = await answerResidentQuestion({ question: "How do I take part?", lang: "en" });
+      expect(result).toEqual({ ok: false, reason: "not_configured" });
+      expect(assistMessage("not_configured", "en")).toMatch(/Privacy Notice/);
+      expect(assistMessage("not_configured", "sw")).toMatch(/Taarifa ya Faragha/);
+    } finally {
+      if (saved !== undefined) process.env.GROQ_API_KEY = saved;
+    }
+  });
+
+  it("rejects an empty or over-length question before ever calling Groq", async () => {
+    const empty = await answerResidentQuestion({ question: "   ", lang: "en" });
+    expect(empty).toEqual({ ok: false, reason: "empty_question" });
+
+    const tooLong = await answerResidentQuestion({ question: "a".repeat(301), lang: "en" });
+    expect(tooLong).toEqual({ ok: false, reason: "question_too_long" });
+  });
+
+  it("falls back safely on malformed model output", async () => {
+    await withMockFetch(
+      () => groqReply("not json"),
+      async () => {
+        const result = await answerResidentQuestion({ question: "How do I take part?", lang: "en" });
+        expect(result.ok).toBe(false);
+      }
+    );
+  });
+
+  it("bilingual fallback messages are always distinct per language", () => {
+    const reasons = [
+      "not_configured",
+      "empty_question",
+      "question_too_long",
+      "flagged",
+      "ai_unavailable",
+      "invalid_output",
+    ] as const;
+    for (const r of reasons) {
+      expect(assistMessage(r, "en")).not.toBe(assistMessage(r, "sw"));
+    }
+  });
+});

@@ -1,0 +1,99 @@
+"use client";
+import { useState } from "react";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
+
+type Status = "idle" | "loading" | "answered" | "error";
+
+/**
+ * "Ask Sauti Mtaani" — the platform's primary resident-facing AI feature.
+ * A grounded FAQ box (not an open chatbot): answers only questions about how
+ * the platform works, privacy/consent and NGAAF, in the resident's own
+ * language. Degrades to a plain fallback message on any failure — never a
+ * broken UI. No voter identity, ward, age band or gender is ever sent.
+ */
+export function ResidentAssist() {
+  const [lang] = useLang();
+  const [question, setQuestion] = useState("");
+  const [status, setStatus] = useState<Status>("idle");
+  const [answer, setAnswer] = useState("");
+
+  async function submit() {
+    const q = question.trim();
+    if (!q) {
+      setStatus("error");
+      setAnswer(t(lang, "assist.emptyQuestion"));
+      return;
+    }
+    setStatus("loading");
+    try {
+      const res = await fetch("/api/assist/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: q, lang }),
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok: true; answer: string }
+        | { ok: false; message: string }
+        | null;
+      if (!data) {
+        setStatus("error");
+        setAnswer(t(lang, "assist.errNetwork"));
+        return;
+      }
+      if (data.ok) {
+        setStatus("answered");
+        setAnswer(data.answer);
+      } else {
+        setStatus("error");
+        setAnswer(data.message);
+      }
+    } catch {
+      setStatus("error");
+      setAnswer(t(lang, "assist.errNetwork"));
+    }
+  }
+
+  return (
+    <section className="card border-l-4 border-l-civic-green">
+      <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "assist.heading")}</h2>
+      <p className="mt-2 text-sm leading-relaxed">{t(lang, "assist.intro")}</p>
+      <form
+        className="mt-3 flex flex-col gap-2 sm:flex-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <label className="sr-only" htmlFor="assist-question">
+          {t(lang, "assist.heading")}
+        </label>
+        <input
+          id="assist-question"
+          className="input"
+          type="text"
+          maxLength={300}
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder={t(lang, "assist.placeholder")}
+        />
+        <button type="submit" className="btn-primary shrink-0" disabled={status === "loading"}>
+          {status === "loading" ? t(lang, "assist.thinking") : t(lang, "assist.button")}
+        </button>
+      </form>
+      {answer && (
+        <p
+          className={`mt-3 rounded-lg p-3 text-sm leading-relaxed ${
+            status === "error"
+              ? "bg-warm-sand dark:bg-white/10"
+              : "bg-civic-green/10 dark:bg-civic-green/20"
+          }`}
+          role="status"
+        >
+          {answer}
+        </p>
+      )}
+      <p className="mt-3 text-xs text-muted-stone">{t(lang, "assist.disclaimer")}</p>
+    </section>
+  );
+}

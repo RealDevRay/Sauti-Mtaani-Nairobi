@@ -15,6 +15,7 @@ const envSchema = z.object({
     .default("Office of the Nairobi Woman Representative"),
   NEXT_PUBLIC_CONTROLLER_CONTACT: z.string().optional(),
   ANTI_ABUSE_MAX_PER_HOUR: z.coerce.number().int().positive().default(10),
+  ASSIST_MAX_PER_10MIN: z.coerce.number().int().positive().default(6),
   ALERT_VOTE_COUNT: z.coerce.number().int().positive().optional(),
   ALERT_WINDOW_MINUTES: z.coerce.number().int().positive().optional(),
   // --- Groq AI assist (server-only; optional and fully degradable) ---

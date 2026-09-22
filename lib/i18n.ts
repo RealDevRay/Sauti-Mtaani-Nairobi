@@ -228,6 +228,25 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "only salted digests are stored — never raw network addresses. Public results hide groups smaller than 10 and never show individual written answers (only staff-reviewed aggregate themes).",
     sw: "ni alama za njia moja tu zinazohifadhiwa — kamwe si anwani halisi za mtandao. Matokeo ya hadharani yanaficha vikundi vidogo kuliko 10 na hayaonyeshi kamwe majibu ya maandishi ya mtu mmoja mmoja (ni mada za jumla zilizopitiwa na wafanyakazi tu).",
   },
+
+  // --- resident AI assistant ("Ask Sauti Mtaani") ---
+  "assist.heading": { en: "Ask Sauti Mtaani", sw: "Uliza Sauti Mtaani" },
+  "assist.intro": {
+    en: "Not sure how this works, or whether it's safe to take part? Ask in English or Kiswahili.",
+    sw: "Huna uhakika jinsi hii inavyofanya kazi, au kama ni salama kushiriki? Uliza kwa Kiingereza au Kiswahili.",
+  },
+  "assist.placeholder": {
+    en: "e.g. Will taking part affect my bursary?",
+    sw: "mf. Je, kushiriki kutaathiri bursari yangu?",
+  },
+  "assist.button": { en: "Ask", sw: "Uliza" },
+  "assist.thinking": { en: "Thinking…", sw: "Inafikiria…" },
+  "assist.disclaimer": {
+    en: "Answers are generated to help you understand this platform and are not legal advice. For complaints or anything urgent, use the contact details in the footer.",
+    sw: "Majibu yanatengenezwa kukusaidia kuelewa jukwaa hili na si ushauri wa kisheria. Kwa malalamiko au jambo la dharura, tumia taarifa za mawasiliano zilizo sehemu ya chini ya ukurasa.",
+  },
+  "assist.errNetwork": { en: "Network error. Please try again.", sw: "Hitilafu ya mtandao. Tafadhali jaribu tena." },
+  "assist.emptyQuestion": { en: "Please type a question.", sw: "Tafadhali andika swali." },
 };
 
 export function t(lang: Lang, key: string, vars?: Record<string, string | number>): string {
