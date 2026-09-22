@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Poll } from "@/lib/polls";
+import { optionLabel, pollIntro, questionPrompt } from "@/lib/poll-lang";
 import { uaFamilyOf, screenClassOf } from "@/lib/browser-client";
 import {
   buildAnswers,
@@ -16,12 +17,12 @@ import { LanguageToggle } from "./LanguageToggle";
 import { Spinner } from "./Spinner";
 
 const EMOJI = [
-  { v: 1, e: "😞", label: "Very dissatisfied" },
-  { v: 2, e: "🙁", label: "Dissatisfied" },
-  { v: 3, e: "😐", label: "Neutral" },
-  { v: 4, e: "🙂", label: "Satisfied" },
-  { v: 5, e: "😀", label: "Very satisfied" },
-];
+  { v: 1, e: "😞", key: "poll.emojiVeryDissatisfied" },
+  { v: 2, e: "🙁", key: "poll.emojiDissatisfied" },
+  { v: 3, e: "😐", key: "poll.emojiNeutral" },
+  { v: 4, e: "🙂", key: "poll.emojiSatisfied" },
+  { v: 5, e: "😀", key: "poll.emojiVerySatisfied" },
+] as const;
 
 function receiptKey(pollId: string) {
   return `smn_receipt_${pollId}`;
@@ -116,14 +117,14 @@ export function PollForm({ poll }: { poll: Poll }) {
           setError(null);
           return;
         }
-        setError(data.message ?? "Could not save your answers. Please try again.");
+        setError(data.message ?? t(lang, "poll.saveError"));
         return;
       }
       // Server-confirmed success ONLY — then write receipt to localStorage + IndexedDB.
       writeReceipt();
       router.push(`/polls/${poll.id}/thanks`);
     } catch {
-      setError("Network error. Please try again.");
+      setError(t(lang, "poll.networkError"));
     } finally {
       setSubmitting(false);
     }
@@ -166,7 +167,7 @@ export function PollForm({ poll }: { poll: Poll }) {
       <LanguageToggle />
 
       {poll.intro && (
-        <div className="card border-l-4 border-l-ngaaf-pink text-sm leading-relaxed">{poll.intro}</div>
+        <div className="card border-l-4 border-l-ngaaf-pink text-sm leading-relaxed">{pollIntro(poll, lang)}</div>
       )}
 
       <div className="card space-y-2" aria-labelledby="poll-progress-label">
@@ -188,7 +189,7 @@ export function PollForm({ poll }: { poll: Poll }) {
           {progress.allRequiredAnswered ? ` — ${t(lang, "poll.progressComplete")}` : ""}
         </p>
         {progress.requiredTotal < progress.total && (
-          <p className="text-xs text-muted-stone">{t(lang, "poll.optionalHint")}</p>
+          <p className="text-sm text-muted-stone">{t(lang, "poll.optionalHint")}</p>
         )}
       </div>
 
@@ -199,7 +200,7 @@ export function PollForm({ poll }: { poll: Poll }) {
             <span className="mr-2 inline-block rounded-full bg-nairobi-deep px-2 py-0.5 text-xs text-white">
               {qi + 1}
             </span>
-            {q.prompt}
+            {questionPrompt(q, lang)}
             <span className="ml-2 text-xs font-normal text-muted-stone">
               {q.isRequired
                 ? `(${t(lang, "common.required")})`
@@ -211,7 +212,7 @@ export function PollForm({ poll }: { poll: Poll }) {
             <div
               className="mt-3 space-y-2"
               role={q.type === "single_choice" ? "radiogroup" : "group"}
-              aria-label={q.prompt}
+              aria-label={questionPrompt(q, lang)}
             >
               {q.options.map((o) => {
                 const checked = (draft.choices[q.id] ?? []).includes(o.id);
@@ -245,11 +246,13 @@ export function PollForm({ poll }: { poll: Poll }) {
                       }}
                       className="h-5 w-5 accent-[#1F6B52]"
                     />
-                    {o.label}
+                    {optionLabel(o, lang)}
                   </label>
                 );
               })}
-              {q.maxChoices && <p className="text-xs text-muted-stone">Select up to {q.maxChoices}.</p>}
+              {q.maxChoices && (
+                <p className="text-sm text-muted-stone">{t(lang, "poll.selectUpTo", { n: q.maxChoices })}</p>
+              )}
             </div>
           )}
 
@@ -257,7 +260,7 @@ export function PollForm({ poll }: { poll: Poll }) {
             <div
               className="mt-3 flex flex-wrap gap-3"
               role="radiogroup"
-              aria-label={`${q.prompt} (1 to 5 stars)`}
+              aria-label={t(lang, "poll.starRatingAria", { prompt: questionPrompt(q, lang) })}
             >
               {[1, 2, 3, 4, 5].map((v) => (
                 <button
@@ -265,7 +268,7 @@ export function PollForm({ poll }: { poll: Poll }) {
                   type="button"
                   role="radio"
                   aria-checked={draft.ratings[q.id] === v}
-                  aria-label={`${v} star${v > 1 ? "s" : ""}`}
+                  aria-label={t(lang, "poll.starCount", { n: v })}
                   onClick={() => setRating(q.id, v)}
                   className={`min-h-[48px] min-w-[48px] rounded-lg border text-xl ${
                     draft.ratings[q.id] && v <= draft.ratings[q.id]
@@ -280,30 +283,33 @@ export function PollForm({ poll }: { poll: Poll }) {
           )}
 
           {q.type === "emoji_scale" && (
-            <div className="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label={q.prompt}>
-              {EMOJI.map((m) => (
-                <button
-                  key={m.v}
-                  type="button"
-                  role="radio"
-                  aria-checked={draft.ratings[q.id] === m.v}
-                  aria-label={`${m.label} (${m.v} of 5)`}
-                  title={m.label}
-                  onClick={() => setRating(q.id, m.v)}
-                  className={`flex min-h-[64px] w-[76px] flex-col items-center justify-center gap-1 rounded-lg border p-2 ${
-                    draft.ratings[q.id] === m.v
-                      ? "border-civic-green bg-civic-green/10"
-                      : "border-stone-300"
-                  }`}
-                >
-                  <span aria-hidden="true" className="text-2xl leading-none">
-                    {m.e}
-                  </span>
-                  <span className="block w-full text-center text-[10px] leading-tight text-muted-stone">
-                    {m.label}
-                  </span>
-                </button>
-              ))}
+            <div className="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label={questionPrompt(q, lang)}>
+              {EMOJI.map((m) => {
+                const label = t(lang, m.key);
+                return (
+                  <button
+                    key={m.v}
+                    type="button"
+                    role="radio"
+                    aria-checked={draft.ratings[q.id] === m.v}
+                    aria-label={`${label} (${m.v} / 5)`}
+                    title={label}
+                    onClick={() => setRating(q.id, m.v)}
+                    className={`flex min-h-[64px] w-[76px] flex-col items-center justify-center gap-1 rounded-lg border p-2 ${
+                      draft.ratings[q.id] === m.v
+                        ? "border-civic-green bg-civic-green/10"
+                        : "border-stone-300"
+                    }`}
+                  >
+                    <span aria-hidden="true" className="text-2xl leading-none">
+                      {m.e}
+                    </span>
+                    <span className="block w-full text-center text-xs leading-tight text-muted-stone">
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -312,7 +318,7 @@ export function PollForm({ poll }: { poll: Poll }) {
           {q.type === "open_text" && (
             <div className="mt-3">
               <label htmlFor={`t-${q.id}`} className="sr-only">
-                {q.prompt}
+                {questionPrompt(q, lang)}
               </label>
               <textarea
                 id={`t-${q.id}`}
@@ -320,11 +326,11 @@ export function PollForm({ poll }: { poll: Poll }) {
                 maxLength={600}
                 value={draft.texts[q.id] ?? ""}
                 onChange={(e) => setText(q.id, e.target.value)}
-                placeholder="Type your answer (max 500 characters)…"
+                placeholder={t(lang, "poll.openTextPlaceholder")}
                 aria-describedby={`c-${q.id}`}
               />
-              <p id={`c-${q.id}`} className="mt-1 text-xs text-muted-stone">
-                {charCounts[q.id] ?? 0} / 500 characters. Never include your name, phone or address.
+              <p id={`c-${q.id}`} className="mt-1 text-sm text-muted-stone">
+                {t(lang, "poll.charCount", { n: charCounts[q.id] ?? 0 })}
               </p>
             </div>
           )}
@@ -343,7 +349,7 @@ export function PollForm({ poll }: { poll: Poll }) {
       <button type="submit" disabled={submitting} className="btn-primary w-full">
         {submitting ? <Spinner label={t(lang, "poll.submitting")} /> : t(lang, "poll.submit")}
       </button>
-      <p className="text-center text-xs text-muted-stone">{t(lang, "poll.receiptNote")}</p>
+      <p className="text-center text-sm text-muted-stone">{t(lang, "poll.receiptNote")}</p>
     </form>
   );
 }

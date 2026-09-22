@@ -1,6 +1,11 @@
+"use client";
 import Link from "next/link";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
+import { noEffectNotice } from "@/lib/consent";
 
 export function SiteFooter() {
+  const [lang] = useLang();
   const odpc = process.env.NEXT_PUBLIC_ODPC_NUMBER;
   const controller =
     process.env.NEXT_PUBLIC_CONTROLLER_NAME ??
@@ -11,38 +16,31 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-4xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6">
         <div>
           <p className="font-bold text-white">Sauti Mtaani Nairobi</p>
-          <p className="mt-1 italic">Your voice. Your ward. Your Nairobi.</p>
-          <p className="mt-3 text-xs leading-relaxed">
-            Controller: {controller}
+          <p className="mt-1 italic">{t(lang, "footer.tagline")}</p>
+          <p className="mt-3 text-sm leading-relaxed">
+            {t(lang, "footer.controller", { controller })}
             {contact ? (
               <>
                 <br />
-                Contact: {contact}
+                {t(lang, "footer.contact", { contact })}
               </>
             ) : null}
           </p>
-          <p className="mt-2 text-xs">
-            ODPC status:{" "}
-            {odpc ? (
-              <>Registered — No. {odpc}</>
-            ) : (
-              <>Registration details available from the Controller on request.</>
-            )}
+          <p className="mt-2 text-sm">
+            {t(lang, "footer.odpcLabel")}{" "}
+            {odpc ? t(lang, "footer.odpcRegistered", { n: odpc }) : t(lang, "footer.odpcUnregistered")}
           </p>
         </div>
-        <nav aria-label="Footer" className="flex flex-col gap-2 font-semibold">
-          <Link className="hover:underline" href="/privacy">Privacy Notice</Link>
-          <Link className="hover:underline" href="/delete-data">Delete My Data</Link>
-          <Link className="hover:underline" href="/methodology">Methodology</Link>
-          <Link className="hover:underline" href="/about">About the Office & NGAAF</Link>
+        <nav aria-label={t(lang, "footer.navLabel")} className="flex flex-col gap-2 font-semibold">
+          <Link className="hover:underline" href="/privacy">{t(lang, "home.privacyNotice")}</Link>
+          <Link className="hover:underline" href="/delete-data">{t(lang, "home.deleteData")}</Link>
+          <Link className="hover:underline" href="/methodology">{t(lang, "home.methodology")}</Link>
+          <Link className="hover:underline" href="/about">{t(lang, "footer.about")}</Link>
         </nav>
       </div>
       <div className="border-t border-white/20">
-        <p className="mx-auto max-w-4xl px-4 py-4 text-xs leading-relaxed sm:px-6">
-          Participation in these polls has no effect on eligibility for bursaries,
-          NGAAF programmes, government assistance, public services, opportunities,
-          or benefits. Results come from a self-selected online group and are not a
-          scientific opinion poll.
+        <p className="mx-auto max-w-4xl px-4 py-4 text-sm leading-relaxed sm:px-6">
+          {noEffectNotice(lang)} {t(lang, "footer.resultsCaveat")}
         </p>
       </div>
     </footer>

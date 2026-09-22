@@ -11,7 +11,7 @@ export function PollsIntro() {
         {t(lang, "polls.heading")}
       </h1>
       <p className="mt-2 text-sm leading-relaxed">{t(lang, "polls.body")}</p>
-      <p className="mt-2 rounded-lg bg-white p-3 text-xs font-semibold dark:bg-white/10">
+      <p className="mt-2 rounded-lg bg-white p-3 text-sm font-semibold dark:bg-white/10">
         {noEffectNotice(lang)}
       </p>
     </div>

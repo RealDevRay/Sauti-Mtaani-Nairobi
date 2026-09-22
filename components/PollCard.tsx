@@ -1,5 +1,6 @@
 "use client";
-import type { Poll } from "@/lib/polls";
+import { type Poll } from "@/lib/polls";
+import { pollDescription, pollTitle } from "@/lib/poll-lang";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
@@ -23,9 +24,9 @@ export function PollCard({ poll }: { poll: Poll }) {
           {t(lang, "pollcard.openAllYear")}
         </p>
       )}
-      <h2 className="text-lg font-bold text-nairobi-deep dark:text-warm-sand">{poll.title}</h2>
-      <p className="mt-1 text-sm text-muted-stone">{poll.description}</p>
-      <p className="mt-1 text-xs text-muted-stone">
+      <h2 className="text-lg font-bold text-nairobi-deep dark:text-warm-sand">{pollTitle(poll, lang)}</h2>
+      <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
+      <p className="mt-1 text-sm text-muted-stone">
         {t(lang, "pollcard.questionsStatus", { n: poll.questions.length, status: t(lang, statusKey) })}
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">

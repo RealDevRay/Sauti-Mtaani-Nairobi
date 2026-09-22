@@ -17,9 +17,9 @@ export function SiteHeader() {
               </span>
             </span>
           </Link>
-          <LanguageToggle variant="inverted" className="rounded-lg bg-white/10 px-3 py-2" />
+          <LanguageToggle variant="inverted" />
         </div>
-        <p className="mt-3 border-t border-white/20 pt-3 text-xs leading-relaxed text-warm-sand">
+        <p className="mt-3 border-t border-white/20 pt-3 text-sm leading-relaxed text-warm-sand">
           Office of the Nairobi Woman Representative
           <br />
           Hon. Esther Passaris

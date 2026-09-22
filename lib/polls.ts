@@ -1,11 +1,12 @@
 import { createSupabaseServiceClient } from "./supabase-server";
 import { isServiceRoleConfigured } from "./env";
 
-export interface PollOption { id: string; label: string; displayOrder: number }
+export interface PollOption { id: string; label: string; labelSw?: string; displayOrder: number }
 export interface PollQuestion {
   id: string;
   type: "single_choice" | "multi_choice" | "star_rating" | "emoji_scale" | "open_text";
   prompt: string;
+  promptSw?: string;
   isRequired: boolean;
   displayOrder: number;
   maxChoices: number | null;
@@ -15,16 +16,168 @@ export interface PollQuestion {
 export interface Poll {
   id: string;
   title: string;
+  titleSw?: string;
   description: string;
+  descriptionSw?: string;
   intro: string;
+  introSw?: string;
   status: "draft" | "live" | "closed";
   isPerennial: boolean;
   questions: PollQuestion[];
   ngaaf?: boolean;
 }
 
+/**
+ * Kiswahili translations for the four core seed/production polls (fixed,
+ * known UUIDs shared with supabase/seed.sql). Poll content authored later by
+ * staff stays in whatever language it was written in — see lib/i18n.ts scope
+ * note — but these four are core app content, so they get full translations.
+ */
+interface PollSwEntry {
+  title?: string;
+  description?: string;
+  intro?: string;
+  questions?: Record<string, { prompt?: string; options?: Record<string, string> }>;
+}
+
+const POLL_SW: Record<string, PollSwEntry> = {
+  "11111111-1111-4111-8111-111111111111": {
+    title: "Je, Mhe. Esther Passaris anafanya kazi vipi?",
+    description:
+      "Mpe alama Mwakilishi wa Wanawake wa Nairobi na taja eneo la kipaumbele linalokuhusu zaidi.",
+    questions: {
+      "a0000000-0000-4000-8000-000000000001": {
+        prompt:
+          "Kwa ujumla, ungempa alama gani Mhe. Esther Passaris kwa utendaji wake kama Mwakilishi wako wa Wanawake wa Nairobi?",
+      },
+      "a0000000-0000-4000-8000-000000000002": {
+        prompt: "Ni eneo lipi la vipaumbele vyake linalokuhusu zaidi?",
+        options: {
+          "a0000000-0000-4000-8000-000000001001": "Bursari na msaada wa elimu",
+          "a0000000-0000-4000-8000-000000001002": "Programu za uwezeshaji kiuchumi",
+          "a0000000-0000-4000-8000-000000001003": "Fursa za wanawake na vijana",
+          "a0000000-0000-4000-8000-000000001004": "Upatikanaji wa huduma za afya",
+          "a0000000-0000-4000-8000-000000001005": "Utetezi na uwakilishi",
+          "a0000000-0000-4000-8000-000000001006": "Nyingine",
+        },
+      },
+      "a0000000-0000-4000-8000-000000000003": {
+        prompt:
+          "Kwa maneno yako mwenyewe, ni jambo GANI moja anapaswa kulizingatia au kuliboresha mwaka ujao?",
+      },
+    },
+  },
+  "22222222-2222-4222-8222-222222222222": {
+    title: "Ukaguzi wa kuridhika: mwitikio na upatikanaji",
+    description: "Tuambie jinsi ilivyo rahisi kufikia ofisi na kama inasikiliza wakazi.",
+    questions: {
+      "b0000000-0000-4000-8000-000000000001": {
+        prompt:
+          "Umeridhika kiasi gani na jinsi ilivyo rahisi kufikia au kupata jibu kutoka ofisi ya Mwakilishi wa Wanawake?",
+      },
+      "b0000000-0000-4000-8000-000000000002": {
+        prompt: "Ikiwa wewe au mtu unayemfahamu aliwahi kufikia ofisi kuomba msaada, ni nini kilitokea?",
+        options: {
+          "b0000000-0000-4000-8000-000000001001": "Alipata msaada haraka",
+          "b0000000-0000-4000-8000-000000001002": "Alipata msaada baada ya kufuatilia",
+          "b0000000-0000-4000-8000-000000001003": "Bado anasubiri",
+          "b0000000-0000-4000-8000-000000001004": "Hakuwahi kupata msaada",
+          "b0000000-0000-4000-8000-000000001005": "Hakuwahi kufikia ofisi",
+        },
+      },
+      "b0000000-0000-4000-8000-000000000003": {
+        prompt: "Umeridhika kiasi gani kwamba ofisi inawasikiliza wakazi wa kawaida kama wewe?",
+      },
+    },
+  },
+  "33333333-3333-4333-8333-333333333333": {
+    title: "Programu na fedha za NGAAF: unajua nini, unahitaji nini?",
+    description: "Ufahamu na uzoefu wa programu zinazoungwa mkono na NGAAF katika Kaunti ya Nairobi.",
+    intro:
+      "Mhe. Esther Passaris ni Mlezi wa NGAAF kwa Kaunti ya Nairobi. Kura hii inauliza wakazi wa Nairobi kuhusu ufahamu na uzoefu wao wa programu zinazoungwa mkono na NGAAF, na aina ya msaada ambao wakazi wanaamini unapaswa kupewa kipaumbele.",
+    questions: {
+      "c0000000-0000-4000-8000-000000000001": {
+        prompt: "Kabla ya leo, ulikuwa umeshasikia kuhusu NGAAF?",
+        options: {
+          "c0000000-0000-4000-8000-000000001001": "Ndiyo",
+          "c0000000-0000-4000-8000-000000001002": "Hapana",
+          "c0000000-0000-4000-8000-000000001003": "Kwa kiasi fulani",
+        },
+      },
+      "c0000000-0000-4000-8000-000000000002": {
+        prompt: "Ni programu zipi zinazoungwa mkono na NGAAF ambazo umeshasikia au kunufaika nazo?",
+        options: {
+          "c0000000-0000-4000-8000-000000001011": "Bursari",
+          "c0000000-0000-4000-8000-000000001012": "Vikundi vya uwezeshaji wanawake",
+          "c0000000-0000-4000-8000-000000001013": "Msaada wa biashara za vijana",
+          "c0000000-0000-4000-8000-000000001014": "Programu za msaada kwa watu wenye ulemavu",
+          "c0000000-0000-4000-8000-000000001015": "Hakuna kati ya hizi",
+        },
+      },
+      "c0000000-0000-4000-8000-000000000003": {
+        prompt: "Wewe au familia yako mmewahi kuomba fursa ya NGAAF?",
+        options: {
+          "c0000000-0000-4000-8000-000000001021": "Ndiyo, tulipata msaada",
+          "c0000000-0000-4000-8000-000000001022": "Ndiyo, bado tunasubiri",
+          "c0000000-0000-4000-8000-000000001023": "Tuliomba na hatukufaulu",
+          "c0000000-0000-4000-8000-000000001024": "Hatujawahi kuomba",
+          "c0000000-0000-4000-8000-000000001025": "Hatukujua jinsi ya kuomba",
+        },
+      },
+      "c0000000-0000-4000-8000-000000000004": {
+        prompt: "Ni msaada gani NGAAF inapaswa kuupa kipaumbele kwa wakazi wa Nairobi mwaka ujao?",
+      },
+    },
+  },
+  "44444444-4444-4444-8444-444444444444": {
+    title: "Nairobi inapaswa kutilia mkazo nini?",
+    description: "Chagua masuala ya dharura zaidi katika kata yako. Kura hii inabaki wazi mwaka mzima.",
+    questions: {
+      "d0000000-0000-4000-8000-000000000001": {
+        prompt: "Chagua masuala 3 ya dharura zaidi KATIKA kata yako:",
+        options: {
+          "d0000000-0000-4000-8000-000000001001": "Maji",
+          "d0000000-0000-4000-8000-000000001002": "Barabara na mifereji",
+          "d0000000-0000-4000-8000-000000001003": "Ajira na uchumi",
+          "d0000000-0000-4000-8000-000000001004": "Huduma za afya",
+          "d0000000-0000-4000-8000-000000001005": "Elimu na bursari",
+          "d0000000-0000-4000-8000-000000001006": "Usalama",
+          "d0000000-0000-4000-8000-000000001007": "Usafi wa mazingira",
+          "d0000000-0000-4000-8000-000000001008": "Gharama ya maisha",
+          "d0000000-0000-4000-8000-000000001009": "Fursa za vijana",
+          "d0000000-0000-4000-8000-000000001010": "Nyingine",
+        },
+      },
+      "d0000000-0000-4000-8000-000000000002": {
+        prompt: "Kwa ujumla, mambo katika kata yako yanaelekea upande sahihi?",
+      },
+    },
+  },
+};
+
+/** Merge Kiswahili translations (when known) into a poll fetched from any source. */
+function withSw(poll: Poll): Poll {
+  const sw = POLL_SW[poll.id];
+  if (!sw) return poll;
+  return {
+    ...poll,
+    titleSw: sw.title ?? poll.titleSw,
+    descriptionSw: sw.description ?? poll.descriptionSw,
+    introSw: sw.intro ?? poll.introSw,
+    questions: poll.questions.map((q) => {
+      const qSw = sw.questions?.[q.id];
+      if (!qSw) return q;
+      return {
+        ...q,
+        promptSw: qSw.prompt ?? q.promptSw,
+        options: q.options.map((o) => ({ ...o, labelSw: qSw.options?.[o.id] ?? o.labelSw })),
+      };
+    }),
+  };
+}
+
 /** Static fallback mirroring supabase/seed.sql (offline / unconfigured env). */
-export const SEED_POLLS: Poll[] = [
+const RAW_SEED_POLLS: Poll[] = [
   {
     id: "11111111-1111-4111-8111-111111111111",
     title: "How is Hon. Esther Passaris performing?",
@@ -98,6 +251,8 @@ export const SEED_POLLS: Poll[] = [
   },
 ];
 
+export const SEED_POLLS: Poll[] = RAW_SEED_POLLS.map(withSw);
+
 export async function listPolls(): Promise<Poll[]> {
   if (!isServiceRoleConfigured() && !process.env.NEXT_PUBLIC_SUPABASE_URL) return SEED_POLLS;
   try {
@@ -116,7 +271,7 @@ export async function listPolls(): Promise<Poll[]> {
           options: ((opts as unknown as { id: string; label: string; display_order: number }[] | null) ?? []).map((o) => ({ id: o.id, label: o.label, displayOrder: o.display_order })),
         });
       }
-      out.push({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: p.id.startsWith("3333"), questions });
+      out.push(withSw({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: p.id.startsWith("3333"), questions }));
     }
     return out;
   } catch {

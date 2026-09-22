@@ -247,6 +247,83 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   },
   "assist.errNetwork": { en: "Network error. Please try again.", sw: "Hitilafu ya mtandao. Tafadhali jaribu tena." },
   "assist.emptyQuestion": { en: "Please type a question.", sw: "Tafadhali andika swali." },
+
+  // --- poll form extras ---
+  "poll.selectUpTo": { en: "Select up to {n}.", sw: "Chagua hadi {n}." },
+  "poll.openTextPlaceholder": {
+    en: "Type your answer (max 500 characters)…",
+    sw: "Andika jibu lako (herufi 500 zaidi zaidi)…",
+  },
+  "poll.charCount": {
+    en: "{n} / 500 characters. Never include your name, phone or address.",
+    sw: "Herufi {n} / 500. Usijumuishe jina lako, nambari ya simu au anwani.",
+  },
+  "poll.emojiVeryDissatisfied": { en: "Very dissatisfied", sw: "Sikuridhika kabisa" },
+  "poll.emojiDissatisfied": { en: "Dissatisfied", sw: "Sikuridhika" },
+  "poll.emojiNeutral": { en: "Neutral", sw: "Wastani" },
+  "poll.emojiSatisfied": { en: "Satisfied", sw: "Nimeridhika" },
+  "poll.emojiVerySatisfied": { en: "Very satisfied", sw: "Nimeridhika sana" },
+  "poll.starRatingAria": { en: "{prompt} (1 to 5 stars)", sw: "{prompt} (nyota 1 hadi 5)" },
+  "poll.starCount": { en: "{n} stars", sw: "Nyota {n}" },
+  "poll.saveError": {
+    en: "Could not save your answers. Please try again.",
+    sw: "Imeshindikana kuhifadhi majibu yako. Tafadhali jaribu tena.",
+  },
+  "poll.networkError": { en: "Network error. Please try again.", sw: "Hitilafu ya mtandao. Tafadhali jaribu tena." },
+  "poll.closedBody": {
+    en: "This poll has closed. Thank you to everyone who took part.",
+    sw: "Kura hii imefungwa. Asante kwa kila mtu aliyeshiriki.",
+  },
+  "poll.notYetOpenBody": { en: "This poll is not yet open.", sw: "Kura hii bado haijafunguliwa." },
+  "poll.viewResults": { en: "View results", sw: "Ona matokeo" },
+  "poll.backToAll": { en: "← All polls", sw: "← Kura Zote" },
+
+  // --- results pages ---
+  "results.heading": { en: "Live results", sw: "Matokeo ya Sasa" },
+  "results.privacyBody": {
+    en: "Privacy-safe aggregates only. Individual answers are never shown. Small groups (fewer than 10) are hidden.",
+    sw: "Muhtasari ulio salama kifaragha tu. Majibu ya mtu mmoja mmoja hayaonyeshwi kamwe. Vikundi vidogo (chini ya 10) vinafichwa.",
+  },
+  "results.acceptedResponses": { en: "Accepted responses: {n}", sw: "Majibu yaliyokubaliwa: {n}" },
+  "results.acceptedResponsesUnknown": { en: "Accepted responses: —", sw: "Majibu yaliyokubaliwa: —" },
+  "results.viewBreakdown": { en: "View breakdown", sw: "Ona muhtasari" },
+  "results.backToAll": { en: "← All results", sw: "← Matokeo Yote" },
+  "results.unavailable": {
+    en: "Detailed breakdowns are unavailable right now (backend not configured or no responses yet). Question structure is shown below.",
+    sw: "Muhtasari wa kina haupatikani kwa sasa (mfumo wa nyuma haujawekwa au hakuna majibu bado). Muundo wa maswali umeonyeshwa hapa chini.",
+  },
+
+  // --- results charts ---
+  "charts.loading": { en: "Loading charts…", sw: "Inapakia chati…" },
+  "charts.notEnoughResponses": {
+    en: "Not enough responses yet to display (groups smaller than 10 are hidden).",
+    sw: "Hakuna majibu ya kutosha kuonyesha bado (vikundi vidogo kuliko 10 vinafichwa).",
+  },
+  "charts.writtenAnswersNote": {
+    en: "Individual written answers are never published. Staff-reviewed aggregate themes:",
+    sw: "Majibu ya maandishi ya mtu mmoja mmoja hayachapishwi kamwe. Mada za jumla zilizopitiwa na wafanyakazi:",
+  },
+  "charts.noThemesYet": { en: "No reviewed themes yet.", sw: "Hakuna mada zilizopitiwa bado." },
+  "charts.ratingLabel": { en: "Rating {n}:", sw: "Kiwango {n}:" },
+  "charts.whoTookPart": { en: "Who took part (groups of 10+ only)", sw: "Waliohusika (vikundi vya 10+ tu)" },
+  "charts.noBreakdownYet": { en: "No breakdown available yet.", sw: "Hakuna muhtasari unaopatikana bado." },
+
+  // --- footer ---
+  "footer.tagline": { en: "Your voice. Your ward. Your Nairobi.", sw: "Sauti yako. Kata yako. Nairobi yako." },
+  "footer.controller": { en: "Controller: {controller}", sw: "Msimamizi wa data: {controller}" },
+  "footer.contact": { en: "Contact: {contact}", sw: "Mawasiliano: {contact}" },
+  "footer.odpcLabel": { en: "ODPC status:", sw: "Hali ya ODPC:" },
+  "footer.odpcRegistered": { en: "Registered — No. {n}", sw: "Imesajiliwa — Na. {n}" },
+  "footer.odpcUnregistered": {
+    en: "Registration details available from the Controller on request.",
+    sw: "Maelezo ya usajili yanapatikana kwa Msimamizi ukiomba.",
+  },
+  "footer.about": { en: "About the Office & NGAAF", sw: "Kuhusu Ofisi na NGAAF" },
+  "footer.navLabel": { en: "Footer", sw: "Sehemu ya chini" },
+  "footer.resultsCaveat": {
+    en: "Results come from a self-selected online group and are not a scientific opinion poll.",
+    sw: "Matokeo yanatokana na kundi la mtandaoni lililojichagulia wenyewe na si uchunguzi wa kisayansi wa maoni.",
+  },
 };
 
 export function t(lang: Lang, key: string, vars?: Record<string, string | number>): string {
