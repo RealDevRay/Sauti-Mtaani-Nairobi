@@ -1,20 +1,21 @@
 import { redirect } from "next/navigation";
-import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { getStaffRoleForUser, type StaffRole } from "@/lib/staff";
 import { TabNav } from "./TabNav";
 import { Badge } from "./Badge";
 import { ADMIN_TABS } from "@/lib/admin-nav";
 
-async function requireStaff() {
+async function requireStaff(): Promise<{ role: StaffRole | "admin" | null; preview: boolean }> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
     return { role: "admin" as const, preview: true };
   }
   const sb = createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect("/admin/login");
-  const svc = await createSupabaseServiceClient();
-  const { data } = await svc.from("staff_profiles").select("role").eq("user_id", user.id).single();
-  const role = (data as { role?: string } | null)?.role;
-  if (role !== "viewer" && role !== "editor" && role !== "admin") {
+  // Profile row first, email-allowlist fallback for first login. Anything else
+  // renders "Not authorized" with zero data access.
+  const role = await getStaffRoleForUser(user.id, user.email ?? null);
+  if (!role) {
     return { role: null, preview: false };
   }
   return { role, preview: false };

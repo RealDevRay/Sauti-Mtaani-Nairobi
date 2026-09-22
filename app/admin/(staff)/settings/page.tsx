@@ -1,8 +1,9 @@
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { getStaffRole, roleAtLeast } from "@/lib/staff";
+import { getStaffRoleForUser, roleAtLeast } from "@/lib/staff";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
+import { AllowlistManager } from "@/components/AllowlistManager";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ async function guard() {
   const sb = createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect("/admin/login");
-  const role = await getStaffRole(user.id);
+  const role = await getStaffRoleForUser(user.id, user.email ?? null);
   if (!roleAtLeast(role, "admin")) redirect("/admin");
   return { preview: false };
 }
@@ -21,6 +22,7 @@ export default async function SettingsPage() {
   await guard();
   let settings: { key: string; value: unknown }[] = [];
   let deletions: { id: string; created_at: string; status: string }[] = [];
+  let allowlist: { email: string; role: "viewer" | "editor" | "admin"; created_at: string }[] = [];
   try {
     if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
       const sb = await createSupabaseServiceClient();
@@ -28,6 +30,8 @@ export default async function SettingsPage() {
       settings = ((s as unknown as typeof settings) ?? []);
       const { data: d } = await sb.from("deletion_requests").select("id, created_at, status").eq("status", "pending").order("created_at").limit(50);
       deletions = ((d as unknown as typeof deletions) ?? []);
+      const { data: a } = await sb.from("staff_allowlist").select("email, role, created_at").order("email").limit(100);
+      allowlist = ((a as unknown as typeof allowlist) ?? []);
     }
   } catch { /* preview */ }
 
@@ -40,6 +44,11 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Settings & deletion requests" />
+      <AllowlistManager
+        entries={allowlist.map((a) => ({ email: a.email, role: a.role, createdAt: a.created_at }))}
+        addAction={addAllowlist}
+        removeAction={removeAllowlist}
+      />
       <section className="card">
         <h2 className="font-bold">Application settings</h2>
         <ul className="mt-2 space-y-1 font-mono text-xs">
@@ -77,14 +86,60 @@ function ProcessButton({ id }: { id: string }) {
   );
 }
 
-async function processDeletion(id: string) {
-  "use server";
+/** Re-verify admin inside every mutation — the page guard alone doesn't cover direct action calls. */
+async function requireAdmin() {
   const { createSupabaseServiceClient: svc } = await import("@/lib/supabase-server");
   const { createSupabaseServerClient: ssc } = await import("@/lib/supabase-server");
+  const { getStaffRoleForUser: roleFor, roleAtLeast: atLeast } = await import("@/lib/staff");
   const sb = ssc();
   const { data: { user } } = await sb.auth.getUser();
-  if (!user) return;
-  const client = await svc();
+  if (!user) return null;
+  const role = await roleFor(user.id, user.email ?? null);
+  if (!atLeast(role, "admin")) return null;
+  return { client: await svc(), userId: user.id };
+}
+
+async function addAllowlist(formData: FormData) {
+  "use server";
+  const auth = await requireAdmin();
+  if (!auth) return;
+  const { z } = await import("zod");
+  const parsed = z
+    .object({ email: z.string().email().max(254), role: z.enum(["viewer", "editor", "admin"]) })
+    .safeParse({ email: String(formData.get("email") ?? ""), role: String(formData.get("role") ?? "") });
+  if (!parsed.success) return;
+  const { writeAudit } = await import("@/lib/staff");
+  await auth.client.from("staff_allowlist").upsert(
+    { email: parsed.data.email.trim().toLowerCase(), role: parsed.data.role, added_by: auth.userId },
+    { onConflict: "email" }
+  );
+  await writeAudit({ actorUserId: auth.userId, action: "allowlist_added", entity: "staff_allowlist", entityId: parsed.data.email, details: { role: parsed.data.role } });
+  redirect("/admin/settings");
+}
+
+async function removeAllowlist(email: string) {
+  "use server";
+  const auth = await requireAdmin();
+  if (!auth) return;
+  const key = email.trim().toLowerCase();
+  const { data: row } = await auth.client.from("staff_allowlist").select("user_id").eq("email", key).single();
+  await auth.client.from("staff_allowlist").delete().eq("email", key);
+  // Revoke the provisioned profile too, or removal would be cosmetic.
+  const userId = (row as { user_id?: string | null } | null)?.user_id;
+  if (userId) {
+    await auth.client.from("staff_profiles").delete().eq("user_id", userId);
+  }
+  const { writeAudit } = await import("@/lib/staff");
+  await writeAudit({ actorUserId: auth.userId, action: "allowlist_removed", entity: "staff_allowlist", entityId: key, details: {} });
+  redirect("/admin/settings");
+}
+
+async function processDeletion(id: string) {
+  "use server";
+  const auth = await requireAdmin();
+  if (!auth) return;
+  const { userId } = auth;
+  const client = auth.client;
   // Fetch request to find voter, then delete voter's submissions/responses + voter row.
   const { data: dr } = await client.from("deletion_requests").select("voter_id").eq("id", id).single();
   const voterId = (dr as { voter_id?: string } | null)?.voter_id;
@@ -96,8 +151,8 @@ async function processDeletion(id: string) {
     }
     await client.from("voters").delete().eq("id", voterId);
   }
-  await client.from("deletion_requests").update({ status: "processed", processed_at: new Date().toISOString(), processed_by: user.id }).eq("id", id);
+  await client.from("deletion_requests").update({ status: "processed", processed_at: new Date().toISOString(), processed_by: userId }).eq("id", id);
   const { writeAudit } = await import("@/lib/staff");
-  await writeAudit({ actorUserId: user.id, action: "deletion_processed", entity: "deletion_requests", entityId: id, details: {} });
+  await writeAudit({ actorUserId: userId, action: "deletion_processed", entity: "deletion_requests", entityId: id, details: {} });
   redirect("/admin/settings");
 }

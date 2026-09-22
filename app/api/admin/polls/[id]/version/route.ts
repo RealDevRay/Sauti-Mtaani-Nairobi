@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
-import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
+import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { logError } from "@/lib/observability";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
   const sb = createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
-  const role = await getStaffRole(user.id);
+  const role = await getStaffRoleForUser(user.id, user.email ?? null);
   if (!roleAtLeast(role, "admin")) {
     return NextResponse.json({ ok: false, message: "Only admins can create a new poll version." }, { status: 403 });
   }

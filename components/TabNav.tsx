@@ -48,10 +48,10 @@ export function TabNav({
               "inline-flex min-h-[44px] snap-start items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
               active
                 ? inverted
-                  ? "border-b-2 border-office-orange bg-white/15 text-white shadow-sm"
+                  ? "border-b-2 border-office-orange bg-white/20 text-white shadow-sm"
                   : "bg-civic-white text-nairobi-deep shadow-sm dark:bg-white/15 dark:text-warm-sand"
                 : inverted
-                  ? "text-warm-sand/80 hover:bg-white/10 hover:text-white"
+                  ? "text-warm-sand hover:bg-white/10 hover:text-white"
                   : "text-muted-stone hover:bg-black/5 hover:text-nairobi-deep dark:text-warm-sand/70 dark:hover:text-warm-sand",
             ].join(" ")}
           >

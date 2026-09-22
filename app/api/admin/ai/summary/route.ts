@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
+import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { summarizePollThemes, summaryMessage } from "@/lib/ai/summary";
 import { hasAiBudget } from "@/lib/ai/guardrails";
 import { AI_ACTIONS } from "@/lib/ai/models";
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const sb = createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
-  const role = await getStaffRole(user.id);
+  const role = await getStaffRoleForUser(user.id, user.email ?? null);
   if (!roleAtLeast(role, "editor")) {
     return NextResponse.json({ ok: false, message: "Insufficient privilege." }, { status: 403 });
   }

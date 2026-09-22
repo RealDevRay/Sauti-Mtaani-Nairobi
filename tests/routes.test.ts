@@ -17,9 +17,13 @@ vi.mock("@/lib/supabase-server", () => ({
 
 vi.mock("@/lib/staff", async (importOriginal) => {
   const orig = (await importOriginal()) as Record<string, unknown>;
+  const getStaffRole = vi.fn(async () => null);
   return {
     ...orig,
-    getStaffRole: vi.fn(async () => null),
+    getStaffRole,
+    // Routes resolve via getStaffRoleForUser (profile, then allowlist fallback);
+    // in route tests the profile mock is the role source.
+    getStaffRoleForUser: vi.fn(async (userId: string) => getStaffRole(userId)),
     writeAudit: vi.fn(async () => undefined),
   };
 });

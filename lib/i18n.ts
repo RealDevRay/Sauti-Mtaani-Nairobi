@@ -336,6 +336,20 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     sw: "Maelezo ya usajili yanapatikana kwa Msimamizi ukiomba.",
   },
   "footer.about": { en: "About the Office & NGAAF", sw: "Kuhusu Ofisi na NGAAF" },
+  "footer.staffSignIn": { en: "Staff sign-in", sw: "Ingia (wafanyakazi)" },
+  "settings.allowlistHeading": { en: "Who can sign in as staff", sw: "Nani anaweza kuingia kama mfanyakazi" },
+  "settings.allowlistBody": {
+    en: "Only these email addresses can ever hold a staff role — and only staff can open reports, graphs and exports. Anyone else who signs in sees “Not authorized” and nothing else. Removing your own address locks you out, so keep at least two admins.",
+    sw: "Ni anwani hizi za barua pepe pekee zinazoweza kuwa na wadhifa wa mfanyakazi — na ni wafanyakazi pekee wanaoweza kufungua ripoti, grafu na matokeo. Mtu mwingine yeyote akijiingiza ataona “Hauruhusiwi” na hakuna kingine. Ukijiondoa utajifungia nje, kwa hivyo weka wasimamizi wasiopungua wawili.",
+  },
+  "settings.allowlistEmail": { en: "Work email", sw: "Barua pepe ya kazi" },
+  "settings.allowlistRole": { en: "Role", sw: "Wadhifa" },
+  "settings.allowlistAdd": { en: "Add address", sw: "Ongeza anwani" },
+  "settings.allowlistRemove": { en: "Remove", sw: "Ondoa" },
+  "settings.allowlistEmpty": {
+    en: "No addresses yet. A database owner inserts the first one with SQL, then the rest are managed here.",
+    sw: "Hakuna anwani bado. Mmiliki wa hifadhidata anaingiza ya kwanza kwa SQL, kisha zingine zinasimamiwa hapa.",
+  },
   "footer.navLabel": { en: "Footer", sw: "Sehemu ya chini" },
   "footer.resultsCaveat": {
     en: "Results come from a self-selected online group and are not a scientific opinion poll.",

@@ -40,7 +40,6 @@ body {
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
-  mask-image: linear-gradient(to right, black 85%, transparent 100%);
 }
 
 .tab-scroll::-webkit-scrollbar {

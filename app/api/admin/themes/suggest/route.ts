@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
-import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
+import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { suggestThemes, themeSuggestionMessage, type ThemeOption, type ThemeSuggestion, type ThemeSuggestionResult } from "@/lib/ai/theme-suggestion";
 import { suggestThemesWithJev } from "@/lib/ai/jev-theme-suggestion";
 import { hasAiBudget } from "@/lib/ai/guardrails";
@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   const sb = createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 });
-  const role = await getStaffRole(user.id);
+  const role = await getStaffRoleForUser(user.id, user.email ?? null);
   if (!roleAtLeast(role, "editor")) {
     return NextResponse.json({ ok: false, message: "Insufficient privilege." }, { status: 403 });
   }

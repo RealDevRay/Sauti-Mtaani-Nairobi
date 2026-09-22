@@ -6,6 +6,11 @@
 - **Data exposure**: RLS denies anon/authenticated direct reads of voters, submissions, responses, security events, audit, deletion requests and staff profiles (except own row). Service-role key is server-only.
 - **Staff misuse**: role separation (viewer/editor/admin), server-side checks on every admin route, append-only audit, exports via DTOs.
 
+## Staff access (email allowlist)
+- Only addresses in `staff_allowlist` (migration 005) can ever hold a staff role. Any other signed-in address renders "Not authorized" and gets 403 from every admin API route — reports, graphs and exports included.
+- First login provisions the `staff_profiles` row from the allowlist entry, so the allowlist stays the single onboarding list. Removing an address also deletes its provisioned profile, so revocation is real, not cosmetic. Every add/remove is audit-logged.
+- Bootstrap: a database owner inserts the first address via SQL (`insert into staff_allowlist(email, role) …`); afterwards admins manage the list from `/admin/settings`. Keep at least two admins — removing your own address locks you out.
+
 ## Boundaries & secrets
 - `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`, `FINGERPRINT_HASH_SALT`, `CRON_SECRET`, `GROQ_API_KEY` are server-only; never `NEXT_PUBLIC_*`. Validated in `lib/env.ts`.
 - Security headers set in `next.config.mjs` (nosniff, restrictive referrer, DENY framing).

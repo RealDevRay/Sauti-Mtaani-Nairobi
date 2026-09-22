@@ -30,6 +30,10 @@ export async function writeAudit(entry: {
 
 export type StaffRole = "viewer" | "editor" | "admin";
 
+function asRole(value: unknown): StaffRole | null {
+  return value === "viewer" || value === "editor" || value === "admin" ? value : null;
+}
+
 export async function getStaffRole(userId: string): Promise<StaffRole | null> {
   try {
     const sb = await createSupabaseServiceClient();
@@ -38,12 +42,56 @@ export async function getStaffRole(userId: string): Promise<StaffRole | null> {
       .select("role")
       .eq("user_id", userId)
       .single();
-    const role = (data as { role?: string } | null)?.role;
-    if (role === "viewer" || role === "editor" || role === "admin") return role;
-    return null;
+    return asRole((data as { role?: string } | null)?.role);
   } catch {
     return null;
   }
+}
+
+/**
+ * Pure precedence rule, unit-tested: an existing profile row wins (it may carry
+ * a deliberately reduced role); otherwise the email allowlist applies.
+ */
+export function resolveStaffRole(
+  profileRole: StaffRole | null,
+  allowlistedRole: StaffRole | null
+): StaffRole | null {
+  return profileRole ?? allowlistedRole;
+}
+
+/**
+ * Email-allowlist fallback for first login. A signed-in address with no profile
+ * row yet gets the allowlisted role, and the profile row is provisioned so the
+ * allowlist stays a pure onboarding list rather than a second source of truth.
+ * Addresses absent from both get nothing — "Not authorized", zero data access.
+ */
+export async function provisionStaffFromAllowlist(userId: string, email: string): Promise<StaffRole | null> {
+  try {
+    const sb = await createSupabaseServiceClient();
+    const { data } = await sb
+      .from("staff_allowlist")
+      .select("role")
+      .eq("email", email.trim().toLowerCase())
+      .single();
+    const role = asRole((data as { role?: string } | null)?.role);
+    if (!role) return null;
+    await sb.from("staff_profiles").upsert(
+      { user_id: userId, role },
+      { onConflict: "user_id" }
+    );
+    await sb.from("staff_allowlist").update({ user_id: userId }).eq("email", email.trim().toLowerCase());
+    return role;
+  } catch {
+    return null;
+  }
+}
+
+/** Profile role, falling back to allowlist provisioning on first login. */
+export async function getStaffRoleForUser(userId: string, email: string | null): Promise<StaffRole | null> {
+  const profile = await getStaffRole(userId);
+  if (profile) return profile;
+  if (!email) return null;
+  return provisionStaffFromAllowlist(userId, email);
 }
 
 export function roleAtLeast(role: StaffRole | null, needed: StaffRole): boolean {
@@ -61,10 +109,28 @@ export type StaffGuard =
  * role at least `needed`. Returns a discriminated result so routes map it to
  * a response in one line and no route can check `viewer` where it meant `editor`.
  */
+/**
+ * Default role resolver for API routes: profile row first, allowlist fallback
+ * via a service-side email lookup. Callers in tests keep injecting their own.
+ */
+async function profileOrAllowlistRole(userId: string): Promise<StaffRole | null> {
+  const profile = await getStaffRole(userId);
+  if (profile) return profile;
+  try {
+    const sb = await createSupabaseServiceClient();
+    const { data } = await sb.auth.admin.getUserById(userId);
+    const email = data?.user?.email ?? null;
+    if (!email) return null;
+    return provisionStaffFromAllowlist(userId, email);
+  } catch {
+    return null;
+  }
+}
+
 export async function requireStaffRole(
   needed: StaffRole,
   getUserId: () => Promise<string | null>,
-  getRole: (userId: string) => Promise<StaffRole | null> = getStaffRole
+  getRole: (userId: string) => Promise<StaffRole | null> = profileOrAllowlistRole
 ): Promise<StaffGuard> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
     return { ok: false, status: 501, message: "Backend not configured." };

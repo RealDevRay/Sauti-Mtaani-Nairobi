@@ -36,6 +36,7 @@ export function SiteFooter() {
           <Link className="hover:underline" href="/delete-data">{t(lang, "home.deleteData")}</Link>
           <Link className="hover:underline" href="/methodology">{t(lang, "home.methodology")}</Link>
           <Link className="hover:underline" href="/about">{t(lang, "footer.about")}</Link>
+          <Link className="text-warm-sand/60 hover:underline hover:text-warm-sand" href="/admin/login">{t(lang, "footer.staffSignIn")}</Link>
         </nav>
       </div>
       <div className="border-t border-white/20">
