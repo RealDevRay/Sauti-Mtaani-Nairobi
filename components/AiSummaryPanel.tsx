@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { PollPicker } from "./PollPicker";
 
 /**
  * Staff-only briefing-note assistant.
@@ -8,8 +9,14 @@ import { useState } from "react";
  * small-cell-suppressed theme counts. No resident text and no identity field
  * ever reaches the model, and the returned note carries the methodology caveat.
  */
-export function AiSummaryPanel({ aiEnabled = true }: { aiEnabled?: boolean }) {
-  const [pollId, setPollId] = useState("");
+export function AiSummaryPanel({
+  aiEnabled = true,
+  polls = [],
+}: {
+  aiEnabled?: boolean;
+  polls?: { id: string; title: string; status: string }[];
+}) {
+  const [pollId, setPollId] = useState(polls[0]?.id ?? "");
   const [summary, setSummary] = useState<string | null>(null);
   const [methodology, setMethodology] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -50,19 +57,9 @@ export function AiSummaryPanel({ aiEnabled = true }: { aiEnabled?: boolean }) {
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-[16rem] flex-1">
-          <label htmlFor="summary-poll" className="label">
-            Poll ID
-          </label>
-          <input
-            id="summary-poll"
-            className="input font-mono text-xs"
-            value={pollId}
-            onChange={(e) => setPollId(e.target.value)}
-            placeholder="11111111-1111-4111-8111-111111111111"
-            disabled={!aiEnabled}
-          />
+          <PollPicker polls={polls} value={pollId} onChange={setPollId} id="summary-poll" />
         </div>
-        <button type="submit" disabled={busy || !aiEnabled} className="btn-secondary !min-h-[44px] !py-2 text-sm">
+        <button type="submit" disabled={busy || !aiEnabled || !pollId} className="btn-secondary !min-h-[44px] !py-2 text-sm">
           {busy ? "Drafting…" : "Draft note"}
         </button>
       </div>

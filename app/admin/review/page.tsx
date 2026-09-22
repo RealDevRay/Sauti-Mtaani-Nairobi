@@ -1,17 +1,20 @@
 import { loadReviewQueue } from "@/lib/review-queue";
+import { listPolls } from "@/lib/polls";
 import { ThemeTagEditor } from "@/components/ThemeTagEditor";
 import { AiSummaryPanel } from "@/components/AiSummaryPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
 import { isGroqConfigured } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export default async function ReviewPage() {
-  const { items, themes } = await loadReviewQueue();
+  const [{ items, themes }, polls] = await Promise.all([loadReviewQueue(), listPolls()]);
   const aiEnabled = isGroqConfigured();
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">Open-text review</h1>
+    <div className="space-y-6">
+      <PageHeader title="Open-text review" />
       <p className="card text-sm leading-relaxed">
         Reviewer sees poll, question, text, review state and theme tags only — never respondent
         identity. Do not infer political affiliation, voting intention, ethnicity, religion or other
@@ -25,16 +28,16 @@ export default async function ReviewPage() {
         </p>
       )}
 
-      <AiSummaryPanel aiEnabled={aiEnabled} />
+      <AiSummaryPanel
+        aiEnabled={aiEnabled}
+        polls={polls.map((p) => ({ id: p.id, title: p.title, status: p.status }))}
+      />
 
       {items.length === 0 && (
-        <div className="card text-sm">
-          <p className="font-semibold">Nothing to review right now.</p>
-          <p className="mt-1 text-muted-stone">
-            Written answers appear here as residents submit them. Most low-volume periods
-            legitimately show none.
-          </p>
-        </div>
+        <EmptyState
+          title="Nothing to review right now."
+          body="Written answers appear here as residents submit them. Most low-volume periods legitimately show none."
+        />
       )}
 
       {items.map((item) => (

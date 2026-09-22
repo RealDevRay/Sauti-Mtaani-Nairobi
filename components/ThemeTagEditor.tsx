@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { moderationLabel, type ModerationCategory } from "@/lib/ai/moderation";
 import type { ThemeSuggestion } from "@/lib/ai/theme-suggestion";
+import type { ReviewQueueItem } from "@/lib/review-queue";
 
 export interface ReviewTheme {
   id: string;
@@ -9,20 +10,8 @@ export interface ReviewTheme {
   displayName: string;
 }
 
-export interface ReviewItem {
-  id: string;
-  text: string;
-  pollTitle: string;
-  questionPrompt: string;
-  assignedThemeIds: string[];
-  suggestions: (ThemeSuggestion & { cached: boolean })[];
-  moderation: {
-    flagged: boolean;
-    categories: ModerationCategory[];
-    source: string;
-    reviewed: boolean;
-  } | null;
-}
+/** Component-local alias: the shape is owned by lib/review-queue.ts. */
+export type ReviewItem = ReviewQueueItem;
 
 /**
  * Open-text review card (replaces the previous inline <script> tag).

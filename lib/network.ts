@@ -32,6 +32,9 @@ export function extractTrustedClientIp(
  * is persisted or compared.
  */
 export function digestForRateLimit(normalizedIp: string | null, salt: string): string {
+  // Deliberate: X-Forwarded-For is never trusted, so off-Netlify every client
+  // shares one "no-ip" bucket. Correct (no spoofable input), but coarse — one
+  // bucket for everyone in any non-Netlify deployment.
   if (!normalizedIp) return sha256Hex(`no-ip:${salt}`);
   return sha256Hex(`${normalizedIp}:${salt}`);
 }

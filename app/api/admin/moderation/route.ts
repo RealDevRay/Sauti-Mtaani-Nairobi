@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
-import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
+import { requireStaffRole, writeAudit } from "@/lib/staff";
 import { moderateOpenText } from "@/lib/ai/moderation";
 import { hasAiBudget } from "@/lib/ai/guardrails";
 import { AI_ACTIONS } from "@/lib/ai/models";
@@ -13,17 +13,15 @@ export const dynamic = "force-dynamic";
 const idSchema = z.object({ responseId: z.string().uuid() });
 
 async function guard(min: "editor" | "admin") {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-    return { error: NextResponse.json({ ok: false, message: "Backend not configured." }, { status: 501 }) };
-  }
   const sb = createSupabaseServerClient();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return { error: NextResponse.json({ ok: false, message: "Unauthorized." }, { status: 401 }) };
-  const role = await getStaffRole(user.id);
-  if (!roleAtLeast(role, min)) {
-    return { error: NextResponse.json({ ok: false, message: "Insufficient privilege." }, { status: 403 }) };
+  const auth = await requireStaffRole(min, async () => {
+    const { data: { user } } = await sb.auth.getUser();
+    return user?.id ?? null;
+  });
+  if (!auth.ok) {
+    return { error: NextResponse.json({ ok: false, message: auth.message }, { status: auth.status }) };
   }
-  return { userId: user.id };
+  return { userId: auth.userId };
 }
 
 /**

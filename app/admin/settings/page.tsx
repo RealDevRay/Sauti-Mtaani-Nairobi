@@ -1,6 +1,8 @@
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getStaffRole, roleAtLeast } from "@/lib/staff";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -36,8 +38,8 @@ export default async function SettingsPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold text-nairobi-deep">Settings & deletion requests</h1>
+    <div className="space-y-6">
+      <PageHeader title="Settings & deletion requests" />
       <section className="card">
         <h2 className="font-bold">Application settings</h2>
         <ul className="mt-2 space-y-1 font-mono text-xs">
@@ -52,7 +54,7 @@ export default async function SettingsPage() {
       </section>
       <section className="card">
         <h2 className="font-bold">Pending deletion requests ({deletions.length})</h2>
-        {deletions.length === 0 && <p className="mt-2 text-sm text-muted-stone">None pending.</p>}
+        {deletions.length === 0 && <div className="mt-2"><EmptyState title="None pending." body="Deletion requests from residents appear here." /></div>}
         <ul className="mt-2 space-y-2">
           {deletions.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-2 text-sm">

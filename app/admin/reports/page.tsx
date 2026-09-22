@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Spinner } from "@/components/Spinner";
+import { PageHeader } from "@/components/PageHeader";
 
 export default function ReportsPage() {
   const [busy, setBusy] = useState<"pdf" | "docx" | null>(null);
@@ -32,26 +33,26 @@ export default function ReportsPage() {
   }
 
   return (
-    <div className="card space-y-4">
-      <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">Reports</h1>
-      <p className="text-sm text-muted-stone">
-        One combined report across all polls. Aggregate counts only; cells with fewer
-        than 10 responses are hidden. The summary is AI-drafted and must be reviewed
-        before circulation. Every download is audit-logged.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <button className="btn-primary" disabled={busy !== null} onClick={() => download("pdf")}>
-          {busy === "pdf" ? <Spinner label="Generating PDF…" /> : "Download PDF"}
-        </button>
-        <button className="btn-primary" disabled={busy !== null} onClick={() => download("docx")}>
-          {busy === "docx" ? <Spinner label="Generating DOCX…" /> : "Download DOCX"}
-        </button>
+    <div className="space-y-6">
+      <PageHeader
+        title="Reports"
+        description="One combined report across all polls. Aggregate counts only; cells with fewer than 10 responses are hidden. The summary is AI-drafted and must be reviewed before circulation. Every download is audit-logged."
+      />
+      <div className="card space-y-4">
+        <div className="flex flex-wrap gap-3">
+          <button className="btn-primary" disabled={busy !== null} onClick={() => download("pdf")}>
+            {busy === "pdf" ? <Spinner label="Generating PDF…" /> : "Download PDF"}
+          </button>
+          <button className="btn-primary" disabled={busy !== null} onClick={() => download("docx")}>
+            {busy === "docx" ? <Spinner label="Generating DOCX…" /> : "Download DOCX"}
+          </button>
+        </div>
+        {msg && (
+          <p role="status" className="text-sm font-semibold">
+            {msg}
+          </p>
+        )}
       </div>
-      {msg && (
-        <p role="status" className="text-sm font-semibold">
-          {msg}
-        </p>
-      )}
     </div>
   );
 }

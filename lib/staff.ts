@@ -51,3 +51,29 @@ export function roleAtLeast(role: StaffRole | null, needed: StaffRole): boolean 
   if (!role) return false;
   return rank[role] >= rank[needed];
 }
+
+export type StaffGuard =
+  | { ok: true; userId: string }
+  | { ok: false; status: 501 | 401 | 403; message: string };
+
+/**
+ * Single shared staff guard for API routes: backend-configured → signed in →
+ * role at least `needed`. Returns a discriminated result so routes map it to
+ * a response in one line and no route can check `viewer` where it meant `editor`.
+ */
+export async function requireStaffRole(
+  needed: StaffRole,
+  getUserId: () => Promise<string | null>,
+  getRole: (userId: string) => Promise<StaffRole | null> = getStaffRole
+): Promise<StaffGuard> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return { ok: false, status: 501, message: "Backend not configured." };
+  }
+  const userId = await getUserId();
+  if (!userId) return { ok: false, status: 401, message: "Unauthorized." };
+  const role = await getRole(userId);
+  if (!roleAtLeast(role, needed)) {
+    return { ok: false, status: 403, message: "Insufficient privilege." };
+  }
+  return { ok: true, userId };
+}

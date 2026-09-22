@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
 import { TabNav } from "./TabNav";
+import { Badge } from "./Badge";
 import { ADMIN_TABS } from "@/lib/admin-nav";
 
 async function requireStaff() {
@@ -36,7 +37,7 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="space-y-6">
       <div className="card flex flex-wrap items-center gap-3">
         <TabNav items={ADMIN_TABS} ariaLabel="Admin" />
-        <span className="ml-auto text-xs text-muted-stone">Role: {role}{preview ? " (preview — no backend)" : ""}</span>
+        <span className="ml-auto"><Badge>Role: {role}{preview ? " (preview — no backend)" : ""}</Badge></span>
       </div>
       {children}
     </div>

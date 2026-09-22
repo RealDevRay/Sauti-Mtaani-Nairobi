@@ -3,6 +3,7 @@ import { createSupabaseServiceClient } from "@/lib/supabase-server";
 import { listPolls } from "@/lib/polls";
 import { buildDailyTrend } from "@/lib/aggregates";
 import { StatTrend, TrendArrow } from "@/components/StatTrend";
+import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -45,15 +46,25 @@ export default async function AdminOverview() {
     ["Pending deletion requests", String(stats.deletions), null],
   ] as const;
 
+  const preview = !process.env.NEXT_PUBLIC_SUPABASE_URL;
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold text-nairobi-deep">Staff overview</h1>
+    <div className="space-y-6">
+      <PageHeader title="Staff overview" />
+
+      {stats.submissions === 0 && (
+        <p className="card text-sm text-muted-stone">
+          No responses yet —{" "}
+          {preview
+            ? "the backend is not configured, so this deployment is showing preview content."
+            : "nobody has voted yet. Share the poll link to get started."}
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {cards.map(([k, v]) => (
           <div key={k} className="card">
             <p className="text-sm text-muted-stone">{k}</p>
-            <p className="text-3xl font-extrabold text-nairobi-deep">{v}</p>
+            <p className="text-3xl font-extrabold text-nairobi-deep dark:text-warm-sand">{v}</p>
             {k === "Responses today" && trend.length > 0 && (
               <TrendArrow today={stats.today} yesterday={yesterday} />
             )}

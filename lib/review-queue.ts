@@ -105,22 +105,30 @@ export async function loadReviewQueue(): Promise<ReviewQueue> {
       logError("review_queue.ai_metadata_unavailable", err);
     }
 
-    const items: ReviewQueueItem[] = [];
-    for (const r of typed) {
-      const { data: assigned } = await sb
+    // One query for all assignments, grouped in memory (was one per response).
+    const assignedByResponse = new Map<string, string[]>();
+    try {
+      const { data: allAssigned } = await sb
         .from("response_theme_assignments")
-        .select("theme_id")
-        .eq("response_id", r.id);
-      items.push({
-        id: r.id,
-        text: r.text_value,
-        pollTitle: r.questions.polls.title,
-        questionPrompt: r.questions.prompt,
-        assignedThemeIds: ((assigned as { theme_id: string }[] | null) ?? []).map((a) => a.theme_id),
-        suggestions: suggestionByResponse.get(r.id) ?? [],
-        moderation: flagByResponse.get(r.id) ?? null,
-      });
+        .select("response_id, theme_id")
+        .in("response_id", ids);
+      for (const a of (allAssigned as unknown as { response_id: string; theme_id: string }[] | null) ?? []) {
+        const list = assignedByResponse.get(a.response_id) ?? [];
+        list.push(a.theme_id);
+        assignedByResponse.set(a.response_id, list);
+      }
+    } catch (err) {
+      logError("review_queue.assignments_unavailable", err);
     }
+    const items: ReviewQueueItem[] = typed.map((r) => ({
+      id: r.id,
+      text: r.text_value,
+      pollTitle: r.questions.polls.title,
+      questionPrompt: r.questions.prompt,
+      assignedThemeIds: assignedByResponse.get(r.id) ?? [],
+      suggestions: suggestionByResponse.get(r.id) ?? [],
+      moderation: flagByResponse.get(r.id) ?? null,
+    }));
     return { items, themes };
   } catch (err) {
     logError("review_queue.load_failed", err);

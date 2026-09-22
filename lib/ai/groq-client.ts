@@ -34,9 +34,8 @@ export type GroqResult<T> =
   | { ok: true; data: T; model: string }
   | { ok: false; reason: GroqFailureReason; status?: number };
 
-export function isGroqConfigured(): boolean {
-  return Boolean(process.env.GROQ_API_KEY);
-}
+/** Single source lives in lib/env.ts — re-exported here so existing imports keep working. */
+export { isGroqConfigured } from "../env";
 
 export function groqBaseUrl(): string {
   const configured = process.env.GROQ_BASE_URL;

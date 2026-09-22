@@ -1,5 +1,7 @@
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
 import { alertVoteCount, alertWindowMinutes } from "@/lib/env";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState } from "@/components/EmptyState";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +32,8 @@ export default async function AnomaliesPage() {
   const showAlert = events.some((e) => e.n >= alertCount);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold text-nairobi-deep">Anomaly panel</h1>
+    <div className="space-y-6">
+      <PageHeader title="Anomaly panel" />
       {showAlert ? (
         <p role="alert" className="card border-l-4 border-l-office-orange font-bold">
           Unusual activity detected — a signal type reached {alertCount} or more events in the last
@@ -39,10 +41,10 @@ export default async function AnomaliesPage() {
           not proven fraud.
         </p>
       ) : (
-        <p className="card text-sm">
-          No unusual-activity signal at current thresholds ({alertCount} events / {alertWindow} min,
-          last 7 days). Most deployments will legitimately show zero here.
-        </p>
+        <EmptyState
+          title="No unusual-activity signal."
+          body={`At current thresholds (${alertCount} events / ${alertWindow} min, last 7 days). Most deployments will legitimately show zero here.`}
+        />
       )}
       <div className="card">
         <p className="text-sm">Submissions with shared-network / repeat signal: <strong>{flagged}</strong></p>
