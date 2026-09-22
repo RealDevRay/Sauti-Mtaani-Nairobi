@@ -11,7 +11,7 @@ import { writeAudit } from "./staff";
 
 export type SubmissionResult =
   | { ok: true; submissionId: string; flagged: boolean }
-  | { ok: false; code: "duplicate" | "rate_limited" | "invalid" | "closed" | "server"; message: string };
+  | { ok: false; code: "duplicate" | "rate_limited" | "invalid" | "closed" | "server" | "unregistered"; message: string };
 
 interface Ctx {
   normalizedIp: string | null;
@@ -88,7 +88,10 @@ export async function submitPollAtomic(
     .eq("id", voterUuid)
     .single();
   if (!voter) {
-    return { ok: false, code: "invalid", message: "Registration is required before voting." };
+    // Stable code (not message-matched): the client routes this to consent with
+    // the poll as ?next= and the answers preserved, instead of stranding the
+    // resident on an error they cannot act on.
+    return { ok: false, code: "unregistered", message: "Registration is required before voting." };
   }
   const v = voter as { id: string; ward_slug: string; age_band: string; gender: string };
 

@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AGE_BANDS, GENDERS } from "@/lib/nairobi-wards";
+import { safeNextPath } from "@/lib/flow";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -9,7 +10,18 @@ import { WardCombobox } from "@/components/WardCombobox";
 import { Spinner } from "@/components/Spinner";
 
 export default function RegisterPage() {
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Return leg of the voting flow: back to the poll the resident started.
+  const next = safeNextPath(searchParams.get("next"));
   const [lang] = useLang();
   const [ward, setWard] = useState("");
   const [ageBand, setAgeBand] = useState("");
@@ -45,7 +57,7 @@ export default function RegisterPage() {
         return;
       }
       if (data.voterUuid) localStorage.setItem("smn_voter", data.voterUuid);
-      router.push("/polls");
+      router.push(next);
     } catch {
       setError(t(lang, "register.errNetwork"));
     } finally {

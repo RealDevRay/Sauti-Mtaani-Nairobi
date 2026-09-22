@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { type Poll } from "@/lib/polls";
 import { pollDescription, pollTitle } from "@/lib/poll-lang";
 import Link from "next/link";
@@ -7,6 +8,14 @@ import { useLang } from "@/lib/use-lang";
 
 export function PollCard({ poll }: { poll: Poll }) {
   const [lang] = useLang();
+  // Done state is a local participation receipt, not server data — read after
+  // mount to avoid a hydration mismatch with server rendering.
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    try {
+      setDone(Boolean(localStorage.getItem(`smn_receipt_${poll.id}`)));
+    } catch { /* ignore */ }
+  }, [poll.id]);
   const isNgaaf = poll.ngaaf || poll.id.startsWith("3333");
   const statusKey =
     poll.status === "live" ? "pollcard.statusLive" : poll.status === "closed" ? "pollcard.statusClosed" : "pollcard.statusDraft";
@@ -24,7 +33,14 @@ export function PollCard({ poll }: { poll: Poll }) {
           {t(lang, "pollcard.openAllYear")}
         </p>
       )}
-      <h2 className="text-lg font-bold text-nairobi-deep dark:text-warm-sand">{pollTitle(poll, lang)}</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-bold text-nairobi-deep dark:text-warm-sand">{pollTitle(poll, lang)}</h2>
+        {done && (
+          <span className="rounded-full bg-civic-green/10 px-2.5 py-0.5 text-xs font-bold text-civic-green">
+            {t(lang, "pollcard.done")}
+          </span>
+        )}
+      </div>
       <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
       <p className="mt-1 text-sm text-muted-stone">
         {t(lang, "pollcard.questionsStatus", { n: poll.questions.length, status: t(lang, statusKey) })}

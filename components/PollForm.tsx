@@ -15,6 +15,7 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { LanguageToggle } from "./LanguageToggle";
 import { Spinner } from "./Spinner";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/flow";
 
 const EMOJI = [
   { v: 1, e: "😞", key: "poll.emojiVeryDissatisfied" },
@@ -34,9 +35,17 @@ export function PollForm({ poll }: { poll: Poll }) {
   const [already, setAlready] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
   const [draft, setDraft] = useState<AnswerDraftState>({ choices: {}, ratings: {}, texts: {} });
 
   useEffect(() => {
+    // Answers saved before the consent/registration detour are restored, so the
+    // resident never re-answers the same poll.
+    const saved = loadDraft(poll.id);
+    if (saved && (Object.keys(saved.choices).length > 0 || Object.keys(saved.ratings).length > 0 || Object.keys(saved.texts).length > 0)) {
+      setDraft(saved);
+      setRestored(true);
+    }
     try {
       if (localStorage.getItem(receiptKey(poll.id))) setAlready(true);
     } catch { /* ignore */ }
@@ -89,7 +98,10 @@ export function PollForm({ poll }: { poll: Poll }) {
     try {
       const voterUuid = localStorage.getItem("smn_voter") ?? "";
       if (!voterUuid) {
-        router.push("/consent");
+        // No identifier yet: keep the answers and continue to consent, then
+        // registration, then straight back here (via ?next=).
+        saveDraft(poll.id, draft);
+        router.push(`/consent?next=${encodeURIComponent(`/polls/${poll.id}`)}`);
         return;
       }
       const signal = {
@@ -117,11 +129,19 @@ export function PollForm({ poll }: { poll: Poll }) {
           setError(null);
           return;
         }
+        if (data.code === "unregistered") {
+          // Identifier unknown to the server (e.g. fresh browser, cleared data):
+          // same detour as above — answers kept, back here afterwards.
+          saveDraft(poll.id, draft);
+          router.push(`/consent?next=${encodeURIComponent(`/polls/${poll.id}`)}`);
+          return;
+        }
         setError(data.message ?? t(lang, "poll.saveError"));
         return;
       }
       // Server-confirmed success ONLY — then write receipt to localStorage + IndexedDB.
       writeReceipt();
+      clearDraft(poll.id);
       router.push(`/polls/${poll.id}/thanks`);
     } catch {
       setError(t(lang, "poll.networkError"));
@@ -165,6 +185,12 @@ export function PollForm({ poll }: { poll: Poll }) {
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate={false}>
       <LanguageToggle />
+
+      {restored && !already && (
+        <p role="status" className="card border-l-4 border-l-civic-green text-sm font-semibold">
+          {t(lang, "poll.draftRestored")}
+        </p>
+      )}
 
       {poll.intro && (
         <div className="card border-l-4 border-l-ngaaf-pink text-sm leading-relaxed">{pollIntro(poll, lang)}</div>

@@ -1,14 +1,27 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { consentNotice, consentSections } from "@/lib/consent";
+import { safeNextPath } from "@/lib/flow";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Spinner } from "@/components/Spinner";
 
 export default function ConsentPage() {
+  return (
+    <Suspense>
+      <ConsentForm />
+    </Suspense>
+  );
+}
+
+function ConsentForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Where to continue after registration — the poll the resident started, or
+  // the poll list when consent was entered directly. Strictly validated.
+  const next = safeNextPath(searchParams.get("next"));
   const [lang] = useLang();
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,7 +47,7 @@ export default function ConsentPage() {
       if (!res.ok) {
         // Offline / unconfigured: allow continuing; registration will persist consent server-side.
       }
-      router.push("/register");
+      router.push(`/register?next=${encodeURIComponent(next)}`);
     } finally {
       setBusy(false);
     }

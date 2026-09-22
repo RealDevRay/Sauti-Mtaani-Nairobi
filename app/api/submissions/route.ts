@@ -38,7 +38,7 @@ export async function POST(req: Request) {
 
   if (!result.ok) {
     const status =
-      result.code === "duplicate" ? 409 : result.code === "rate_limited" ? 429 : result.code === "closed" ? 403 : 400;
+      result.code === "duplicate" ? 409 : result.code === "rate_limited" ? 429 : result.code === "closed" || result.code === "unregistered" ? 403 : 400;
     // Never leak internals.
     return NextResponse.json({ ok: false, code: result.code, message: result.message }, { status });
   }

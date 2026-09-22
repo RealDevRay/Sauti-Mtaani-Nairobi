@@ -277,6 +277,23 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "poll.notYetOpenBody": { en: "This poll is not yet open.", sw: "Kura hii bado haijafunguliwa." },
   "poll.viewResults": { en: "View results", sw: "Ona matokeo" },
   "poll.backToAll": { en: "← All polls", sw: "← Kura Zote" },
+  "poll.draftRestored": {
+    en: "Your answers were kept — review and submit when ready.",
+    sw: "Majibu yako yamehifadhiwa — pitia kisha utume ukiwa tayari.",
+  },
+  "pollcard.done": { en: "✓ Done", sw: "✓ Imekamilika" },
+  "thanks.heading": { en: "Thank you — your answers were received.", sw: "Asante — majibu yako yamepokelewa." },
+  "thanks.body": {
+    en: "Your voice is part of Nairobi's record now. Results update live as more residents take part.",
+    sw: "Sauti yako sasa ni sehemu ya rekodi ya Nairobi. Matokeo hubadilika moja kwa moja wakazi zaidi wanaposhiriki.",
+  },
+  "thanks.viewResults": { en: "See live results", sw: "Ona matokeo ya sasa" },
+  "thanks.morePolls": { en: "Take another poll", sw: "Shiriki kura nyingine" },
+  "results.beFirst": {
+    en: "No responses yet — be the first to take part.",
+    sw: "Hakuna majibu bado — kuwa wa kwanza kushiriki.",
+  },
+  "results.takePart": { en: "Take part", sw: "Shiriki" },
 
   // --- results pages ---
   "results.heading": { en: "Live results", sw: "Matokeo ya Sasa" },

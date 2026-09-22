@@ -20,6 +20,14 @@ export function ResultsDetailView({ poll, agg }: { poll: Poll; agg: PollAggregat
           ? t(lang, "results.acceptedResponses", { n: agg.acceptedCount })
           : t(lang, "results.acceptedResponsesUnknown")}
       </p>
+      {agg && agg.acceptedCount === 0 && (
+        <div className="card text-sm">
+          <p className="font-semibold">{t(lang, "results.beFirst")}</p>
+          <Link href={`/polls/${poll.id}`} className="btn-primary mt-3">
+            {t(lang, "results.takePart")}
+          </Link>
+        </div>
+      )}
       {agg ? (
         <ResultsCharts poll={poll} aggregate={agg} />
       ) : (
