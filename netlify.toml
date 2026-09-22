@@ -10,4 +10,4 @@
   # into client/edge bundles by design, and the Supabase anon key is meant to
   # be exposed client-side (protected by Row Level Security, not secrecy).
   # Without this, Netlify's secret scanner fails the build after it succeeds.
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_URL"
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_ODPC_NUMBER,NEXT_PUBLIC_CONTROLLER_NAME,NEXT_PUBLIC_CONTROLLER_CONTACT"
