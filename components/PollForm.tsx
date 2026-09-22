@@ -290,14 +290,18 @@ export function PollForm({ poll }: { poll: Poll }) {
                   aria-label={`${m.label} (${m.v} of 5)`}
                   title={m.label}
                   onClick={() => setRating(q.id, m.v)}
-                  className={`min-h-[56px] min-w-[56px] rounded-lg border p-2 text-2xl ${
+                  className={`flex min-h-[64px] w-[76px] flex-col items-center justify-center gap-1 rounded-lg border p-2 ${
                     draft.ratings[q.id] === m.v
                       ? "border-civic-green bg-civic-green/10"
                       : "border-stone-300"
                   }`}
                 >
-                  {m.e}
-                  <span className="block text-[10px] text-muted-stone">{m.label}</span>
+                  <span aria-hidden="true" className="text-2xl leading-none">
+                    {m.e}
+                  </span>
+                  <span className="block w-full text-center text-[10px] leading-tight text-muted-stone">
+                    {m.label}
+                  </span>
                 </button>
               ))}
             </div>
