@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
 import { getPublicAggregate } from "@/lib/aggregates";
-import { buildPublicExport, toCsv, streamCsv, streamJson, assertExportSafe } from "@/lib/exports";
+import { buildPublicExport, toCsv, streamCsv, streamJson, assertExportSafe, assertExportSafeDto } from "@/lib/exports";
 import { getPoll } from "@/lib/polls";
 import { METHODOLOGY_TEXT } from "@/lib/consent";
 
@@ -39,7 +39,8 @@ export async function GET(req: Request) {
 
   // Streamed responses: the same restricted DTO, but without building one large
   // string in memory (matters as response volume grows). Both formats are passed
-  // through the forbidden-field assertion as defense-in-depth.
+  // through the forbidden-field assertions as defense-in-depth (keys + digest values).
+  assertExportSafeDto(exp);
   if (format === "json") {
     assertExportSafe(JSON.stringify(exp));
     return new NextResponse(streamJson(exp), {

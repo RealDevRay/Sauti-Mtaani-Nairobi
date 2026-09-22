@@ -12,6 +12,7 @@ import {
   streamCsv,
   streamJson,
   assertExportSafe,
+  assertExportSafeDto,
   buildPublicExport,
   toCsv,
 } from "../lib/exports";
@@ -143,6 +144,7 @@ describe("export streaming helpers", () => {
 
   it("streamed exports still pass the forbidden-field assertion", () => {
     const exp = sampleExport();
+    expect(() => assertExportSafeDto(exp)).not.toThrow();
     expect(() => assertExportSafe(JSON.stringify(exp))).not.toThrow();
     expect(() => assertExportSafe(toCsv(exp))).not.toThrow();
   });

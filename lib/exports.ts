@@ -1,6 +1,11 @@
 import type { PollAggregate } from "./aggregates";
 
-/** Explicit aggregate DTOs — never serialize arbitrary DB rows. */
+/**
+ * Explicit aggregate DTOs — never serialize arbitrary DB rows.
+ * `count: null` means suppressed (1-9 responses, hidden to protect privacy).
+ * `count: 0` means genuinely zero — nobody chose this option. These are
+ * different facts; the report layer and CSV render them differently.
+ */
 export interface PublicExport {
   exportedAt: string;
   pollId: string;
@@ -20,25 +25,58 @@ export interface PublicExport {
   themes: { slug: string; displayName: string; count: number | null }[];
 }
 
-const FORBIDDEN = [
-  "voter",
+/** Identity-shaped *field names*. Compared against object keys, never prose. */
+const FORBIDDEN_KEYS = [
+  "voter_id",
+  "voterid",
+  "voter_uuid",
   "first_name",
   "firstname",
   "ip_digest",
   "browser_digest",
   "consent_timestamp",
-  "auth",
   "raw_ip",
   "fingerprint",
-  "security",
+  "password",
+  "token",
+  "email",
+  "phone",
+  "national_id",
 ];
 
-export function assertExportSafe(json: string) {
-  const lower = json.toLowerCase();
-  for (const f of FORBIDDEN) {
-    if (lower.includes(f)) {
-      throw new Error(`Export contains forbidden field pattern: ${f}`);
+/** Every digest this codebase produces is sha256 hex. */
+const DIGEST_PATTERN = /\b[0-9a-f]{64}\b/i;
+
+function normalizeKey(key: string): string {
+  return key.toLowerCase().replace(/[-_\s]/g, "");
+}
+
+const NORMALIZED_FORBIDDEN = new Set(FORBIDDEN_KEYS.map(normalizeKey));
+
+/** Recursively assert no object key anywhere in the DTO is identity-shaped. */
+export function assertExportSafeDto(value: unknown, path = "$"): void {
+  if (Array.isArray(value)) {
+    value.forEach((v, i) => assertExportSafeDto(v, `${path}[${i}]`));
+    return;
+  }
+  if (value !== null && typeof value === "object") {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (NORMALIZED_FORBIDDEN.has(normalizeKey(k))) {
+        throw new Error(`Export contains forbidden field: ${path}.${k}`);
+      }
+      assertExportSafeDto(v, `${path}.${k}`);
     }
+  }
+}
+
+/**
+ * Assert a rendered document body carries no digest-shaped value.
+ * Matches structure (64-hex digests), never English words — residents and
+ * staff are allowed to write "security", "voter" and "authority".
+ */
+export function assertExportSafe(text: string): void {
+  if (DIGEST_PATTERN.test(text)) {
+    throw new Error("Export contains digest-shaped value");
   }
 }
 
@@ -139,6 +177,8 @@ export function buildPublicExport(
     pollTitle: meta.title,
     acceptedCount: agg.acceptedCount,
     methodology: meta.methodology,
+    // Absent aggregate row = true 0 (safe to publish, identifies nobody).
+    // Present row under threshold = null (suppressed). Same rule for ratings.
     choiceDistributions: meta.questions.map((q) => ({
       questionId: q.id,
       prompt: q.prompt,
@@ -146,7 +186,7 @@ export function buildPublicExport(
         const found = agg.choiceCounts.find(
           (c) => c.questionId === q.id && c.optionId === o.id
         );
-        return { optionId: o.id, label: o.label, count: found ? found.suppressed : suppressZero() };
+        return { optionId: o.id, label: o.label, count: found ? found.suppressed : 0 };
       }),
     })),
     ratingDistributions: meta.questions
@@ -158,15 +198,12 @@ export function buildPublicExport(
           const found = agg.ratingCounts.find(
             (r) => r.questionId === q.id && r.ratingValue === v
           );
-          return { value: v, count: found ? found.suppressed : suppressZero() };
+          return { value: v, count: found ? found.suppressed : 0 };
         }),
       })),
     themes: agg.themes.map((t) => ({ slug: t.slug, displayName: t.displayName, count: t.n })),
   };
+  assertExportSafeDto(exp);
   assertExportSafe(JSON.stringify(exp));
   return exp;
-}
-
-function suppressZero(): null {
-  return null;
 }

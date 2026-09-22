@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { suppressSmallCell } from "../lib/aggregates";
 import { submissionSchema, registrationSchema } from "../lib/validation";
-import { assertExportSafe, buildPublicExport, toCsv } from "../lib/exports";
+import { assertExportSafe, assertExportSafeDto, buildPublicExport, toCsv } from "../lib/exports";
 
 describe("small-cell suppression boundary (spec §15)", () => {
   it("suppresses 9", () => {
@@ -50,11 +50,74 @@ describe("submission validation", () => {
 });
 
 describe("exports never contain forbidden fields (spec §19)", () => {
-  it("assertExportSafe throws on identity/security patterns", () => {
-    expect(() => assertExportSafe(JSON.stringify({ voter_id: "x" }))).toThrow();
-    expect(() => assertExportSafe(JSON.stringify({ ip_digest: "x" }))).toThrow();
-    expect(() => assertExportSafe(JSON.stringify({ first_name: "x" }))).toThrow();
-    expect(() => assertExportSafe(JSON.stringify({ browser_digest: "x" }))).toThrow();
+  it("assertExportSafeDto throws on identity-shaped keys", () => {
+    expect(() => assertExportSafeDto({ voter_id: "x" })).toThrow();
+    expect(() => assertExportSafeDto({ ip_digest: "x" })).toThrow();
+    expect(() => assertExportSafeDto({ first_name: "x" })).toThrow();
+    expect(() => assertExportSafeDto({ browser_digest: "x" })).toThrow();
+  });
+  it("assertExportSafe throws only on digest-shaped values, not English words", () => {
+    const hex64 = "a".repeat(64);
+    expect(() => assertExportSafe(hex64)).toThrow();
+    expect(() => assertExportSafe("Security is a priority")).not.toThrow();
+    expect(() => assertExportSafe("Are you a registered voter?")).not.toThrow();
+  });
+  it("buildPublicExport tolerates real poll prose (Security label, voter question)", () => {
+    const agg = {
+      pollId: "44444444-4444-4444-8444-444444444444",
+      acceptedCount: 25,
+      choiceCounts: [],
+      ratingCounts: [],
+      demographicBreakdown: [],
+      themes: [],
+    };
+    expect(() =>
+      buildPublicExport(agg, {
+        title: "What should Nairobi prioritise?",
+        methodology: "M",
+        questions: [
+          {
+            id: "d0000000-0000-4000-8000-000000000001",
+            prompt: "Are you a registered voter?",
+            options: [{ id: "o1", label: "Security" }],
+          },
+        ],
+      })
+    ).not.toThrow();
+  });
+  it("buildPublicExport distinguishes zero from suppressed", () => {
+    const exp = buildPublicExport(
+      {
+        pollId: "p",
+        acceptedCount: 25,
+        choiceCounts: [
+          { questionId: "q1", optionId: "o1", n: 15, suppressed: 15 },
+          { questionId: "q1", optionId: "o2", n: 5, suppressed: null },
+        ],
+        ratingCounts: [],
+        demographicBreakdown: [],
+        themes: [],
+      },
+      {
+        title: "T",
+        methodology: "M",
+        questions: [
+          {
+            id: "q1",
+            prompt: "Pick one",
+            options: [
+              { id: "o1", label: "A" },
+              { id: "o2", label: "B" },
+              { id: "o3", label: "C" },
+            ],
+          },
+        ],
+      }
+    );
+    const opts = exp.choiceDistributions[0].options;
+    expect(opts[0].count).toBe(15);
+    expect(opts[1].count).toBeNull();
+    expect(opts[2].count).toBe(0);
   });
   it("buildPublicExport output passes the assertion", () => {
     const exp = buildPublicExport(
