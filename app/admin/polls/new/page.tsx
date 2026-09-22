@@ -92,7 +92,7 @@ export default function NewPollPage() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <div className="card space-y-4">
-        <h1 className="text-2xl font-extrabold text-nairobi-deep">Create a poll</h1>
+        <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">Create a poll</h1>
         <p className="text-sm leading-relaxed text-muted-stone">
           All supported question types can be authored here. New polls are saved as drafts and
           stay invisible to residents until an admin publishes them.
@@ -169,7 +169,7 @@ export default function NewPollPage() {
       </div>
 
       <div className="card space-y-2">
-        <p className="font-bold text-nairobi-deep">Add a question</p>
+        <p className="font-bold text-nairobi-deep dark:text-warm-sand">Add a question</p>
         <div className="flex flex-wrap gap-2">
           {QUESTION_TYPES.map((t) => (
             <button
@@ -187,7 +187,7 @@ export default function NewPollPage() {
       </div>
 
       <div className="card space-y-1">
-        <p className="font-bold text-nairobi-deep">Preview</p>
+        <p className="font-bold text-nairobi-deep dark:text-warm-sand">Preview</p>
         <p className="text-sm">
           {draft.title.trim() || "(no title yet)"} — {draftSummary(draft)}
         </p>
@@ -269,7 +269,7 @@ function QuestionCard({
 
   return (
     <fieldset className="card space-y-3">
-      <legend className="font-bold text-nairobi-deep">
+      <legend className="font-bold text-nairobi-deep dark:text-warm-sand">
         Question {index + 1} of {total}
         {!question.isRequired && <span className="ml-2 text-xs font-normal text-muted-stone">(optional)</span>}
       </legend>

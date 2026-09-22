@@ -38,7 +38,7 @@ export default function AdminLogin() {
 
   return (
     <form onSubmit={submit} className="card space-y-4">
-      <h1 className="text-2xl font-extrabold text-nairobi-deep">Staff sign-in</h1>
+      <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">Staff sign-in</h1>
       <p className="text-sm text-muted-stone">
         Supabase email magic link. Authentication does not equal authorization — staff
         roles (viewer / editor / admin) are checked server-side.

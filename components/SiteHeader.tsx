@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
+import { TabNav } from "./TabNav";
 
 export function SiteHeader() {
   return (
@@ -29,12 +30,18 @@ export function SiteHeader() {
             NGAAF Patron, Nairobi County
           </span>
         </p>
-        <nav aria-label="Primary" className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-          <Link className="underline-offset-4 hover:underline" href="/polls">Polls</Link>
-          <Link className="underline-offset-4 hover:underline" href="/results">Live results</Link>
-          <Link className="underline-offset-4 hover:underline" href="/methodology">Methodology</Link>
-          <Link className="underline-offset-4 hover:underline" href="/privacy">Privacy</Link>
-        </nav>
+        <div className="mt-3">
+          <TabNav
+            ariaLabel="Primary"
+            variant="inverted"
+            items={[
+              { href: "/polls", label: "Polls" },
+              { href: "/results", label: "Live results" },
+              { href: "/methodology", label: "Methodology" },
+              { href: "/privacy", label: "Privacy" },
+            ]}
+          />
+        </div>
       </div>
     </header>
   );

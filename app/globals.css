@@ -26,6 +26,27 @@ body {
   outline-offset: 2px;
 }
 
+@media (prefers-color-scheme: dark) {
+  :focus-visible {
+    outline-color: #7fd1b5;
+  }
+}
+
+.card-interactive {
+  @apply card hover:shadow-md hover:-translate-y-0.5 transition-all;
+}
+
+.tab-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  mask-image: linear-gradient(to right, black 85%, transparent 100%);
+}
+
+.tab-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

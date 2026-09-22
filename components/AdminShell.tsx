@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
+import { TabNav } from "./TabNav";
+import { ADMIN_TABS } from "@/lib/admin-nav";
 
 async function requireStaff() {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
@@ -32,17 +33,11 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
     );
   }
   return (
-    <div className="space-y-5">
-      <nav aria-label="Admin" className="card flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-        <Link className="underline" href="/admin">Overview</Link>
-        <Link className="underline" href="/admin/polls">Polls</Link>
-        <Link className="underline" href="/admin/review">Open-text review</Link>
-        <Link className="underline" href="/admin/anomalies">Anomalies</Link>
-        <Link className="underline" href="/admin/exports">Exports</Link>
-        <Link className="underline" href="/admin/reports">Reports</Link>
-        <Link className="underline" href="/admin/settings">Settings</Link>
+    <div className="space-y-6">
+      <div className="card flex flex-wrap items-center gap-3">
+        <TabNav items={ADMIN_TABS} ariaLabel="Admin" />
         <span className="ml-auto text-xs text-muted-stone">Role: {role}{preview ? " (preview — no backend)" : ""}</span>
-      </nav>
+      </div>
       {children}
     </div>
   );
