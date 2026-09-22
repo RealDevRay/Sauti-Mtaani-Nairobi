@@ -1,68 +1,80 @@
+"use client";
 import Link from "next/link";
-import { NO_EFFECT_NOTICE } from "@/lib/consent";
+import { noEffectNotice } from "@/lib/consent";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
+
+const STEP_KEYS = ["home.step1", "home.step2", "home.step3", "home.step4"] as const;
 
 export default function Home() {
+  const [lang] = useLang();
   return (
     <div className="space-y-6">
       <section className="card">
-        <h1 className="text-2xl font-extrabold text-nairobi-deep sm:text-3xl">
+        <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
           Your voice. Your ward. Your Nairobi.
         </h1>
-        <p className="mt-3 leading-relaxed">
-          Sauti Mtaani Nairobi is the official resident feedback platform for the{" "}
-          <strong>
-            Office of the Nairobi Woman Representative, Hon. Esther Passaris
-          </strong>{" "}
-          (NGAAF Patron, Nairobi County). Share your priorities on representation,
-          office responsiveness, NGAAF programmes and ward needs.
-        </p>
-        <p className="mt-3 rounded-lg bg-warm-sand p-3 text-sm font-semibold">
-          {NO_EFFECT_NOTICE}
+        <p className="mt-3 leading-relaxed">{t(lang, "home.heroBody")}</p>
+        <p className="mt-3 rounded-lg bg-warm-sand p-3 text-sm font-semibold dark:bg-white/10">
+          {noEffectNotice(lang)}
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <Link href="/polls" className="btn-primary">
-            Take part
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
+              <path
+                fillRule="evenodd"
+                d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                clipRule="evenodd"
+              />
+            </svg>
+            {t(lang, "home.takePart")}
           </Link>
           <Link href="/results" className="btn-secondary">
-            See live results
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
+              <path d="M15.5 2A1.5 1.5 0 0014 3.5v13a1.5 1.5 0 001.5 1.5h1a1.5 1.5 0 001.5-1.5v-13A1.5 1.5 0 0016.5 2h-1zM9.5 6A1.5 1.5 0 008 7.5v9A1.5 1.5 0 009.5 18h1a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0010.5 6h-1zM3.5 10A1.5 1.5 0 002 11.5v5A1.5 1.5 0 003.5 18h1A1.5 1.5 0 006 16.5v-5A1.5 1.5 0 004.5 10h-1z" />
+            </svg>
+            {t(lang, "home.seeResults")}
           </Link>
         </div>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="card">
-          <h2 className="font-bold text-nairobi-deep">How it works</h2>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed">
-            <li>Read the short consent notice.</li>
-            <li>Register with ward, age band and gender.</li>
-            <li>Answer a 2–4 question poll.</li>
-            <li>See privacy-safe live results.</li>
+          <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "home.howItWorks")}</h2>
+          <ol className="mt-3 space-y-3 text-sm leading-relaxed">
+            {STEP_KEYS.map((key, i) => (
+              <li key={key} className="flex items-start gap-3">
+                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-xs font-bold text-white dark:bg-civic-green">
+                  {i + 1}
+                </span>
+                <span>{t(lang, key)}</span>
+              </li>
+            ))}
           </ol>
         </div>
         <div className="card border-l-4 border-l-ngaaf-pink">
-          <h2 className="font-bold text-nairobi-deep">NGAAF Nairobi County</h2>
-          <p className="mt-2 text-sm leading-relaxed">
-            Hon. Esther Passaris is the NGAAF Patron for Nairobi County. One poll asks
-            about awareness and experience of NGAAF-supported programmes.
-          </p>
-          <Link href="/polls" className="mt-3 inline-block font-semibold text-ngaaf-pink underline">
-            Find the NGAAF poll
+          <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">NGAAF Nairobi County</h2>
+          <p className="mt-2 text-sm leading-relaxed">{t(lang, "home.ngaafBody")}</p>
+          <Link href="/polls" className="mt-3 inline-flex items-center gap-1 font-semibold text-ngaaf-pink underline">
+            {t(lang, "home.ngaafLink")}
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
+              <path
+                fillRule="evenodd"
+                d="M3 10a.75.75 0 01.75-.75h10.638L11.29 6.15a.75.75 0 111.02-1.1l4.5 4.25a.75.75 0 010 1.1l-4.5 4.25a.75.75 0 11-1.02-1.1l3.098-2.85H3.75A.75.75 0 013 10z"
+                clipRule="evenodd"
+              />
+            </svg>
           </Link>
         </div>
       </section>
 
       <section className="card">
-        <h2 className="font-bold text-nairobi-deep">Your privacy</h2>
-        <p className="mt-2 text-sm leading-relaxed">
-          We collect the minimum needed: ward, age band, gender, optional first name
-          and your answers. We never ask for surname, ID, phone, email, address or
-          GPS. Repeat submissions are limited with one-way salted digests — never raw
-          network addresses. Small groups (fewer than 10) are hidden in public results.
-        </p>
+        <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "home.privacyHeading")}</h2>
+        <p className="mt-2 text-sm leading-relaxed">{t(lang, "home.privacyBody")}</p>
         <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
-          <Link className="underline" href="/privacy">Privacy Notice</Link>
-          <Link className="underline" href="/methodology">Methodology</Link>
-          <Link className="underline" href="/delete-data">Delete My Data</Link>
+          <Link className="underline" href="/privacy">{t(lang, "home.privacyNotice")}</Link>
+          <Link className="underline" href="/methodology">{t(lang, "home.methodology")}</Link>
+          <Link className="underline" href="/delete-data">{t(lang, "home.deleteData")}</Link>
         </div>
       </section>
     </div>

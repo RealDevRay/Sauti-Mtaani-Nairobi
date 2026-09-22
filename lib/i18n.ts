@@ -117,6 +117,57 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "hidden (fewer than 10)",
     sw: "imefichwa (chini ya 10)",
   },
+
+  // --- homepage ---
+  "home.heroBody": {
+    en: "Sauti Mtaani Nairobi is the official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County). Share your priorities on representation, office responsiveness, NGAAF programmes and ward needs.",
+    sw: "Sauti Mtaani Nairobi ni jukwaa rasmi la maoni ya wakazi la Ofisi ya Mwakilishi wa Wanawake wa Nairobi, Mhe. Esther Passaris (Mlezi wa NGAAF, Kaunti ya Nairobi). Shiriki vipaumbele vyako kuhusu uwakilishi, mwitikio wa ofisi, programu za NGAAF na mahitaji ya kata yako.",
+  },
+  "home.takePart": { en: "Take part", sw: "Shiriki" },
+  "home.seeResults": { en: "See live results", sw: "Ona matokeo ya sasa" },
+  "home.howItWorks": { en: "How it works", sw: "Jinsi inavyofanya kazi" },
+  "home.step1": { en: "Read the short consent notice.", sw: "Soma taarifa fupi ya idhini." },
+  "home.step2": {
+    en: "Register with ward, age band and gender.",
+    sw: "Jisajili kwa kata, kikundi cha umri na jinsia.",
+  },
+  "home.step3": { en: "Answer a 2–4 question poll.", sw: "Jibu kura yenye maswali 2–4." },
+  "home.step4": {
+    en: "See privacy-safe live results.",
+    sw: "Ona matokeo ya sasa yaliyolindwa kifaragha.",
+  },
+  "home.ngaafBody": {
+    en: "Hon. Esther Passaris is the NGAAF Patron for Nairobi County. One poll asks about awareness and experience of NGAAF-supported programmes.",
+    sw: "Mhe. Esther Passaris ni Mlezi wa NGAAF kwa Kaunti ya Nairobi. Kura moja inauliza kuhusu ufahamu na uzoefu wa programu zinazoungwa mkono na NGAAF.",
+  },
+  "home.ngaafLink": { en: "Find the NGAAF poll", sw: "Tafuta kura ya NGAAF" },
+  "home.privacyHeading": { en: "Your privacy", sw: "Faragha yako" },
+  "home.privacyBody": {
+    en: "We collect the minimum needed: ward, age band, gender, optional first name and your answers. We never ask for surname, ID, phone, email, address or GPS. Repeat submissions are limited with one-way salted digests — never raw network addresses. Small groups (fewer than 10) are hidden in public results.",
+    sw: "Tunakusanya kiwango cha chini kinachohitajika: kata, kikundi cha umri, jinsia, jina la kwanza (si lazima) na majibu yako. Hatuombi kamwe jina la ukoo, kitambulisho, simu, barua pepe, anwani au GPS. Uwasilishaji wa marudio unadhibitiwa kwa alama za njia moja (salted digests) — kamwe si anwani halisi za mtandao. Vikundi vidogo (chini ya 10) vinafichwa kwenye matokeo ya hadharani.",
+  },
+  "home.privacyNotice": { en: "Privacy Notice", sw: "Taarifa ya Faragha" },
+  "home.methodology": { en: "Methodology", sw: "Mbinu" },
+  "home.deleteData": { en: "Delete My Data", sw: "Futa Data Yangu" },
+
+  // --- polls listing ---
+  "polls.heading": { en: "Open polls", sw: "Kura Zilizo Wazi" },
+  "polls.body": {
+    en: "Choose a poll. First-time participants complete a short consent notice and registration (ward, age band, gender).",
+    sw: "Chagua kura. Wanaoshiriki kwa mara ya kwanza watajaza taarifa fupi ya idhini na usajili (kata, kikundi cha umri, jinsia).",
+  },
+
+  // --- poll card ---
+  "pollcard.takePart": { en: "Take part", sw: "Shiriki" },
+  "pollcard.liveResults": { en: "Live results", sw: "Matokeo ya sasa" },
+  "pollcard.openAllYear": { en: "Open all year", sw: "Wazi mwaka mzima" },
+  "pollcard.questionsStatus": {
+    en: "{n} questions · Status: {status}",
+    sw: "Maswali {n} · Hali: {status}",
+  },
+  "pollcard.statusLive": { en: "live", sw: "inaendelea" },
+  "pollcard.statusClosed": { en: "closed", sw: "imefungwa" },
+  "pollcard.statusDraft": { en: "draft", sw: "rasimu" },
 };
 
 export function t(lang: Lang, key: string, vars?: Record<string, string | number>): string {

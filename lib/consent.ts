@@ -70,5 +70,19 @@ export function consentSections(lang: "en" | "sw"): ConsentSection[] {
 
 export const METHODOLOGY_TEXT = `These results come from an online, self-selected group of participants. They are not necessarily representative of the Nairobi population and should not be interpreted as a scientific opinion poll.`;
 
+const METHODOLOGY_TEXT_SW = `Matokeo haya yanatokana na kundi la washiriki mtandaoni waliojichagulia wenyewe. Si lazima yawakilishe wakazi wote wa Nairobi na hayapaswi kutafsiriwa kama uchunguzi wa kisayansi wa maoni.`;
+
 export const NO_EFFECT_NOTICE =
   "Participation in these polls has no effect on eligibility for bursaries, NGAAF programmes, government assistance, public services, opportunities, or benefits.";
+
+const NO_EFFECT_NOTICE_SW =
+  "Kushiriki kwenye kura hizi hakuna athari yoyote kwa ustahiki wa masomo (bursari), programu za NGAAF, msaada wa serikali, huduma za umma, fursa au manufaa.";
+
+/** Lang-aware variants for the two short public-facing disclaimers above. */
+export function noEffectNotice(lang: "en" | "sw"): string {
+  return lang === "sw" ? NO_EFFECT_NOTICE_SW : NO_EFFECT_NOTICE;
+}
+
+export function methodologyText(lang: "en" | "sw"): string {
+  return lang === "sw" ? METHODOLOGY_TEXT_SW : METHODOLOGY_TEXT;
+}

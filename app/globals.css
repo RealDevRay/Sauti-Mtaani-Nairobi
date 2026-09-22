@@ -36,19 +36,19 @@ body {
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center rounded-lg bg-nairobi-deep px-5 py-3 text-base font-semibold text-white hover:bg-civic-green focus-visible:outline-none disabled:opacity-50 min-h-[48px] dark:bg-civic-green dark:hover:bg-nairobi-deep;
+  @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-civic-green to-nairobi-deep px-5 py-3 text-base font-semibold text-white shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5 hover:from-nairobi-deep hover:to-nairobi-deep active:translate-y-0 active:shadow-sm focus-visible:outline-none disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-md min-h-[48px] dark:from-civic-green dark:to-civic-green dark:hover:from-nairobi-deep dark:hover:to-nairobi-deep;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center rounded-lg border-2 border-nairobi-deep px-5 py-3 text-base font-semibold text-nairobi-deep hover:bg-nairobi-deep hover:text-white min-h-[48px] dark:border-civic-green dark:text-warm-sand dark:hover:bg-civic-green dark:hover:text-white;
+  @apply inline-flex items-center justify-center rounded-xl border-2 border-nairobi-deep px-5 py-3 text-base font-semibold text-nairobi-deep shadow-sm transition-all hover:bg-nairobi-deep hover:text-white hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 min-h-[48px] dark:border-civic-green dark:text-warm-sand dark:hover:bg-civic-green dark:hover:text-white;
 }
 
 .card {
-  @apply rounded-xl bg-civic-white shadow-sm border border-stone-200 p-5 sm:p-6 dark:bg-white/5 dark:border-white/10;
+  @apply rounded-xl bg-civic-white shadow-sm border border-stone-200 p-5 sm:p-6 transition-shadow dark:bg-white/5 dark:border-white/10;
 }
 
 .input {
-  @apply w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-base min-h-[48px] focus:border-civic-green dark:border-white/20 dark:bg-white/5 dark:text-warm-sand;
+  @apply w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-base min-h-[48px] transition-colors focus:border-civic-green dark:border-white/20 dark:bg-white/5 dark:text-warm-sand;
 }
 
 .label {
