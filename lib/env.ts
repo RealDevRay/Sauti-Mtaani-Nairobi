@@ -23,6 +23,11 @@ const envSchema = z.object({
   GROQ_BASE_URL: z.string().url().optional(),
   GROQ_TIMEOUT_MS: z.coerce.number().int().positive().max(60000).default(8000),
   AI_MAX_CALLS_PER_DAY: z.coerce.number().int().positive().max(10000).default(200),
+  // --- TypeSafe / Jev (server-only; optional and fully degradable) ---
+  // Jev is a System One model: it returns typed Choice/Score/Noul judgments,
+  // not chat completions. Used as a structured classification helper, never
+  // as a text-generation provider. See lib/ai/jev-client.ts.
+  TYPESAFE_API_KEY: z.string().min(1).optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -62,6 +67,16 @@ export function isServiceRoleConfigured(): boolean {
  */
 export function isGroqConfigured(): boolean {
   return Boolean(process.env.GROQ_API_KEY);
+}
+
+/**
+ * True when a TypeSafe (Jev) API key is present. Jev is a structured System One
+ * classifier (Choice/Score/Noul judgments), used here as a fast, purpose-built
+ * helper for the theme-suggestion task. When unset, that feature falls back to
+ * the Groq-based classifier, mirroring the same degrade-gracefully pattern.
+ */
+export function isJevConfigured(): boolean {
+  return Boolean(process.env.TYPESAFE_API_KEY);
 }
 
 /** Guardrail ceiling for AI calls in a rolling 24h window. */

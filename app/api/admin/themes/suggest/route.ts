@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
 import { getStaffRole, roleAtLeast, writeAudit } from "@/lib/staff";
-import { suggestThemes, themeSuggestionMessage, type ThemeOption, type ThemeSuggestion } from "@/lib/ai/theme-suggestion";
+import { suggestThemes, themeSuggestionMessage, type ThemeOption, type ThemeSuggestion, type ThemeSuggestionResult } from "@/lib/ai/theme-suggestion";
+import { suggestThemesWithJev } from "@/lib/ai/jev-theme-suggestion";
 import { hasAiBudget } from "@/lib/ai/guardrails";
 import { AI_ACTIONS } from "@/lib/ai/models";
-import { aiDailyCallBudget, isGroqConfigured } from "@/lib/env";
+import { aiDailyCallBudget, isGroqConfigured, isJevConfigured } from "@/lib/env";
 import { logError } from "@/lib/observability";
 
 export const dynamic = "force-dynamic";
@@ -77,7 +78,7 @@ export async function GET(req: Request) {
     // ai_suggestions missing (migration 002 not applied): continue without cache.
   }
 
-  if (!isGroqConfigured()) {
+  if (!isJevConfigured() && !isGroqConfigured()) {
     return NextResponse.json(
       { ok: false, reason: "not_configured", message: themeSuggestionMessage("not_configured") },
       { status: 200 }
@@ -95,7 +96,18 @@ export async function GET(req: Request) {
     );
   }
 
-  const result = await suggestThemes({ text, themes });
+  // Jev (TypeSafe's System One model) is the preferred classifier for this
+  // fixed-taxonomy task when configured: one Choice question, one request, a
+  // full probability distribution back — no chat-mode JSON parsing needed.
+  // Groq remains the fallback (and the only path) when TYPESAFE_API_KEY is unset,
+  // or if Jev's call itself fails at runtime.
+  let result: ThemeSuggestionResult = { ok: false, reason: "not_configured" };
+  if (isJevConfigured()) {
+    result = await suggestThemesWithJev({ text, themes });
+  }
+  if (!result.ok && isGroqConfigured()) {
+    result = await suggestThemes({ text, themes });
+  }
   if (!result.ok) {
     return NextResponse.json(
       { ok: false, reason: result.reason, message: themeSuggestionMessage(result.reason) },
