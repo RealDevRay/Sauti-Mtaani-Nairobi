@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { type Poll } from "@/lib/polls";
 import { pollTitle, questionPrompt } from "@/lib/poll-lang";
@@ -8,14 +9,69 @@ import { ResultsExplainer } from "@/components/ResultsExplainer";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
-export function ResultsDetailView({ poll, agg }: { poll: Poll; agg: PollAggregate | null }) {
+function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): string {
+  if (updatedAt === null) return lang === "sw" ? "Moja kwa moja" : "Live";
+  const s = Math.max(0, Math.round((now - updatedAt) / 1000));
+  if (s < 10) return lang === "sw" ? "Moja kwa moja · sasa hivi" : "Live · just now";
+  if (s < 60) return lang === "sw" ? `Moja kwa moja · sekunde ${s} zilizopita` : `Live · ${s}s ago`;
+  return lang === "sw"
+    ? `Moja kwa moja · dakika ${Math.floor(s / 60)} zilizopita`
+    : `Live · ${Math.floor(s / 60)}m ago`;
+}
+
+export function ResultsDetailView({
+  poll,
+  agg,
+  threshold = 10,
+  live = false,
+  updatedAt = null,
+  refreshFailed = false,
+}: {
+  poll: Poll;
+  agg: PollAggregate | null;
+  threshold?: number;
+  live?: boolean;
+  updatedAt?: number | null;
+  refreshFailed?: boolean;
+}) {
   const [lang] = useLang();
+  // Your participation, remembered on revisit: the receipt is written only on
+  // server-confirmed success (or a duplicate block), never speculatively.
+  const [voted, setVoted] = useState(false);
+  useEffect(() => {
+    try {
+      setVoted(Boolean(localStorage.getItem(`smn_receipt_${poll.id}`)));
+    } catch { /* ignore */ }
+  }, [poll.id]);
+  // Ticks the "Xs ago" label without refetching.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!live) return;
+    const id = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(id);
+  }, [live]);
+
+  const remaining = agg ? Math.max(0, threshold - agg.acceptedCount) : 0;
+
   return (
     <>
       <Link href="/results" className="text-sm font-semibold underline">
         {t(lang, "results.backToAll")}
       </Link>
-      <h1 className="text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
+        {live && agg && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-green/10 px-3 py-1 text-xs font-bold text-civic-green" role="status">
+            <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulse rounded-full bg-civic-green" />
+            {ageLabel(updatedAt, now, lang)}
+          </span>
+        )}
+        {voted && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-nairobi-deep px-3 py-1 text-xs font-bold text-white">
+            <span aria-hidden="true">✓</span> {lang === "sw" ? "Ulishiriki" : "You voted"}
+          </span>
+        )}
+      </div>
       <p className="text-sm text-muted-stone">
         {agg
           ? t(lang, "results.acceptedResponses", { n: agg.acceptedCount })
@@ -28,6 +84,23 @@ export function ResultsDetailView({ poll, agg }: { poll: Poll; agg: PollAggregat
             {t(lang, "results.takePart")}
           </Link>
         </div>
+      )}
+      {agg && agg.acceptedCount > 0 && remaining > 0 && (
+        <div className="card border-l-4 border-l-office-orange text-sm" role="status">
+          <p className="font-semibold">
+            {lang === "sw"
+              ? `Majibu ${remaining} zaidi yanahitajika kabla ya kuchapisha muhtasari wa kila chaguo (kikomo cha faragha: ${threshold}).`
+              : `${remaining} more response${remaining === 1 ? "" : "s"} needed before per-option breakdowns can publish (privacy threshold: ${threshold}).`}
+          </p>
+          <p className="mt-1 text-muted-stone">
+            {lang === "sw" ? "Jumla hapo juu ni kamili — ni mgawanyo wa kina unaosubiri." : "The total above is exact — only the detailed splits are waiting."}
+          </p>
+        </div>
+      )}
+      {refreshFailed && (
+        <p role="status" className="text-xs text-muted-stone">
+          {lang === "sw" ? "Kuburudisha kiotomatiki kumeshindwa — unaona takwimu za hivi punde." : "Auto-refresh failed — showing the latest loaded figures."}
+        </p>
       )}
       {agg ? (
         <>
