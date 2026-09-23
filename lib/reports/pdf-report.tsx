@@ -1,6 +1,8 @@
 import React from "react";
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import type { CombinedReportData } from "./report-data";
+import type { Outlook } from "./outlook";
+import type { Recommendation } from "./outlook";
 
 /**
  * .pdf buffer builder (@react-pdf/renderer, server-side only — never rendered
@@ -58,9 +60,11 @@ function leaderLine(
 function ReportDoc({
   data,
   summary,
+  outlook,
 }: {
   data: CombinedReportData;
-  summary: { summary: string; source: "ai" | "fallback" };
+  summary: { summary: string; source: "ai" | "fallback"; recommendations?: Recommendation[] };
+  outlook?: Outlook | null;
 }) {
   const date = data.generatedAt.slice(0, 10);
   return (
@@ -84,6 +88,30 @@ function ReportDoc({
         <Text style={styles.para}>
           {data.totals.polls} polls · {data.totals.acceptedResponses} accepted responses
         </Text>
+        {outlook ? (
+          <View>
+            <Text style={styles.h1}>Performance outlook</Text>
+            <Text style={styles.para}>
+              Resident sentiment index: {outlook.index === null ? "insufficient publishable data" : `${outlook.index}/100 (${outlook.band})`}
+            </Text>
+            <Text style={styles.para}>{outlook.method}</Text>
+            {outlook.perPoll.map((p, i) => (
+              <Text key={i} style={styles.para}>
+                {p.pollTitle}: {p.score === null ? "insufficient data" : `${p.score}/100`} ({p.responses} responses)
+              </Text>
+            ))}
+          </View>
+        ) : null}
+        {(summary.recommendations ?? []).length > 0 ? (
+          <View>
+            <Text style={styles.h1}>Recommendations — where to improve, maintain, watch</Text>
+            {(summary.recommendations ?? []).map((r, i) => (
+              <Text key={i} style={styles.para}>
+                [{r.action.toUpperCase()}] {r.area} — {r.reason}
+              </Text>
+            ))}
+          </View>
+        ) : null}
       </Page>
       {data.polls.map((poll) => (
         <Page key={poll.pollId} size="A4" style={{ ...styles.page, paddingTop: 36 }} break>
@@ -200,8 +228,9 @@ function ReportDoc({
 
 export async function buildPdfReport(
   data: CombinedReportData,
-  summary: { summary: string; source: "ai" | "fallback" }
+  summary: { summary: string; source: "ai" | "fallback"; recommendations?: Recommendation[] },
+  outlook?: Outlook | null
 ): Promise<Buffer> {
-  const buf = await renderToBuffer(<ReportDoc data={data} summary={summary} />);
+  const buf = await renderToBuffer(<ReportDoc data={data} summary={summary} outlook={outlook} />);
   return Buffer.from(buf);
 }

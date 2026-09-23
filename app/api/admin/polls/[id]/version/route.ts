@@ -32,11 +32,11 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
   const svc = await createSupabaseServiceClient();
   const { data: source } = await svc
     .from("polls")
-    .select("id, title, description, intro, is_perennial")
+    .select("id, title, description, intro, is_perennial, is_ngaaf")
     .eq("id", params.id)
     .maybeSingle();
   const src = source as
-    | { id: string; title: string; description: string; intro: string; is_perennial: boolean }
+    | { id: string; title: string; description: string; intro: string; is_perennial: boolean; is_ngaaf?: boolean | null }
     | null;
   if (!src) return NextResponse.json({ ok: false, message: "Unknown poll." }, { status: 404 });
 
@@ -68,6 +68,9 @@ export async function POST(_req: Request, { params }: { params: { id: string } }
       intro: src.intro,
       status: "draft",
       is_perennial: src.is_perennial,
+      // A versioned NGAAF poll stays an NGAAF poll (column added in 006;
+      // older rows fall back the same way listPolls does).
+      is_ngaaf: typeof src.is_ngaaf === "boolean" ? src.is_ngaaf : src.id.startsWith("3333"),
       created_by: user.id,
     })
     .select("id")

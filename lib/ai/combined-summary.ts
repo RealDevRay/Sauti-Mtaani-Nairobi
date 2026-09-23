@@ -1,6 +1,8 @@
 import { groqChatJson } from "./groq-client";
 import { SUMMARY_MODEL } from "./models";
 import type { CombinedReportData } from "../reports/report-data";
+import type { Outlook, Recommendation } from "../reports/outlook";
+import { buildRuleRecommendations } from "../reports/outlook";
 
 /**
  * Staff-only executive summary across all polls.
@@ -15,28 +17,50 @@ function fmtCount(n: number | null): string {
   return n === null ? "hidden (fewer than 10)" : String(n);
 }
 
-export function buildCombinedSummaryPrompt(data: CombinedReportData): {
+export function buildCombinedSummaryPrompt(data: CombinedReportData, outlook?: Outlook | null): {
   system: string;
   user: string;
 } {
   const system = [
     "You draft a short internal briefing note for the Office of the Nairobi Woman Representative.",
-    "You are given ONLY aggregate counts of staff-reviewed themes from self-selected online polls.",
+    "You are given ONLY aggregate counts from self-selected online polls (small groups already hidden).",
     "Rules: never invent numbers, never speculate about individuals, never name or describe a respondent,",
-    "never claim the polls are scientific or representative, and keep it to 2-4 paragraphs.",
+    "never claim the polls are scientific or representative, never present the sentiment index as an election-win probability,",
+    "and keep the summary to 2-4 paragraphs plus 3-6 recommendations.",
     "Always note that the sample is self-selected where you state a finding.",
-    'Reply with JSON only, exactly: {"summary":"<text>"}',
+    'Reply with JSON only, exactly: {"summary":"<text>","recommendations":[{"area":"<what>","action":"improve|maintain|watch","reason":"<why>"}]}',
   ].join(" ");
   const pollLines = data.polls
     .map((p) => {
       const themeLines = p.themes.length
         ? p.themes.map((t) => `  - ${t.displayName}: ${fmtCount(t.count)}`).join("\n")
         : "  - (no reviewed themes yet)";
-      return `POLL: ${p.title}\nACCEPTED RESPONSES: ${p.acceptedCount}\nREVIEWED THEME COUNTS (small groups already hidden):\n${themeLines}`;
+      const choiceLines = p.questions.flatMap((q) =>
+        q.choices.length
+          ? [`  Q: ${q.prompt}`, ...q.choices.map((c) => `    - ${c.label}: ${fmtCount(c.count)}`)]
+          : []
+      );
+      const ratingLines = p.questions.flatMap((q) =>
+        q.ratings.length
+          ? [`  Q: ${q.prompt}`, ...q.ratings.map((r) => `    - rating ${r.value}: ${fmtCount(r.count)}`)]
+          : []
+      );
+      return [
+        `POLL: ${p.title}`,
+        `ACCEPTED RESPONSES: ${p.acceptedCount}`,
+        "REVIEWED THEME COUNTS (small groups already hidden):",
+        themeLines,
+        ...choiceLines,
+        ...ratingLines,
+      ].join("\n");
     })
     .join("\n\n");
+  const outlookLine = outlook
+    ? `SENTIMENT INDEX (deterministic, 0-100, self-selected sample only — NOT an election prediction): ${outlook.index === null ? "insufficient publishable data" : `${outlook.index} (${outlook.band})`}.`
+    : "";
   const user = [
     `POLLS: ${data.totals.polls} polls, ${data.totals.acceptedResponses} accepted responses total.`,
+    outlookLine,
     "",
     pollLines || "(no polls with data yet)",
     "",
@@ -104,21 +128,34 @@ export function buildFallbackSummary(data: CombinedReportData): string {
 
 /** Always succeeds. `source` tells the caller which path produced it. */
 export async function summarizeCombinedResults(
-  data: CombinedReportData
-): Promise<{ summary: string; source: "ai" | "fallback"; model?: string }> {
+  data: CombinedReportData,
+  outlook?: Outlook | null
+): Promise<{ summary: string; source: "ai" | "fallback"; model?: string; recommendations: Recommendation[] }> {
+  const fallbackRecs = outlook ? buildRuleRecommendations(data, outlook) : [];
   if (!process.env.GROQ_API_KEY) {
-    return { summary: buildFallbackSummary(data), source: "fallback" };
+    return { summary: buildFallbackSummary(data), source: "fallback", recommendations: fallbackRecs };
   }
-  const prompt = buildCombinedSummaryPrompt(data);
-  const result = await groqChatJson<{ summary?: unknown }>({
+  const prompt = buildCombinedSummaryPrompt(data, outlook);
+  const result = await groqChatJson<{ summary?: unknown; recommendations?: unknown }>({
     model: SUMMARY_MODEL,
     system: prompt.system,
     user: prompt.user,
-    maxTokens: 900,
+    maxTokens: 1400,
     temperature: 0.2,
   });
-  if (!result.ok) return { summary: buildFallbackSummary(data), source: "fallback" };
+  if (!result.ok) return { summary: buildFallbackSummary(data), source: "fallback", recommendations: fallbackRecs };
   const summary = typeof result.data?.summary === "string" ? result.data.summary.trim() : "";
-  if (summary.length === 0) return { summary: buildFallbackSummary(data), source: "fallback" };
-  return { summary: summary.slice(0, 4000), source: "ai", model: result.model };
+  if (summary.length === 0) return { summary: buildFallbackSummary(data), source: "fallback", recommendations: fallbackRecs };
+  // AI wording is welcome; AI facts are not — keep only well-formed items and
+  // cap the list, falling back to the deterministic set when empty.
+  const rawRecs = Array.isArray(result.data?.recommendations) ? (result.data!.recommendations as unknown[]) : [];
+  const recs: Recommendation[] = [];
+  for (const r of rawRecs) {
+    if (recs.length >= 8) break;
+    const o = r as Record<string, unknown>;
+    if (typeof o.area !== "string" || typeof o.reason !== "string") continue;
+    if (o.action !== "improve" && o.action !== "maintain" && o.action !== "watch") continue;
+    recs.push({ area: o.area.slice(0, 200), action: o.action, reason: o.reason.slice(0, 400) });
+  }
+  return { summary: summary.slice(0, 4000), source: "ai", model: result.model, recommendations: recs.length > 0 ? recs : fallbackRecs };
 }

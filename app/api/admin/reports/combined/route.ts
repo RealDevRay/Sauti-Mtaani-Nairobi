@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { buildCombinedReportData } from "@/lib/reports/report-data";
+import { buildOutlook } from "@/lib/reports/outlook";
 import { summarizeCombinedResults } from "@/lib/ai/combined-summary";
 import { buildDocxReport } from "@/lib/reports/docx-report";
 import { buildPdfReport } from "@/lib/reports/pdf-report";
@@ -31,9 +32,12 @@ export async function GET(req: Request) {
 
   try {
     const data = await buildCombinedReportData();
-    const summary = await summarizeCombinedResults(data);
+    // Deterministic outlook first (auditable, no network); the AI summary is
+    // grounded in it and the document prints both side by side.
+    const outlook = buildOutlook(data);
+    const summary = await summarizeCombinedResults(data, outlook);
     const date = data.generatedAt.slice(0, 10);
-    const buffer = format === "pdf" ? await buildPdfReport(data, summary) : await buildDocxReport(data, summary);
+    const buffer = format === "pdf" ? await buildPdfReport(data, summary, outlook) : await buildDocxReport(data, summary, outlook);
     await writeAudit({
       actorUserId: user.id,
       action: AI_ACTIONS.combinedReportGenerated,

@@ -5,6 +5,7 @@ import { ALL_WARDS, getWardInfo, NAIROBI_CONSTITUENCIES } from "../lib/nairobi-w
 import { searchWards, groupByConstituency, findWard } from "../lib/ward-search";
 import { buildAnswers } from "../lib/poll-form-logic";
 import { buildExplainerFallback, buildExplainerPrompt } from "../lib/ai/results-explainer";
+import { buildOutlook, buildRuleRecommendations, outlookScore } from "../lib/reports/outlook";
 
 const SAMSUNG_UA =
   "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/22.0 Chrome/111.0.0.0 Mobile Safari/537.36";
@@ -65,6 +66,71 @@ describe("Other free-text capture", () => {
   });
 });
 
+describe("performance outlook (deterministic, suppressed-aware)", () => {
+  const data = {
+    generatedAt: new Date().toISOString(),
+    suppressionThreshold: 10,
+    controllerName: "Office",
+    methodology: "Self-selected sample.",
+    totals: { polls: 1, acceptedResponses: 30 },
+    polls: [
+      {
+        pollId: "p1",
+        title: "Performance poll",
+        status: "live" as const,
+        isNgaaf: false,
+        acceptedCount: 30,
+        questions: [
+          {
+            questionId: "q1",
+            prompt: "Rate us",
+            type: "star_rating" as const,
+            choices: [],
+            ratings: [
+              { value: 5, count: 20 },
+              { value: 4, count: 10 },
+              { value: 3, count: null as number | null },
+              { value: 2, count: 0 },
+              { value: 1, count: 0 },
+            ],
+          },
+          {
+            questionId: "q2",
+            prompt: "Pick one",
+            type: "single_choice" as const,
+            choices: [
+              { label: "Water", count: 18 },
+              { label: "Roads", count: 12 },
+            ],
+            ratings: [],
+          },
+        ],
+        demographics: [],
+        themes: [],
+      },
+    ],
+  };
+  it("rescales averages and never fills suppressed cells", () => {
+    expect(outlookScore(5)).toBe(100);
+    expect(outlookScore(1)).toBe(0);
+    expect(outlookScore(3)).toBe(50);
+    const o = buildOutlook(data);
+    // avg = (5*20 + 4*10) / 30 = 4.667 -> 92
+    expect(o.index).toBe(92);
+    expect(o.band).toBe("Strong");
+    expect(o.perPoll[0].score).toBe(92);
+  });
+  it("returns null index when nothing is publishable", () => {
+    const thin = { ...data, polls: [{ ...data.polls[0], questions: [{ ...data.polls[0].questions[0], ratings: [{ value: 5, count: null as number | null }] }] }] };
+    expect(buildOutlook(thin).index).toBeNull();
+  });
+  it("rule recommendations flag leaders and low averages", () => {
+    const o = buildOutlook(data);
+    const recs = buildRuleRecommendations(data, o);
+    expect(recs.some((r) => r.action === "maintain")).toBe(true);
+    expect(recs.some((r) => r.reason.includes("Water"))).toBe(true);
+  });
+});
 describe("results explainer (aggregate-only)", () => {
   const input = {
     pollTitle: "Test poll",

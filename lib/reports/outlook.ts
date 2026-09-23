@@ -1,0 +1,157 @@
+import type { CombinedReportData } from "./report-data";
+
+/**
+ * Performance outlook + recommendations, computed deterministically from
+ * already-suppressed aggregates (no AI, no network, fully auditable).
+ *
+ * Honesty contract — read before quoting these numbers anywhere:
+ * - The input polls are self-selected online samples, never a representative
+ *   electorate. The index below measures *expressed sentiment among
+ *   participants*, not the probability of winning an election.
+ * - Suppressed cells (null) are excluded, never treated as zero. An index is
+ *   only published when its visible votes clear the suppression threshold.
+ * - The formula is public (see outlookScore): rescaled rating averages,
+ *   mean-averaged. Anyone can recompute it from the same report tables.
+ */
+
+export interface ServiceScore {
+  pollTitle: string;
+  questionPrompt: string;
+  label: string;
+  count: number;
+  share: number;
+  /** share of the poll's accepted responses, 0-100. */
+  kind: "leader" | "average" | "awareness";
+  detail: string;
+}
+
+export interface Recommendation {
+  area: string;
+  action: "improve" | "maintain" | "watch";
+  reason: string;
+}
+
+export interface Outlook {
+  /** 0-100 resident sentiment index, or null when too little is publishable. */
+  index: number | null;
+  band: string;
+  method: string;
+  perPoll: { pollTitle: string; score: number | null; responses: number }[];
+  services: ServiceScore[];
+}
+
+function bandFor(index: number): string {
+  if (index >= 75) return "Strong";
+  if (index >= 60) return "Positive";
+  if (index >= 45) return "Mixed";
+  if (index >= 30) return "Weak";
+  return "Critical";
+}
+
+/** Rescale a 1-5 average to 0-100. */
+export function outlookScore(avg: number): number {
+  return Math.round(((avg - 1) / 4) * 100);
+}
+
+export function buildOutlook(data: CombinedReportData): Outlook {
+  const perPoll: Outlook["perPoll"] = [];
+  const services: ServiceScore[] = [];
+
+  for (const poll of data.polls) {
+    const questionScores: number[] = [];
+    for (const q of poll.questions) {
+      if (q.ratings.length > 0) {
+        const visible = q.ratings.filter((r): r is typeof r & { count: number } => typeof r.count === "number");
+        const total = visible.reduce((s, r) => s + r.count, 0);
+        if (total >= data.suppressionThreshold && total > 0) {
+          const avg = visible.reduce((s, r) => s + r.value * r.count, 0) / total;
+          questionScores.push(outlookScore(avg));
+          const top = [...visible].sort((a, b) => b.count - a.count)[0];
+          services.push({
+            pollTitle: poll.title,
+            questionPrompt: q.prompt,
+            label: `Rating ${top.value} (average ${(avg).toFixed(1)}/5)`,
+            count: top.count,
+            share: Math.round((top.count / Math.max(1, poll.acceptedCount)) * 100),
+            kind: "average",
+            detail: `${total} published rating votes`,
+          });
+        }
+      }
+      if (q.choices.length > 0) {
+        const visible = q.choices.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
+        const voted = visible.reduce((s, c) => s + c.count, 0);
+        if (visible.length > 0 && voted >= data.suppressionThreshold && poll.acceptedCount > 0) {
+          const top = [...visible].sort((a, b) => b.count - a.count)[0];
+          services.push({
+            pollTitle: poll.title,
+            questionPrompt: q.prompt,
+            label: top.label,
+            count: top.count,
+            share: Math.round((top.count / poll.acceptedCount) * 100),
+            kind: q.type === "multi_choice" ? "awareness" : "leader",
+            detail: `${top.count} of ${poll.acceptedCount} respondents`,
+          });
+        }
+      }
+    }
+    perPoll.push({
+      pollTitle: poll.title,
+      score: questionScores.length > 0 ? Math.round(questionScores.reduce((s, x) => s + x, 0) / questionScores.length) : null,
+      responses: poll.acceptedCount,
+    });
+  }
+
+  const publishable = perPoll.filter((p): p is typeof p & { score: number } => typeof p.score === "number");
+  const index = publishable.length > 0
+    ? Math.round(publishable.reduce((s, p) => s + p.score, 0) / publishable.length)
+    : null;
+
+  return {
+    index,
+    band: index === null ? "Insufficient data" : bandFor(index),
+    method:
+      "Mean of per-poll rating-question scores; each score rescales that question's published 1-5 average to 0-100. Suppressed cells excluded, never zero-filled. Self-selected online sample — sentiment signal only, not an election prediction.",
+    perPoll,
+    services: services.sort((a, b) => b.share - a.share).slice(0, 12),
+  };
+}
+
+/** Deterministic improve/maintain/watch list. The AI path may replace wording, never the facts. */
+export function buildRuleRecommendations(data: CombinedReportData, outlook: Outlook): Recommendation[] {
+  const recs: Recommendation[] = [];
+  for (const poll of data.polls) {
+    for (const q of poll.questions) {
+      if (q.ratings.length > 0) {
+        const visible = q.ratings.filter((r): r is typeof r & { count: number } => typeof r.count === "number");
+        const total = visible.reduce((s, r) => s + r.count, 0);
+        if (total >= data.suppressionThreshold && total > 0) {
+          const avg = visible.reduce((s, r) => s + r.value * r.count, 0) / total;
+          if (avg < 3) {
+            recs.push({ area: q.prompt, action: "improve", reason: `Average ${avg.toFixed(1)}/5 across ${total} published votes is below the midpoint — needs attention.` });
+          } else if (avg >= 4) {
+            recs.push({ area: q.prompt, action: "maintain", reason: `Average ${avg.toFixed(1)}/5 across ${total} published votes — protect what is working.` });
+          } else {
+            recs.push({ area: q.prompt, action: "watch", reason: `Average ${avg.toFixed(1)}/5 is middling — track next cycle before acting.` });
+          }
+        } else {
+          recs.push({ area: q.prompt, action: "watch", reason: `Too few published votes to judge yet — grow participation first.` });
+        }
+      }
+      if (q.choices.length > 0 && poll.acceptedCount > 0) {
+        const visible = q.choices.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
+        const top = visible.length ? [...visible].sort((a, b) => b.count - a.count)[0] : null;
+        if (top && top.count / poll.acceptedCount >= 0.5) {
+          recs.push({ area: q.prompt, action: "improve", reason: `"${top.label}" leads with ${top.count} of ${poll.acceptedCount} — prioritise it visibly.` });
+        }
+      }
+    }
+  }
+  for (const t of outlook.services.filter((s) => s.kind === "awareness").slice(0, 2)) {
+    if (t.share < 30) {
+      recs.push({ area: t.questionPrompt, action: "improve", reason: `Only ${t.share}% recognise "${t.label}" — awareness drive needed.` });
+    }
+  }
+  const order = { improve: 0, watch: 1, maintain: 2 };
+  return recs.sort((a, b) => order[a.action] - order[b.action]).slice(0, 8);
+}

@@ -1,5 +1,6 @@
 import { Document, Packer, Paragraph, Table, TableCell, TableRow, TextRun, HeadingLevel, WidthType } from "docx";
 import type { CombinedReportData } from "./report-data";
+import type { Outlook, Recommendation } from "./outlook";
 
 /**
  * .docx buffer builder (docx package, pure JS — Netlify-safe).
@@ -35,7 +36,8 @@ function cell(text: string, bold = false): TableCell {
 
 export async function buildDocxReport(
   data: CombinedReportData,
-  summary: { summary: string; source: "ai" | "fallback" }
+  summary: { summary: string; source: "ai" | "fallback"; recommendations?: Recommendation[] },
+  outlook?: Outlook | null
 ): Promise<Buffer> {
   const date = data.generatedAt.slice(0, 10);
   const children: (Paragraph | Table)[] = [
@@ -56,6 +58,33 @@ export async function buildDocxReport(
       (p) => new Paragraph({ children: [new TextRun(p)] })
     ),
   ];
+  if (outlook) {
+    children.push(
+      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Performance outlook")] }),
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: `Resident sentiment index: ${outlook.index === null ? "insufficient publishable data" : `${outlook.index}/100 (${outlook.band})`}`,
+            bold: true,
+            size: 20,
+          }),
+        ],
+      }),
+      new Paragraph({ children: [new TextRun({ text: outlook.method, italics: true, size: 20 })] }),
+      ...outlook.perPoll.map(
+        (p) => new Paragraph({ children: [new TextRun(`${p.pollTitle}: ${p.score === null ? "insufficient data" : `${p.score}/100`} (${p.responses} responses)`)] })
+      )
+    );
+  }
+  const recs = summary.recommendations ?? [];
+  if (recs.length > 0) {
+    children.push(
+      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Recommendations — where to improve, maintain, watch")] }),
+      ...recs.map(
+        (r) => new Paragraph({ children: [new TextRun({ text: `[${r.action.toUpperCase()}] ${r.area} — ${r.reason}`, size: 20 })] })
+      )
+    );
+  }
   for (const poll of data.polls) {
     children.push(
       new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(`${poll.title}${poll.isNgaaf ? " (NGAAF)" : ""}`)] }),
