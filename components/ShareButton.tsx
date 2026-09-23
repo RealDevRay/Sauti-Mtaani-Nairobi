@@ -23,7 +23,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
     : SHARE_TEXT;
 
   async function share() {
-    const url = typeof window !== "undefined" ? window.location.origin : "https://sauti-mtaani.example";
+    const url = typeof window !== "undefined" ? window.location.origin : (process.env.NEXT_PUBLIC_SITE_URL || "https://sautimtaani.site");
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await (navigator as Navigator & { share: (d: { title: string; text: string; url: string }) => Promise<void> }).share({

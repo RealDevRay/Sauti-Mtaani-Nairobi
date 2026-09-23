@@ -11,6 +11,6 @@ jobs:
     steps:
       - name: Check /api/health
         run: |
-          URL="${HEALTH_URL:-https://sautimtaani.vercel.app/api/health}"
+          URL="${HEALTH_URL:-https://sautimtaani.site/api/health}"
           echo "Checking $URL (set HEALTH_URL secret to override; this check does not guarantee exemption from third-party inactivity/free-tier policies)"
           curl -fsS --max-time 30 "$URL"

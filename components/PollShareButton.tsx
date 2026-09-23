@@ -17,7 +17,7 @@ export function PollShareButton({
     if (typeof window !== "undefined") {
       return `${window.location.origin}/polls/${slug}`;
     }
-    return `https://sautimtaani.vercel.app/polls/${slug}`;
+    return `${process.env.NEXT_PUBLIC_SITE_URL || "https://sautimtaani.site"}/polls/${slug}`;
   }
 
   const shareText =
