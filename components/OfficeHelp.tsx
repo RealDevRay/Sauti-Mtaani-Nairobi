@@ -1,6 +1,6 @@
 "use client";
 import { useLang } from "@/lib/use-lang";
-import { OFFICE_ADDRESS_EN, OFFICE_ADDRESS_SW, OFFICE_MAP_URL, OFFICE_WHATSAPP_DISPLAY, officeWhatsAppLink } from "@/lib/office";
+import { OFFICE_ADDRESS_EN, OFFICE_ADDRESS_SW, OFFICE_MAP_URL, officeWhatsAppLink } from "@/lib/office";
 
 /**
  * Bursaries, grants and office visits — the answers residents actually come for.
@@ -67,7 +67,7 @@ export function OfficeHelp() {
           {sw ? "Ona ramani" : "View map"}
         </a>
         <a className="btn-secondary" href={wa} target="_blank" rel="noopener noreferrer">
-          WhatsApp {OFFICE_WHATSAPP_DISPLAY}
+          WhatsApp
         </a>
       </div>
     </section>
