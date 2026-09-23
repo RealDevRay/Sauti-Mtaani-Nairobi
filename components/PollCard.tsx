@@ -53,6 +53,13 @@ export function PollCard({ poll }: { poll: Poll }) {
           {t(lang, "pollcard.liveResults")}
         </Link>
       </div>
+      {!done && (
+        <p className="mt-2 text-xs text-muted-stone">
+          {lang === "sw"
+            ? "Mara ya kwanza? Utaona ukurasa mfupi wa idhini na usajili wa kata kwanza."
+            : "First time? You'll see a quick consent + ward setup first."}
+        </p>
+      )}
     </article>
   );
 }

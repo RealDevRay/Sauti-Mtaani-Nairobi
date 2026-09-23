@@ -74,10 +74,18 @@ function RegisterForm() {
   return (
     <form onSubmit={submit} className="card space-y-5">
       <LanguageToggle />
+      <p className="text-xs font-bold uppercase tracking-wider text-muted-stone" aria-label={lang === "sw" ? "Hatua ya 2 kati ya 2" : "Step 2 of 2"}>
+        {lang === "sw" ? "Hatua ya 2 kati ya 2 — Usajili" : "Step 2 of 2 — Register"}
+      </p>
       <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">
         {t(lang, "register.heading")}
       </h1>
       <p className="text-sm text-muted-stone">{t(lang, "register.sub")}</p>
+      <p className="text-sm">
+        <a className="font-semibold underline" href={`/consent?next=${encodeURIComponent(next)}`}>
+          {lang === "sw" ? "← Soma tena taarifa ya idhini" : "← Re-read the consent notice"}
+        </a>
+      </p>
 
       {/* Type-ahead combobox: 100+ wards grouped under 17 constituencies is painful
           to scroll in a native <select> on the phones most residents use. */}

@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
@@ -6,6 +7,38 @@ import { useLang } from "@/lib/use-lang";
 /** Visible done state after a server-confirmed submission. */
 export function ThanksView({ pollId }: { pollId: string }) {
   const [lang] = useLang();
+  // The thanks URL is guessable — only celebrate when this browser actually
+  // holds the participation receipt; otherwise route back to the poll.
+  const [confirmed, setConfirmed] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      setConfirmed(Boolean(localStorage.getItem(`smn_receipt_${pollId}`)));
+    } catch {
+      setConfirmed(true);
+    }
+  }, [pollId]);
+  if (confirmed === null) {
+    return (
+      <div className="card text-center" role="status">
+        <p className="text-sm text-muted-stone">…</p>
+      </div>
+    );
+  }
+  if (!confirmed) {
+    return (
+      <div className="card text-center">
+        <h1 className="text-xl font-extrabold text-nairobi-deep dark:text-warm-sand">
+          {lang === "sw" ? "Bado hujashiriki kura hii" : "You haven't taken this poll yet"}
+        </h1>
+        <p className="mt-2 text-sm text-muted-stone">
+          {lang === "sw" ? "Jibu maswali kwanza — majibu yako yakipokelewa utaona ukurasa huu." : "Answer the questions first — you'll land here once your answers are received."}
+        </p>
+        <Link href={`/polls/${pollId}`} className="btn-primary mt-5">
+          {t(lang, "results.takePart")}
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="card text-center" role="status">
       <p className="text-4xl" aria-hidden="true">✓</p>

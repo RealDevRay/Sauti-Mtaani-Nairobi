@@ -6,10 +6,17 @@ export default function DeleteDataPage() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Destructive action on a small phone screen: first tap arms, second tap
+  // sends — prevents a mis-tap from filing an irreversible request.
+  const [armed, setArmed] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!armed) {
+      setArmed(true);
+      return;
+    }
     setBusy(true);
     try {
       const voterUuid = localStorage.getItem("smn_voter");
@@ -57,8 +64,13 @@ export default function DeleteDataPage() {
       </div>
       {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
       <button type="submit" disabled={busy} className="btn-primary w-full">
-        {busy ? "Sending…" : "Request deletion"}
+        {busy ? "Sending…" : armed ? "Tap again to confirm deletion request" : "Request deletion"}
       </button>
+      {armed && !busy && (
+        <button type="button" onClick={() => setArmed(false)} className="btn-secondary w-full">
+          Cancel
+        </button>
+      )}
     </form>
   );
 }

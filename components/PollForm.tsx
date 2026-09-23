@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Poll } from "@/lib/polls";
 import { optionLabel, pollIntro, questionPrompt } from "@/lib/poll-lang";
@@ -37,6 +37,13 @@ export function PollForm({ poll }: { poll: Poll }) {
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
   const [draft, setDraft] = useState<AnswerDraftState>({ choices: {}, ratings: {}, texts: {}, others: {} });
+  const errorRef = useRef<HTMLDivElement | null>(null);
+
+  // Validation failures surface above the submit button — move focus there so
+  // residents on long forms (and screen readers) actually encounter the message.
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   useEffect(() => {
     // Answers saved before the consent/registration detour are restored, so the
@@ -394,8 +401,10 @@ export function PollForm({ poll }: { poll: Poll }) {
 
       {error && (
         <div
+          ref={errorRef}
+          tabIndex={-1}
           role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800"
+          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800 focus-visible:outline-none"
         >
           {error}
         </div>

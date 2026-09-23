@@ -56,6 +56,9 @@ function ConsentForm() {
   return (
     <div className="card space-y-4">
       <LanguageToggle />
+      <p className="text-xs font-bold uppercase tracking-wider text-muted-stone" aria-label={lang === "sw" ? "Hatua ya 1 kati ya 2" : "Step 1 of 2"}>
+        {lang === "sw" ? "Hatua ya 1 kati ya 2 — Idhini" : "Step 1 of 2 — Consent"}
+      </p>
       <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">
         {t(lang, "consent.heading")}
       </h1>
@@ -93,7 +96,9 @@ function ConsentForm() {
         </p>
       )}
 
-      <button onClick={submit} disabled={busy || !agreed} className="btn-primary w-full">
+      {/* Never disabled for an unchecked box: a dead button gives no feedback.
+          Tapping without ticking explains what to do instead. */}
+      <button onClick={submit} disabled={busy} className="btn-primary w-full">
         {busy ? <Spinner label={t(lang, "consent.saving")} /> : t(lang, "consent.agree")}
       </button>
     </div>

@@ -63,7 +63,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
         onClick={() => void copy()}
         aria-label={lang === "sw" ? "Nakili kiungo" : "Copy link"}
         title={lang === "sw" ? "Nakili kiungo" : "Copy link"}
-        className={`inline-flex min-h-[40px] items-center rounded-full px-3 text-xs font-semibold ${
+        className={`hidden min-h-[40px] items-center rounded-full px-3 text-xs font-semibold sm:inline-flex ${
           inverted ? "text-warm-sand/70 hover:text-white" : "text-muted-stone hover:text-nairobi-deep"
         }`}
       >

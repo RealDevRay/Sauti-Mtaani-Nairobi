@@ -33,6 +33,7 @@ export function WardCombobox({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const uid = useId();
   const listId = `${uid}-listbox`;
   const inputId = `${uid}-input`;
@@ -61,7 +62,9 @@ export function WardCombobox({
     onChange(slug);
     setOpen(false);
     setQuery("");
-    inputRef.current?.blur();
+    // The input unmounts once selected — move focus to the selection card so
+    // keyboard and screen-reader users don't land on the page body.
+    setTimeout(() => cardRef.current?.focus(), 0);
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -88,8 +91,10 @@ export function WardCombobox({
     <div className="space-y-2">
       {selected ? (
         <div
+          ref={cardRef}
+          tabIndex={-1}
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-lg border-2 border-civic-green bg-civic-green/5 p-4"
+          className="flex flex-wrap items-center gap-3 rounded-lg border-2 border-civic-green bg-civic-green/5 p-4 focus-visible:outline-none"
         >
           <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-civic-green text-lg font-bold text-white">
             ✓
