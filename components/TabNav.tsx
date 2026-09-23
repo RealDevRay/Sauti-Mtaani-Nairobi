@@ -5,7 +5,11 @@ import { usePathname } from "next/navigation";
 
 export interface TabItem {
   href: string;
-  label: string;
+  label?: string;
+  /** Optional icon, e.g. for Home button */
+  icon?: React.ReactNode;
+  /** Optional accessible label when tab is icon-only */
+  ariaLabel?: string;
   /** Optional count badge, e.g. pending review items. */
   badge?: number;
 }
@@ -39,13 +43,16 @@ export function TabNav({
     >
       {items.map((item) => {
         const active = isActive(item.href, pathname);
+        const accessibleName = item.ariaLabel ?? item.label;
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
+            aria-label={accessibleName}
+            title={accessibleName}
             className={[
-              "inline-flex min-h-[44px] snap-start items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
+              "inline-flex min-h-[44px] snap-start items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
               active
                 ? inverted
                   ? "border-b-2 border-office-orange bg-white/20 text-white shadow-sm"
@@ -55,7 +62,17 @@ export function TabNav({
                   : "text-muted-stone hover:bg-black/5 hover:text-nairobi-deep dark:text-warm-sand/70 dark:hover:text-warm-sand",
             ].join(" ")}
           >
-            {item.label}
+            {item.icon ? (
+              <span className="inline-flex items-center gap-1.5">
+                {item.icon}
+                {item.label ? <span>{item.label}</span> : null}
+              </span>
+            ) : (
+              item.label
+            )}
+            {item.ariaLabel && !item.label && (
+              <span className="sr-only">{item.ariaLabel}</span>
+            )}
             {typeof item.badge === "number" && item.badge > 0 ? (
               <span className="ml-1.5 rounded-full bg-office-orange px-1.5 text-xs font-bold text-white">
                 {item.badge}

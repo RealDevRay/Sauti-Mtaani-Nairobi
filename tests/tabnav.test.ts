@@ -19,4 +19,11 @@ describe("tab active-state matching", () => {
   it("does not prefix-match siblings", () => {
     expect(isActive("/admin/review", "/admin/reports")).toBe(false);
   });
+  it("isolates home route / from sub-routes", () => {
+    expect(isActive("/", "/")).toBe(true);
+    expect(isActive("/", "/polls")).toBe(false);
+    expect(isActive("/", "/results")).toBe(false);
+    expect(isActive("/", "/methodology")).toBe(false);
+    expect(isActive("/", "/privacy")).toBe(false);
+  });
 });
