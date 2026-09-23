@@ -1,21 +1,30 @@
 import { getPoll, listPolls } from "@/lib/polls";
-import { resolvePollRef } from "@/lib/poll-slug";
+import { resolvePollRef, canonicalPollSlug } from "@/lib/poll-slug";
 import { PollDetailView } from "@/components/PollDetailView";
 import { notFound, redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Accepts the raw poll UUID or a shareable name slug
- * (e.g. /polls/nairobi-woman-rep-2027-survey). Slug hits redirect to their
- * canonical id URL so receipts, consent ?next= flows and analytics keep one
- * stable canonical address per poll.
+ * Accepts either the canonical shareable name slug (e.g. /polls/nairobi-woman-representative-2027-survey)
+ * or the raw poll UUID.
+ *
+ * Slugs are the permanent canonical URL: visitors accessing via raw UUID are
+ * redirected to the human-readable shareable slug, while slug hits render directly
+ * so the shareable URL is preserved in the browser address bar.
  */
 export default async function PollDetail({ params }: { params: { id: string } }) {
-  const resolved = resolvePollRef(params.id, await listPolls());
+  const polls = await listPolls();
+  const resolved = resolvePollRef(params.id, polls);
   if (!resolved) notFound();
-  if (resolved !== params.id.toLowerCase()) redirect(`/polls/${resolved}`);
-  const poll = await getPoll(resolved);
+
+  const poll = polls.find((p) => p.id === resolved) ?? (await getPoll(resolved));
   if (!poll) notFound();
-  return <PollDetailView poll={poll} />;
+
+  const canonical = canonicalPollSlug(poll, polls);
+  if (params.id.toLowerCase() !== canonical.toLowerCase()) {
+    redirect(`/polls/${canonical}`);
+  }
+
+  return <PollDetailView poll={poll} canonicalSlug={canonical} />;
 }

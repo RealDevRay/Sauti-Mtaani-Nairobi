@@ -144,7 +144,8 @@ export function buildFallbackSummary(data: CombinedReportData): string {
 /** Always succeeds. `source` tells the caller which path produced it. */
 export async function summarizeCombinedResults(
   data: CombinedReportData,
-  outlook?: Outlook | null
+  outlook?: Outlook | null,
+  timeoutMs?: number
 ): Promise<{ summary: string; source: "ai" | "fallback"; model?: string; recommendations: Recommendation[] }> {
   const fallbackRecs = outlook ? buildRuleRecommendations(data, outlook) : [];
   if (!process.env.GROQ_API_KEY) {
@@ -157,6 +158,7 @@ export async function summarizeCombinedResults(
     user: prompt.user,
     maxTokens: 1400,
     temperature: 0.2,
+    timeoutMs,
   });
   if (!result.ok) return { summary: buildFallbackSummary(data), source: "fallback", recommendations: fallbackRecs };
   const summary = typeof result.data?.summary === "string" ? result.data.summary.trim() : "";

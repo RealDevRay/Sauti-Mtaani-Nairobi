@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pollSlug, slugMap, resolvePollRef, pollHref } from "../lib/poll-slug";
+import { pollSlug, slugMap, resolvePollRef, pollHref, canonicalPollSlug, resultsHref } from "../lib/poll-slug";
 
 /**
  * Shareable poll URLs: slugs are derived (id + title), collision-safe, and
@@ -66,9 +66,18 @@ describe("slugMap + resolvePollRef", () => {
     expect(resolvePollRef("survey-2", dupes)).toBe("22222222-2222-4222-8222-222222222222");
   });
 
-  it("pollHref uses the slug, not the id", () => {
-    expect(pollHref({ id: "55555555-5555-4555-8555-555555555555", title: "Nairobi Woman Representative 2027 Survey" })).toBe(
-      "/polls/nairobi-woman-representative-2027-survey"
-    );
+  it("canonicalPollSlug returns the deduplicated slug", () => {
+    const dupes = [
+      { id: "11111111-1111-4111-8111-111111111111", title: "Survey" },
+      { id: "22222222-2222-4222-8222-222222222222", title: "Survey" },
+    ];
+    expect(canonicalPollSlug(dupes[0], dupes)).toBe("survey");
+    expect(canonicalPollSlug(dupes[1], dupes)).toBe("survey-2");
+  });
+
+  it("pollHref and resultsHref use the slug, not the id", () => {
+    const poll = { id: "55555555-5555-4555-8555-555555555555", title: "Nairobi Woman Representative 2027 Survey" };
+    expect(pollHref(poll)).toBe("/polls/nairobi-woman-representative-2027-survey");
+    expect(resultsHref(poll)).toBe("/results/nairobi-woman-representative-2027-survey");
   });
 });

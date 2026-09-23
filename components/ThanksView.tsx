@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
 /** Visible done state after a server-confirmed submission. */
-export function ThanksView({ pollId }: { pollId: string }) {
+export function ThanksView({ pollId, pollSlug }: { pollId: string; pollSlug?: string }) {
   const [lang] = useLang();
   // The thanks URL is guessable — only celebrate when this browser actually
   // holds the participation receipt; otherwise route back to the poll.
@@ -33,7 +33,7 @@ export function ThanksView({ pollId }: { pollId: string }) {
         <p className="mt-2 text-sm text-muted-stone">
           {lang === "sw" ? "Jibu maswali kwanza — majibu yako yakipokelewa utaona ukurasa huu." : "Answer the questions first — you'll land here once your answers are received."}
         </p>
-        <Link href={`/polls/${pollId}`} className="btn-primary mt-5">
+        <Link href={`/polls/${pollSlug ?? pollId}`} className="btn-primary mt-5">
           {t(lang, "results.takePart")}
         </Link>
       </div>
@@ -47,7 +47,7 @@ export function ThanksView({ pollId }: { pollId: string }) {
       </h1>
       <p className="mt-2 text-sm text-muted-stone">{t(lang, "thanks.body")}</p>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <Link href={`/results/${pollId}`} className="btn-primary">
+        <Link href={`/results/${pollSlug ?? pollId}`} className="btn-primary">
           {t(lang, "thanks.viewResults")}
         </Link>
         <Link href="/polls" className="btn-secondary">

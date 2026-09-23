@@ -19,6 +19,7 @@ export interface GroqJsonRequest {
   user: string;
   maxTokens?: number;
   temperature?: number;
+  timeoutMs?: number;
 }
 
 export type GroqFailureReason =
@@ -65,7 +66,8 @@ export async function groqChatJson<T = unknown>(req: GroqJsonRequest): Promise<G
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs());
+  const limit = req.timeoutMs && req.timeoutMs > 0 ? req.timeoutMs : timeoutMs();
+  const timer = setTimeout(() => controller.abort(), limit);
   try {
     const res = await fetch(`${groqBaseUrl()}/chat/completions`, {
       method: "POST",

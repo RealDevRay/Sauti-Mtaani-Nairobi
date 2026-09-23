@@ -49,9 +49,27 @@ export function slugMap(polls: { id: string; title: string }[]): Map<string, str
   return out;
 }
 
+/**
+ * Return the canonical slug for a poll within a known poll list.
+ * Honors collision suffixes from slugMap.
+ */
+export function canonicalPollSlug(poll: { id: string; title: string }, polls?: { id: string; title: string }[]): string {
+  if (!polls || polls.length === 0) return pollSlug(poll.id, poll.title);
+  const map = slugMap(polls);
+  for (const [slug, id] of map.entries()) {
+    if (id === poll.id) return slug;
+  }
+  return pollSlug(poll.id, poll.title);
+}
+
 /** Canonical shareable href for a poll (used by every public UI link). */
-export function pollHref(poll: { id: string; title: string }): string {
-  return `/polls/${pollSlug(poll.id, poll.title)}`;
+export function pollHref(poll: { id: string; title: string }, polls?: { id: string; title: string }[]): string {
+  return `/polls/${canonicalPollSlug(poll, polls)}`;
+}
+
+/** Canonical shareable results href for a poll. */
+export function resultsHref(poll: { id: string; title: string }, polls?: { id: string; title: string }[]): string {
+  return `/results/${canonicalPollSlug(poll, polls)}`;
 }
 
 /**

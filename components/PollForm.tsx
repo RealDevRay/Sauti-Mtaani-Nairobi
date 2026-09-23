@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Poll } from "@/lib/polls";
+import { pollSlug } from "@/lib/poll-slug";
 import { optionLabel, pollIntro, questionPrompt } from "@/lib/poll-lang";
 import { uaFamilyOf, screenClassOf } from "@/lib/browser-client";
 import {
@@ -31,9 +32,10 @@ function receiptKey(pollId: string) {
   return `smn_receipt_${pollId}`;
 }
 
-export function PollForm({ poll }: { poll: Poll }) {
+export function PollForm({ poll, canonicalSlug }: { poll: Poll; canonicalSlug?: string }) {
   const router = useRouter();
   const [lang] = useLang();
+  const slugRef = canonicalSlug ?? pollSlug(poll.id, poll.title);
   const [already, setAlready] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -116,7 +118,7 @@ export function PollForm({ poll }: { poll: Poll }) {
         // No identifier yet: keep the answers and continue to consent, then
         // registration, then straight back here (via ?next=).
         saveDraft(poll.id, draft);
-        router.push(`/consent?next=${encodeURIComponent(`/polls/${poll.id}`)}`);
+        router.push(`/consent?next=${encodeURIComponent(`/polls/${slugRef}`)}`);
         return;
       }
       const signal = {
@@ -148,7 +150,7 @@ export function PollForm({ poll }: { poll: Poll }) {
           // Identifier unknown to the server (e.g. fresh browser, cleared data):
           // same detour as above — answers kept, back here afterwards.
           saveDraft(poll.id, draft);
-          router.push(`/consent?next=${encodeURIComponent(`/polls/${poll.id}`)}`);
+          router.push(`/consent?next=${encodeURIComponent(`/polls/${slugRef}`)}`);
           return;
         }
         setError(data.message ?? t(lang, "poll.saveError"));
@@ -157,7 +159,7 @@ export function PollForm({ poll }: { poll: Poll }) {
       // Server-confirmed success ONLY — then write receipt to localStorage + IndexedDB.
       writeReceipt();
       clearDraft(poll.id);
-      router.push(`/polls/${poll.id}/thanks`);
+      router.push(`/polls/${slugRef}/thanks`);
     } catch {
       setError(t(lang, "poll.networkError"));
     } finally {

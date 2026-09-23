@@ -5,7 +5,7 @@ import { pollDescription, pollTitle } from "@/lib/poll-lang";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
-import { pollHref } from "@/lib/poll-slug";
+import { pollHref, resultsHref } from "@/lib/poll-slug";
 
 export function PollCard({ poll }: { poll: Poll }) {
   const [lang] = useLang();
@@ -54,7 +54,7 @@ export function PollCard({ poll }: { poll: Poll }) {
         <Link href={pollHref(poll)} className="btn-primary">
           {t(lang, "pollcard.takePart")}
         </Link>
-        <Link href={`/results/${poll.id}`} className="btn-secondary">
+        <Link href={resultsHref(poll)} className="btn-secondary">
           {t(lang, "pollcard.liveResults")}
         </Link>
       </div>

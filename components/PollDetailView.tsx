@@ -4,14 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type Poll } from "@/lib/polls";
 import { pollDescription, pollTitle } from "@/lib/poll-lang";
+import { pollSlug } from "@/lib/poll-slug";
 import { PollForm } from "@/components/PollForm";
+import { PollShareButton } from "@/components/PollShareButton";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
-export function PollDetailView({ poll }: { poll: Poll }) {
+export function PollDetailView({ poll, canonicalSlug }: { poll: Poll; canonicalSlug?: string }) {
   const [lang] = useLang();
   const router = useRouter();
   const [checking, setChecking] = useState(true);
+  const slugRef = canonicalSlug ?? pollSlug(poll.id, poll.title);
 
   // Consent always comes first: unregistered residents (no voter id and no
   // consent flag) go to /consent with this poll as ?next= before they ever see
@@ -21,12 +24,12 @@ export function PollDetailView({ poll }: { poll: Poll }) {
       const voter = localStorage.getItem("smn_voter");
       const consent = localStorage.getItem("smn_consent_v1");
       if (!voter && !consent) {
-        router.replace(`/consent?next=${encodeURIComponent(`/polls/${poll.id}`)}`);
+        router.replace(`/consent?next=${encodeURIComponent(`/polls/${slugRef}`)}`);
         return;
       }
     } catch { /* storage unavailable — fall through to the poll */ }
     setChecking(false);
-  }, [poll.id, router]);
+  }, [slugRef, router]);
 
   if (checking) {
     return (
@@ -43,7 +46,7 @@ export function PollDetailView({ poll }: { poll: Poll }) {
         <p className="mt-2">
           {poll.status === "closed" ? t(lang, "poll.closedBody") : t(lang, "poll.notYetOpenBody")}
         </p>
-        <Link href={`/results/${poll.id}`} className="btn-secondary mt-4">
+        <Link href={`/results/${slugRef}`} className="btn-secondary mt-4">
           {t(lang, "poll.viewResults")}
         </Link>
       </div>
@@ -53,13 +56,16 @@ export function PollDetailView({ poll }: { poll: Poll }) {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/polls" className="text-sm font-semibold underline">
-          {t(lang, "poll.backToAll")}
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/polls" className="text-sm font-semibold underline">
+            {t(lang, "poll.backToAll")}
+          </Link>
+          <PollShareButton title={pollTitle(poll, lang)} slug={slugRef} />
+        </div>
         <h1 className="mt-2 text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
         <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
       </div>
-      <PollForm poll={poll} />
+      <PollForm poll={poll} canonicalSlug={slugRef} />
     </div>
   );
 }

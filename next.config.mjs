@@ -1,12 +1,26 @@
+const pdfPackages = [
+  "@react-pdf/renderer",
+  "@react-pdf/layout",
+  "@react-pdf/textkit",
+  "@react-pdf/font",
+  "@react-pdf/render",
+  "@react-pdf/hyphenate",
+  "@react-pdf/fns",
+  "@react-pdf/primitives",
+  "@react-pdf/reconciler",
+  "pdfkit",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  serverExternalPackages: pdfPackages,
   experimental: {
     serverActions: {
       bodySizeLimit: "100kb",
     },
-    serverComponentsExternalPackages: ["@react-pdf/renderer"],
+    serverComponentsExternalPackages: pdfPackages,
   },
   async headers() {
     return [

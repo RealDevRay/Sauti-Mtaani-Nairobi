@@ -27,21 +27,45 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const src = join(root, "vendor", "@react-pdf", "hyphenate");
 
 function hyphenateDirs(base) {
-  const out = [];
-  const candidates = [
+  const out = new Set();
+  const explicitCandidates = [
     join(base, "node_modules", "@react-pdf", "hyphenate"),
     join(base, "node_modules", "@react-pdf", "textkit", "node_modules", "@react-pdf", "hyphenate"),
+    join(base, "node_modules", "@react-pdf", "layout", "node_modules", "@react-pdf", "textkit", "node_modules", "@react-pdf", "hyphenate"),
+    join(base, "node_modules", "@react-pdf", "renderer", "node_modules", "@react-pdf", "textkit", "node_modules", "@react-pdf", "hyphenate"),
   ];
-  for (const dir of candidates) {
+  for (const dir of explicitCandidates) {
     try {
-      // A leftover symlink from an older install is replaced like any directory.
       readdirSync(dir);
-      out.push(dir);
+      out.add(dir);
     } catch {
-      /* not installed there — nothing to do */
+      /* not installed there */
     }
   }
-  return out;
+
+  // Also recursively search node_modules up to depth 5 for any nested @react-pdf/hyphenate
+  function search(dir, depth = 0) {
+    if (depth > 5) return;
+    try {
+      const entries = readdirSync(dir, { withFileTypes: true });
+      for (const e of entries) {
+        if (!e.isDirectory()) continue;
+        const full = join(dir, e.name);
+        if (e.name === "@react-pdf") {
+          const target = join(full, "hyphenate");
+          try {
+            readdirSync(target);
+            out.add(target);
+          } catch { /* not present */ }
+        } else if (e.name !== ".bin" && e.name !== ".git" && e.name !== ".cache") {
+          search(full, depth + 1);
+        }
+      }
+    } catch { /* unreadable directory */ }
+  }
+  search(join(base, "node_modules"));
+
+  return Array.from(out);
 }
 
 try {

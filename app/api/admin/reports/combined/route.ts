@@ -54,7 +54,8 @@ export async function GET(req: Request) {
     // grounded in it and the document prints both side by side.
     const outlook = buildOutlook(data);
     const probabilities = buildProbabilities(data);
-    const summary = await summarizeCombinedResults(data, outlook);
+    // Bounded timeout for AI summary ensures PDF generation finishes well within serverless duration limits
+    const summary = await summarizeCombinedResults(data, outlook, format === "pdf" ? 3500 : 7000);
     const date = data.generatedAt.slice(0, 10);
     const buffer = format === "pdf"
       ? await buildPdfReport(data, summary, outlook, probabilities)
@@ -70,18 +71,18 @@ export async function GET(req: Request) {
       format === "pdf"
         ? "application/pdf"
         : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    // Return the Buffer directly with an explicit length: wrapping it in
-    // `new Uint8Array(buffer)` copies the bytes and dropping
-    // content-length truncated downloads on Netlify's function runtime.
-    return new NextResponse(buffer as unknown as BodyInit, {
+    const body = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    return new NextResponse(body as unknown as BodyInit, {
       headers: {
         "content-type": contentType,
-        "content-length": String(buffer.length),
+        "content-length": String(body.byteLength),
         "content-disposition": `attachment; filename="sauti-mtaani-nairobi-report-${date}.${format}"`,
+        "cache-control": "no-store, max-age=0",
       },
     });
   } catch (err) {
     logError("admin.reports.combined_failed", err);
-    return NextResponse.json({ ok: false, message: "Could not generate the report. Please try again." }, { status: 500 });
+    const detail = err instanceof Error ? err.message : String(err);
+    return NextResponse.json({ ok: false, message: `Could not generate the report: ${detail}` }, { status: 500 });
   }
 }

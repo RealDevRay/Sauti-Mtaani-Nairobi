@@ -42,12 +42,24 @@ export function ReportsForm({
       if (selection) params.set("polls", selection.join(","));
       const res = await fetch(`/api/admin/reports/combined?${params.toString()}`);
       if (!res.ok) {
-        const d = (await res.json().catch(() => ({}))) as { message?: string };
-        setMsg(d.message ?? "Report generation failed.");
+        let errorText = "Report generation failed.";
+        try {
+          const text = await res.text();
+          try {
+            const json = JSON.parse(text) as { message?: string };
+            if (json.message) errorText = json.message;
+          } catch {
+            if (text && text.length < 200) errorText = text;
+          }
+        } catch { /* ignore */ }
+        setMsg(errorText);
         return;
       }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
+      const rawBlob = await res.blob();
+      const fileBlob = new Blob([rawBlob], {
+        type: format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      });
+      const url = URL.createObjectURL(fileBlob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `sauti-mtaani-nairobi-report.${format === "pdf" ? "pdf" : "docx"}`;
@@ -58,7 +70,7 @@ export function ReportsForm({
       a.remove();
       // Revoked on a delay: revoking synchronously can cancel the download
       // in Chrome before the stream starts.
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       setMsg(
         `Downloaded (${selection ? `${selection.length} poll${selection.length === 1 ? "" : "s"} selected` : "all polls"}). This report was audit-logged.`
       );
