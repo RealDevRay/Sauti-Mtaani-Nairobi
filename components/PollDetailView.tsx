@@ -21,20 +21,27 @@ export function PollDetailView({
   poll,
   canonicalSlug,
   remainingPolls = [],
+  hasReceipt = false,
 }: {
   poll: Poll;
   canonicalSlug?: string;
   remainingPolls?: RemainingPollSummary[];
+  hasReceipt?: boolean;
 }) {
   const [lang] = useLang();
   const router = useRouter();
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(!hasReceipt);
   const slugRef = canonicalSlug ?? pollSlug(poll.id, poll.title);
 
-  // Consent and registration always come first: unregistered residents (no voter
-  // id) go to /consent (or /register if already consented) with this poll as
-  // ?next= before they ever see the questions. Registered voters render immediately.
+  // Consent and registration always come first for unvoted residents: unregistered
+  // residents (no voter id) go to /consent (or /register if already consented) with
+  // this poll as ?next= before they ever see the questions. Residents who already voted
+  // bypass this and see their confirmed status immediately.
   useEffect(() => {
+    if (hasReceipt) {
+      setChecking(false);
+      return;
+    }
     try {
       const voter = localStorage.getItem("smn_voter");
       if (!voter) {
@@ -47,7 +54,7 @@ export function PollDetailView({
       }
     } catch { /* storage unavailable — fall through to the poll */ }
     setChecking(false);
-  }, [slugRef, router]);
+  }, [slugRef, router, hasReceipt]);
 
   if (checking) {
     return (
@@ -83,7 +90,12 @@ export function PollDetailView({
         <h1 className="mt-2 text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
         <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
       </div>
-      <PollForm poll={poll} canonicalSlug={slugRef} remainingPolls={remainingPolls} />
+      <PollForm
+        poll={poll}
+        canonicalSlug={slugRef}
+        remainingPolls={remainingPolls}
+        hasReceipt={hasReceipt}
+      />
     </div>
   );
 }

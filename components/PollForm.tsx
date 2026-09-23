@@ -44,15 +44,18 @@ export function PollForm({
   poll,
   canonicalSlug,
   remainingPolls = [],
+  hasReceipt = false,
 }: {
   poll: Poll;
   canonicalSlug?: string;
   remainingPolls?: RemainingPollSummary[];
+  hasReceipt?: boolean;
 }) {
   const router = useRouter();
   const [lang] = useLang();
   const slugRef = canonicalSlug ?? pollSlug(poll.id, poll.title);
-  const [already, setAlready] = useState(false);
+  const [already, setAlready] = useState(hasReceipt);
+  const [duplicateBlocked, setDuplicateBlocked] = useState(false);
   const [nextPoll, setNextPoll] = useState<RemainingPollSummary | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -162,6 +165,7 @@ export function PollForm({
       const data = await res.json();
       if (!res.ok || !data.ok) {
         if (data.code === "duplicate") {
+          setDuplicateBlocked(true);
           writeReceipt();
           setAlready(true);
           setError(null);
@@ -193,6 +197,9 @@ export function PollForm({
       localStorage.setItem(receiptKey(poll.id), new Date().toISOString());
     } catch { /* ignore */ }
     try {
+      document.cookie = `${receiptKey(poll.id)}=1; path=/; max-age=31536000; SameSite=Lax`;
+    } catch { /* ignore */ }
+    try {
       const req = indexedDB.open("smn", 1);
       req.onupgradeneeded = () => {
         req.result.createObjectStore("receipts");
@@ -209,6 +216,13 @@ export function PollForm({
   if (already) {
     return (
       <div className="card space-y-4" role="status">
+        {duplicateBlocked && (
+          <div className="rounded-lg border-l-4 border-l-amber-500 bg-amber-50 p-4 text-left text-sm dark:bg-amber-950/40" role="alert">
+            <p className="font-bold text-amber-800 dark:text-amber-200">
+              {t(lang, "poll.duplicateBlockedNotice")}
+            </p>
+          </div>
+        )}
         <div>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
             ✓ {t(lang, "pollcard.done")}

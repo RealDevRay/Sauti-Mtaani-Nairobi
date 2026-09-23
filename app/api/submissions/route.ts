@@ -36,11 +36,30 @@ export async function POST(req: Request) {
     receiptExists,
   });
 
+  const pollId = typeof (body as Record<string, unknown>).pollId === "string" ? (body as Record<string, unknown>).pollId as string : null;
+
   if (!result.ok) {
     const status =
       result.code === "duplicate" ? 409 : result.code === "rate_limited" ? 429 : result.code === "closed" || result.code === "unregistered" ? 403 : 400;
     // Never leak internals.
-    return NextResponse.json({ ok: false, code: result.code, message: result.message }, { status });
+    const errRes = NextResponse.json({ ok: false, code: result.code, message: result.message }, { status });
+    if (result.code === "duplicate" && pollId) {
+      errRes.cookies.set(`smn_receipt_${pollId}`, "1", {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "lax",
+      });
+    }
+    return errRes;
   }
-  return NextResponse.json({ ok: true, submissionId: result.submissionId });
+
+  const successRes = NextResponse.json({ ok: true, submissionId: result.submissionId });
+  if (pollId) {
+    successRes.cookies.set(`smn_receipt_${pollId}`, "1", {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+  }
+  return successRes;
 }

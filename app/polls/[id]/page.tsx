@@ -2,6 +2,7 @@ import { getPoll, listPolls } from "@/lib/polls";
 import { resolvePollRef, canonicalPollSlug } from "@/lib/poll-slug";
 import { PollDetailView } from "@/components/PollDetailView";
 import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -40,11 +41,15 @@ export default async function PollDetail({ params }: { params: { id: string } })
           }))
       : [];
 
+  const cookieStore = cookies();
+  const hasReceipt = Boolean(cookieStore.get(`smn_receipt_${poll.id}`)?.value);
+
   return (
     <PollDetailView
       poll={poll}
       canonicalSlug={canonical}
       remainingPolls={remainingPolls}
+      hasReceipt={hasReceipt}
     />
   );
 }

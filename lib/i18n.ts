@@ -107,6 +107,10 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "One submission per browser per poll. Clearing storage does not bypass duplicate detection.",
     sw: "Uwasilishaji mmoja kwa kila kivinjari kwa kura hii. Kufuta kumbukumbu hakuepuki ukaguzi wa marudio.",
   },
+  "poll.duplicateBlockedNotice": {
+    en: "Duplicate vote prevented: This browser or device has already submitted a response for this poll. Repeat votes are strictly rejected by the server to protect election integrity.",
+    sw: "Kura ya marudio imezuiwa: Kivinjari au kifaa hiki kimeshawasilisha jibu kwa kura hii. Kura za marudio zinakataliwa kabisa na seva ili kulinda uadilifu wa uchaguzi.",
+  },
 
   // --- results ---
   "results.suppressedNote": {
