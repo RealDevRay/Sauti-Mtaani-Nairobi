@@ -200,7 +200,19 @@ const RAW_SEED_POLLS: Poll[] = [
     questions: [
       {
         id: "e0000000-0000-4000-8000-000000000001", type: "single_choice", prompt: "If elections were held today, who would you vote for as Nairobi Woman Representative?", isRequired: true, displayOrder: 0, maxChoices: null, allowOther: false,
-        options: ["Esther Passaris — ODM","Chibeka Matara — KANU","Faith Nguthu — UDA","Millicent Omanga — DCP","Crystal Asige — Linda Mwananchi","Karen Nyamu — UDA","Tabitha Mutinda — Wiper"].map((label, i) => ({ id: `e0000000-0000-4000-8000-00000000100${i+1}`, label, displayOrder: i })),
+        // Explicit id <-> label pairs: candidate UUIDs are foreign-keyed by
+        // response_choices, so reordering the ballot must never renumber them.
+        // Ballot order (office-requested): Passaris, Nguthu, Omanga, Nyamu,
+        // Mutinda, Matara, Asige. Display-only — rankings sort by live votes.
+        options: [
+          { id: "e0000000-0000-4000-8000-000000001001", label: "Esther Passaris — ODM", displayOrder: 0 },
+          { id: "e0000000-0000-4000-8000-000000001003", label: "Faith Nguthu — UDA", displayOrder: 1 },
+          { id: "e0000000-0000-4000-8000-000000001004", label: "Millicent Omanga — DCP", displayOrder: 2 },
+          { id: "e0000000-0000-4000-8000-000000001006", label: "Karen Nyamu — UDA", displayOrder: 3 },
+          { id: "e0000000-0000-4000-8000-000000001007", label: "Tabitha Mutinda — Wiper", displayOrder: 4 },
+          { id: "e0000000-0000-4000-8000-000000001002", label: "Chibeka Matara — KANU", displayOrder: 5 },
+          { id: "e0000000-0000-4000-8000-000000001005", label: "Crystal Asige — Linda Mwananchi", displayOrder: 6 },
+        ],
       },
     ],
   },

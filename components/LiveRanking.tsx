@@ -1,17 +1,54 @@
 "use client";
+import { useState } from "react";
+import Image from "next/image";
 import { useLang } from "@/lib/use-lang";
 import { optionLabel } from "@/lib/poll-lang";
 import type { Poll } from "@/lib/polls";
 import type { PollAggregate } from "@/lib/aggregates";
 import { t } from "@/lib/i18n";
+import { candidateImageSrc, candidateInitials } from "@/lib/candidate-images";
+
+/**
+ * Round candidate thumbnail, with an initials fallback.
+ *
+ * The image is optional: `onError` fires when the `.webp` has not been dropped
+ * into `public/candidates/` yet (or the filename is wrong), and we degrade to
+ * an initials badge rather than showing a broken image. This lets the ranking
+ * ship before any photograph does.
+ */
+function CandidateThumb({ label, src }: { label: string; src: string | null }) {
+  const [broken, setBroken] = useState(false);
+  if (src && !broken) {
+    return (
+      <Image
+        src={src}
+        alt=""
+        width={40}
+        height={40}
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className="h-10 w-10 shrink-0 rounded-full bg-stone-100 object-cover ring-1 ring-stone-200 dark:bg-white/10 dark:ring-white/10"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-200 text-xs font-bold text-stone-600 dark:bg-white/10 dark:text-warm-sand"
+    >
+      {candidateInitials(label)}
+    </span>
+  );
+}
 
 /**
  * Live ranking view for a single-choice candidate poll (the Nairobi Woman
  * Representative 2027 Survey): ranked rows with vote bars, counts and shares,
  * plus total/valid stat cards — the same information shape as the reference
  * live-poll interface. Renders from the already-suppressed aggregate, so a
- * single vote is visible immediately (threshold 1); zero-vote contenders
- * still list with 0 and never disappear from the ranking.
+ * single vote is visible immediately (threshold 1). Every candidate is listed
+ * even before the first vote (all zeros) so the ballot is visible at once, and
+ * ranks are still ordered by live vote count.
  */
 export function LiveRanking({
   poll,
@@ -66,36 +103,36 @@ export function LiveRanking({
             : "One vote per browser. Results update live."}
         </p>
       </div>
-      {total === 0 ? (
-        <p className="card text-sm text-muted-stone">{t(lang, "results.beFirst")}</p>
-      ) : (
-        <ol className="card divide-y divide-stone-100 dark:divide-white/10 !p-0">
-          {rows.map((r, i) => (
-            <li key={r.label} className="flex items-center gap-3 p-3">
-              <span aria-hidden="true" className="w-6 shrink-0 text-center text-lg font-extrabold text-stone-300">
-                {i + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-nairobi-deep dark:text-warm-sand">{r.label}</p>
+      {/* Candidates always render — including before the first vote, so the
+          ballot is visible immediately rather than an empty "no responses"
+          placeholder. Votes stay 0 until residents vote. */}
+      <ol className="card divide-y divide-stone-100 dark:divide-white/10 !p-0">
+        {rows.map((r, i) => (
+          <li key={r.label} className="flex items-center gap-3 p-3">
+            <span aria-hidden="true" className="w-6 shrink-0 text-center text-lg font-extrabold text-stone-300">
+              {i + 1}
+            </span>
+            <CandidateThumb label={r.label} src={candidateImageSrc(r.label)} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-nairobi-deep dark:text-warm-sand">{r.label}</p>
+              <div
+                className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10"
+                role="img"
+                aria-label={`${r.label}: ${r.votes} votes, ${pct(r.votes)}`}
+              >
                 <div
-                  className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10"
-                  role="img"
-                  aria-label={`${r.label}: ${r.votes} votes, ${pct(r.votes)}`}
-                >
-                  <div
-                    className="h-full rounded-full bg-office-orange transition-[width]"
-                    style={{ width: `${leaderVotes > 0 ? Math.max(2, Math.round((r.votes / leaderVotes) * 100)) : 0}%` }}
-                  />
-                </div>
-                <p className="mt-1 text-xs text-muted-stone">
-                  {r.votes} {lang === "sw" ? (r.votes === 1 ? "kura" : "kura") : r.votes === 1 ? "vote" : "votes"}
-                </p>
+                  className="h-full rounded-full bg-office-orange transition-[width]"
+                  style={{ width: `${leaderVotes > 0 ? Math.max(2, Math.round((r.votes / leaderVotes) * 100)) : 0}%` }}
+                />
               </div>
-              <span className="shrink-0 text-sm font-extrabold text-office-orange">{pct(r.votes)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+              <p className="mt-1 text-xs text-muted-stone">
+                {r.votes} {r.votes === 1 ? (lang === "sw" ? "kura" : "vote") : lang === "sw" ? "kura" : "votes"}
+              </p>
+            </div>
+            <span className="shrink-0 text-sm font-extrabold text-office-orange">{pct(r.votes)}</span>
+          </li>
+        ))}
+      </ol>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={lang === "sw" ? "Takwimu" : "Statistics"}>
         {[
           { v: String(total), en: "Total voters", sw: "Wapiga kura" },

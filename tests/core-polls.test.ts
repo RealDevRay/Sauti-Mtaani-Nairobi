@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { corePollRows, SEED_POLLS } from "../lib/polls";
+import { candidateImageSrc, candidateInitials, candidateImageLabels } from "../lib/candidate-images";
+import { t } from "../lib/i18n";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const RANKING_POLL_ID = "55555555-5555-4555-8555-555555555555";
@@ -69,15 +71,55 @@ describe("core poll provisioning rows", () => {
     expect(poll?.questions[0].type).toBe("single_choice");
     expect(poll?.questions[0].isRequired).toBe(true);
     expect(poll?.questions[0].options).toHaveLength(7);
+    // Office-requested ballot order: Passaris, Nguthu, Omanga, Nyamu, Mutinda,
+    // Matara, Asige.
     expect(poll?.questions[0].options.map((o) => o.label)).toEqual([
       "Esther Passaris — ODM",
-      "Chibeka Matara — KANU",
       "Faith Nguthu — UDA",
       "Millicent Omanga — DCP",
-      "Crystal Asige — Linda Mwananchi",
       "Karen Nyamu — UDA",
       "Tabitha Mutinda — Wiper",
+      "Chibeka Matara — KANU",
+      "Crystal Asige — Linda Mwananchi",
     ]);
+    // display_order must be a dense 0..n sequence or renders show gaps.
+    expect(poll?.questions[0].options.map((o) => o.displayOrder)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it("keeps each candidate's UUID pinned to its label across reorders", () => {
+    // response_choices holds option_id as a foreign key: if a reorder ever
+    // renumbered ids, existing votes would silently count for the wrong
+    // candidate. This is the invariant migration 008 also preserves.
+    const poll = SEED_POLLS.find((p) => p.id === RANKING_POLL_ID);
+    const byLabel = new Map(poll?.questions[0].options.map((o) => [o.label, o.id]));
+    expect(byLabel.get("Esther Passaris — ODM")).toBe("e0000000-0000-4000-8000-000000001001");
+    expect(byLabel.get("Chibeka Matara — KANU")).toBe("e0000000-0000-4000-8000-000000001002");
+    expect(byLabel.get("Faith Nguthu — UDA")).toBe("e0000000-0000-4000-8000-000000001003");
+    expect(byLabel.get("Millicent Omanga — DCP")).toBe("e0000000-0000-4000-8000-000000001004");
+    expect(byLabel.get("Crystal Asige — Linda Mwananchi")).toBe("e0000000-0000-4000-8000-000000001005");
+    expect(byLabel.get("Karen Nyamu — UDA")).toBe("e0000000-0000-4000-8000-000000001006");
+    expect(byLabel.get("Tabitha Mutinda — Wiper")).toBe("e0000000-0000-4000-8000-000000001007");
+  });
+
+  it("registers a drop-in thumbnail slot for every candidate", () => {
+    const poll = SEED_POLLS.find((p) => p.id === RANKING_POLL_ID);
+    const labels = poll?.questions[0].options.map((o) => o.label) ?? [];
+    for (const label of labels) {
+      const src = candidateImageSrc(label);
+      expect(src, label).not.toBeNull();
+      expect(src, label).toMatch(/^\/candidates\/[a-z0-9-]+\.webp$/);
+    }
+    expect(candidateImageLabels()).toHaveLength(labels.length);
+    // Initials come from the name half only ("Esther Passaris — ODM" -> EP).
+    expect(candidateInitials("Esther Passaris — ODM")).toBe("EP");
+    expect(candidateInitials("Tabitha Mutinda — Wiper")).toBe("TM");
+  });
+
+  it("renders '1 question' (singular) for the single-question ballot", () => {
+    expect(t("en", "pollcard.questionsStatusOne", { n: 1, status: "live" })).toBe("1 question · Status: live");
+    expect(t("sw", "pollcard.questionsStatusOne", { n: 1, status: "inaendelea" })).toBe("Swali 1 · Hali: inaendelea");
+    expect(t("en", "pollcard.questionsStatus", { n: 3, status: "live" })).toBe("3 questions · Status: live");
+    expect(t("en", "pollcard.questionsStatusOne", { n: 1, status: "live" })).not.toContain("questions");
   });
 
   it("leads the polls list with the 2027 ranking poll (featured-first)", () => {

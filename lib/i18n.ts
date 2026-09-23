@@ -165,6 +165,11 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "{n} questions · Status: {status}",
     sw: "Maswali {n} · Hali: {status}",
   },
+  // Singular form — "1 questions" reads as a bug on the 1-question ballot.
+  "pollcard.questionsStatusOne": {
+    en: "1 question · Status: {status}",
+    sw: "Swali 1 · Hali: {status}",
+  },
   "pollcard.statusLive": { en: "live", sw: "inaendelea" },
   "pollcard.statusClosed": { en: "closed", sw: "imefungwa" },
   "pollcard.statusDraft": { en: "draft", sw: "rasimu" },

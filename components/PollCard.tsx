@@ -43,7 +43,11 @@ export function PollCard({ poll }: { poll: Poll }) {
       </div>
       <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
       <p className="mt-1 text-sm text-muted-stone">
-        {t(lang, "pollcard.questionsStatus", { n: poll.questions.length, status: t(lang, statusKey) })}
+        {t(
+          lang,
+          poll.questions.length === 1 ? "pollcard.questionsStatusOne" : "pollcard.questionsStatus",
+          { n: poll.questions.length, status: t(lang, statusKey) }
+        )}
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <Link href={`/polls/${poll.id}`} className="btn-primary">

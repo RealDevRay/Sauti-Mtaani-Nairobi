@@ -224,12 +224,12 @@ async function main() {
       { id: "d0000000-0000-4000-8000-000000001009", question_id: "d0000000-0000-4000-8000-000000000001", label: "Youth opportunities", display_order: 8 },
       { id: "d0000000-0000-4000-8000-000000001010", question_id: "d0000000-0000-4000-8000-000000000001", label: "Other", display_order: 9 },
       { id: "e0000000-0000-4000-8000-000000001001", question_id: "e0000000-0000-4000-8000-000000000001", label: "Esther Passaris — ODM", display_order: 0 },
-      { id: "e0000000-0000-4000-8000-000000001002", question_id: "e0000000-0000-4000-8000-000000000001", label: "Chibeka Matara — KANU", display_order: 1 },
-      { id: "e0000000-0000-4000-8000-000000001003", question_id: "e0000000-0000-4000-8000-000000000001", label: "Faith Nguthu — UDA", display_order: 2 },
-      { id: "e0000000-0000-4000-8000-000000001004", question_id: "e0000000-0000-4000-8000-000000000001", label: "Millicent Omanga — DCP", display_order: 3 },
-      { id: "e0000000-0000-4000-8000-000000001005", question_id: "e0000000-0000-4000-8000-000000000001", label: "Crystal Asige — Linda Mwananchi", display_order: 4 },
-      { id: "e0000000-0000-4000-8000-000000001006", question_id: "e0000000-0000-4000-8000-000000000001", label: "Karen Nyamu — UDA", display_order: 5 },
-      { id: "e0000000-0000-4000-8000-000000001007", question_id: "e0000000-0000-4000-8000-000000000001", label: "Tabitha Mutinda — Wiper", display_order: 6 },
+      { id: "e0000000-0000-4000-8000-000000001003", question_id: "e0000000-0000-4000-8000-000000000001", label: "Faith Nguthu — UDA", display_order: 1 },
+      { id: "e0000000-0000-4000-8000-000000001004", question_id: "e0000000-0000-4000-8000-000000000001", label: "Millicent Omanga — DCP", display_order: 2 },
+      { id: "e0000000-0000-4000-8000-000000001006", question_id: "e0000000-0000-4000-8000-000000000001", label: "Karen Nyamu — UDA", display_order: 3 },
+      { id: "e0000000-0000-4000-8000-000000001007", question_id: "e0000000-0000-4000-8000-000000000001", label: "Tabitha Mutinda — Wiper", display_order: 4 },
+      { id: "e0000000-0000-4000-8000-000000001002", question_id: "e0000000-0000-4000-8000-000000000001", label: "Chibeka Matara — KANU", display_order: 5 },
+      { id: "e0000000-0000-4000-8000-000000001005", question_id: "e0000000-0000-4000-8000-000000000001", label: "Crystal Asige — Linda Mwananchi", display_order: 6 },
     ],
     "id"
   );
