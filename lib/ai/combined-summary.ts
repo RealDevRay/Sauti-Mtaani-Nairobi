@@ -57,6 +57,31 @@ export function buildFallbackSummary(data: CombinedReportData): string {
   const byCount = [...polls].sort((a, b) => b.acceptedCount - a.acceptedCount);
   const top = byCount[0];
   const bottom = byCount[byCount.length - 1];
+  // Per-poll leaders from unsuppressed choice/rating cells only — this is
+  // what makes the fallback conclusive instead of "25 responses, no detail".
+  const leaderLines = polls.map((p) => {
+    const choiceLeaders = p.questions.flatMap((q) =>
+      q.choices
+        .filter((c): c is typeof c & { count: number } => typeof c.count === "number")
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 1)
+        .map((c) => {
+          const share = p.acceptedCount > 0 ? ` (${Math.round((c.count / p.acceptedCount) * 100)}% of ${p.acceptedCount})` : "";
+          return `${q.prompt} — leading: ${c.label} with ${c.count}${share}`;
+        })
+    );
+    const ratingLeaders = p.questions.flatMap((q) => {
+      if (q.ratings.length === 0) return [];
+      const visible = q.ratings.filter((r): r is typeof r & { count: number } => typeof r.count === "number");
+      const total = visible.reduce((s, r) => s + r.count, 0);
+      if (total <= 0) return [];
+      const topR = [...visible].sort((a, b) => b.count - a.count)[0];
+      const avg = (visible.reduce((s, r) => s + r.value * r.count, 0) / total).toFixed(1);
+      return [`${q.prompt} — average ${avg}/5, most common rating ${topR.value} (${topR.count})`];
+    });
+    const lines = [...choiceLeaders, ...ratingLeaders];
+    return `"${p.title}" (${p.acceptedCount} responses): ${lines.length ? lines.join("; ") : "results still too small to publish (fewer than 10 per option)"}.`;
+  });
   // Top three themes by count (unsuppressed only).
   const allThemes = polls.flatMap((p) =>
     p.themes.map((t) => ({ ...t, poll: p.title }))
@@ -71,6 +96,7 @@ export function buildFallbackSummary(data: CombinedReportData): string {
       : "Open-text themes are still being reviewed by staff.";
   return [
     `Across ${totals.polls} polls, ${totals.acceptedResponses} responses were accepted. The most answered poll was "${top.title}" (${top.acceptedCount} responses); the least answered was "${bottom.title}" (${bottom.acceptedCount} responses).`,
+    ...leaderLines,
     themeLine,
     `These results come from a self-selected online sample and should guide follow-up, not stand as a scientific measure. ${data.methodology}`,
   ].join(" ");

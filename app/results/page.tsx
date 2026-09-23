@@ -1,17 +1,19 @@
 import { MethodologyBlock } from "@/components/MethodologyBlock";
 import { ResultsList, type ResultsListItem } from "@/components/ResultsList";
 import { getPublicAggregate } from "@/lib/aggregates";
+import { getPublicThreshold } from "@/lib/threshold";
 import { listPolls } from "@/lib/polls";
 
 export const dynamic = "force-dynamic";
 
 export default async function ResultsIndex() {
   const polls = await listPolls();
+  const threshold = await getPublicThreshold();
   const items: ResultsListItem[] = await Promise.all(
     polls.map(async (poll) => {
       let count: number | null = null;
       try {
-        const agg = await getPublicAggregate(poll.id, 10);
+        const agg = await getPublicAggregate(poll.id, threshold);
         count = agg?.acceptedCount ?? null;
       } catch {
         count = null;

@@ -45,10 +45,13 @@ export async function GET(req: Request) {
       format === "pdf"
         ? "application/pdf"
         : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    const body = new Uint8Array(buffer);
-    return new NextResponse(body, {
+    // Return the Buffer directly with an explicit length: wrapping it in
+    // `new Uint8Array(buffer)` copies the bytes and dropping
+    // content-length truncated downloads on Netlify's function runtime.
+    return new NextResponse(buffer as unknown as BodyInit, {
       headers: {
         "content-type": contentType,
+        "content-length": String(buffer.length),
         "content-disposition": `attachment; filename="sauti-mtaani-nairobi-report-${date}.${format}"`,
       },
     });

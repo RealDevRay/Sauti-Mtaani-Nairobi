@@ -22,8 +22,14 @@ export default function ReportsPage() {
       const a = document.createElement("a");
       a.href = url;
       a.download = `sauti-mtaani-nairobi-report.${format === "pdf" ? "pdf" : "docx"}`;
+      // Appended to the DOM: a detached anchor's click() is ignored by
+      // Firefox/Safari, which is why PDFs "didn't work" for some staff.
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      // Revoked on a delay: revoking synchronously can cancel the download
+      // in Chrome before the stream starts.
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
       setMsg("Downloaded. This report was audit-logged.");
     } catch {
       setMsg("Report generation failed. Please try again.");

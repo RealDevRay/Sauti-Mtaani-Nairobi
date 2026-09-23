@@ -61,11 +61,13 @@ export async function askAssistant(input: {
   if (sb) {
     const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
     const maxPer10Min = Number(process.env.ASSIST_MAX_PER_10MIN ?? 6);
+    // Count answered queries only: counting RATE_LIMIT_EVENT rows too would
+    // let each blocked retry extend its own block indefinitely.
     const { count } = await sb
       .from("security_events")
       .select("id", { count: "exact", head: true })
       .eq("ip_digest", ipDigest)
-      .in("event_type", [QUERY_EVENT, RATE_LIMIT_EVENT])
+      .eq("event_type", QUERY_EVENT)
       .gte("created_at", windowStart);
     if ((count ?? 0) >= maxPer10Min) {
       await sb.from("security_events").insert({

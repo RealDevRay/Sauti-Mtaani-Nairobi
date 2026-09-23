@@ -57,6 +57,12 @@ function RegisterForm() {
         return;
       }
       if (data.voterUuid) localStorage.setItem("smn_voter", data.voterUuid);
+      // The reader's own ward powers the optional ward line in the AI results
+      // explainer. Stored locally only — never sent except back as the reader's
+      // own context for that explanation.
+      try {
+        localStorage.setItem("smn_ward", ward);
+      } catch { /* ignore */ }
       router.push(next);
     } catch {
       setError(t(lang, "register.errNetwork"));

@@ -1,4 +1,4 @@
-import { ALL_WARDS } from "./nairobi-wards";
+import { ALL_WARDS, getWardInfo } from "./nairobi-wards";
 
 /**
  * Ward type-ahead search (pure, testable).
@@ -55,7 +55,12 @@ export function wardLabel(w: WardMatch): string {
 }
 
 export function findWard(slug: string, wards: WardMatch[] = ALL_WARDS as WardMatch[]): WardMatch | null {
-  return wards.find((w) => w.slug === slug) ?? null;
+  const direct = wards.find((w) => w.slug === slug) ?? null;
+  if (direct) return direct;
+  // Resolves pre-correction slugs (see WARD_SLUG_ALIASES) so stored
+  // registrations keep displaying instead of reading as unselected.
+  const aliased = getWardInfo(slug);
+  return aliased ? { slug: aliased.slug, name: aliased.name, constituency: aliased.constituency, constituencySlug: aliased.constituencySlug } : null;
 }
 
 /**

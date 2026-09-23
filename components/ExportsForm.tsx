@@ -29,8 +29,10 @@ export function ExportsForm({
       const a = document.createElement("a");
       a.href = url;
       a.download = `sauti-mtaani-${pollId}.${format}`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
       setMsg("Downloaded. This export was audit-logged.");
     } catch {
       setMsg("Export failed. Please try again.");

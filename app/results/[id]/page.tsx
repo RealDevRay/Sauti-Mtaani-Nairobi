@@ -1,5 +1,6 @@
 import { getPublicAggregate } from "@/lib/aggregates";
 import { getPoll } from "@/lib/polls";
+import { getPublicThreshold } from "@/lib/threshold";
 import { MethodologyBlock } from "@/components/MethodologyBlock";
 import { ResultsDetailView } from "@/components/ResultsDetailView";
 import { notFound } from "next/navigation";
@@ -11,7 +12,7 @@ export default async function PollResults({ params }: { params: { id: string } }
   if (!poll) notFound();
   let agg = null;
   try {
-    agg = await getPublicAggregate(params.id, 10);
+    agg = await getPublicAggregate(params.id, await getPublicThreshold());
   } catch {
     agg = null;
   }

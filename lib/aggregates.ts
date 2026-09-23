@@ -89,8 +89,20 @@ export async function getPublicAggregate(
     .select("id", { count: "exact", head: true })
     .eq("poll_id", pollId);
 
-  const { data: choiceRows } = await sb.from("v_choice_counts").select("*");
-  const { data: ratingRows } = await sb.from("v_rating_counts").select("*");
+  // Filter choice/rating rows to this poll's questions.
+  // Scoped server-side: the unfiltered select() above relied on the default
+  // 1000-row page, so large datasets silently truncated tabulation. Fetching
+  // by question id keeps counts complete no matter how many polls exist.
+  const { data: qids } = await sb.from("questions").select("id").eq("poll_id", pollId);
+  const qset = new Set(((qids as { id: string }[] | null) ?? []).map((q) => q.id));
+  const qidList = [...qset];
+
+  const { data: choiceRows } = qidList.length
+    ? await sb.from("v_choice_counts").select("*").in("question_id", qidList)
+    : { data: [] };
+  const { data: ratingRows } = qidList.length
+    ? await sb.from("v_rating_counts").select("*").in("question_id", qidList)
+    : { data: [] };
 
   // Demographic snapshots (ward / age / gender) from submissions only.
   const { data: subs } = await sb
@@ -148,24 +160,23 @@ export async function getPublicAggregate(
     n: suppressSmallCell(v.n, threshold),
   }));
 
-  // Filter choice/rating rows to this poll's questions
-  const { data: qids } = await sb.from("questions").select("id").eq("poll_id", pollId);
-  const qset = new Set(((qids as { id: string }[] | null) ?? []).map((q) => q.id));
-
-  const choiceCounts = (((choiceRows as unknown as { question_id: string; option_id: string; n: number }[] | null) ?? [])
+  // Already scoped to this poll's questions above (qset); the filter here is
+  // defense-in-depth. Coerce count() bigint/strings to plain numbers so
+  // downstream percent math never sees a bigint or string.
+  const choiceCounts = (((choiceRows as unknown as { question_id: string; option_id: string; n: number | string }[] | null) ?? [])
     .filter((r) => qset.has(r.question_id))
     .map((r) => ({
       questionId: r.question_id,
       optionId: r.option_id,
-      n: r.n,
+      n: Number(r.n),
       suppressed: suppressSmallCell(Number(r.n), threshold),
     })));
 
-  const ratingCounts = (((ratingRows as unknown as { question_id: string; rating_value: number; n: number }[] | null) ?? [])
+  const ratingCounts = (((ratingRows as unknown as { question_id: string; rating_value: number; n: number | string }[] | null) ?? [])
     .filter((r) => qset.has(r.question_id))
     .map((r) => ({
       questionId: r.question_id,
-      ratingValue: r.rating_value,
+      ratingValue: Number(r.rating_value),
       n: Number(r.n),
       suppressed: suppressSmallCell(Number(r.n), threshold),
     })));

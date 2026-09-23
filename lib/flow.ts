@@ -35,11 +35,14 @@ export function loadDraft(pollId: string): AnswerDraftState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AnswerDraftState>;
     if (!parsed || typeof parsed !== "object") return null;
-    return {
+    const out: AnswerDraftState = {
       choices: parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {},
       ratings: parsed.ratings && typeof parsed.ratings === "object" ? parsed.ratings : {},
       texts: parsed.texts && typeof parsed.texts === "object" ? parsed.texts : {},
     };
+    // Only attach when the stored draft has it, so round-trips preserve shape.
+    if (parsed.others && typeof parsed.others === "object") out.others = parsed.others;
+    return out;
   } catch {
     return null;
   }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPublicAggregate } from "@/lib/aggregates";
 import { getPoll } from "@/lib/polls";
+import { getPublicThreshold } from "@/lib/threshold";
 
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   // UUID-checked like every other route: a malformed id is a clean 400,
@@ -12,7 +13,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   const poll = await getPoll(params.id);
   if (!poll) return NextResponse.json({ ok: false }, { status: 404 });
   try {
-    const agg = await getPublicAggregate(params.id, 10);
+    const agg = await getPublicAggregate(params.id, await getPublicThreshold());
     if (!agg) return NextResponse.json({ ok: true, poll, aggregate: null, offline: true });
     return NextResponse.json({ ok: true, poll, aggregate: agg });
   } catch {

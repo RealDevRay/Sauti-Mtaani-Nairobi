@@ -259,7 +259,7 @@ export async function listPolls(): Promise<Poll[]> {
     const sb = await createSupabaseServiceClient();
     const { data: polls } = await sb.from("polls").select("*").in("status", ["live", "closed"]).order("created_at");
     if (!polls || (polls as unknown[]).length === 0) return SEED_POLLS;
-    const rows = polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean }[];
+    const rows = polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean; is_ngaaf?: boolean | null }[];
     const pollIds = rows.map((p) => p.id);
     // Three queries total, assembled in memory (was N+1: ~17 round trips for 4 polls).
     const { data: allQs } = await sb.from("questions").select("*").in("poll_id", pollIds).order("display_order");
@@ -285,7 +285,7 @@ export async function listPolls(): Promise<Poll[]> {
       qsByPoll.set(q.poll_id, list);
     }
     return rows.map((p) =>
-      withSw({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: p.id.startsWith("3333"), questions: qsByPoll.get(p.id) ?? [] })
+      withSw({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: typeof p.is_ngaaf === "boolean" ? p.is_ngaaf : p.id.startsWith("3333"), questions: qsByPoll.get(p.id) ?? [] })
     );
   } catch {
     return SEED_POLLS;

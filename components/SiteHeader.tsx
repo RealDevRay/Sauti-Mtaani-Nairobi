@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
+import { ShareButton } from "./ShareButton";
 import { TabNav } from "./TabNav";
 
 export function SiteHeader() {
@@ -18,7 +19,10 @@ export function SiteHeader() {
               </span>
             </span>
           </Link>
-          <LanguageToggle variant="inverted" />
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageToggle variant="inverted" />
+            <ShareButton variant="inverted" />
+          </div>
         </div>
         <p className="mt-3 border-t border-white/20 pt-3 text-sm leading-relaxed text-warm-sand">
           Office of the Nairobi Woman Representative

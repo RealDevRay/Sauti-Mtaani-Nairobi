@@ -57,11 +57,11 @@ export async function loadReviewQueue(): Promise<ReviewQueue> {
       .order("created_at", { ascending: false })
       .limit(MAX_ITEMS);
 
-    const typed = (rows as unknown as {
+    const typed = ((rows as unknown as {
       id: string;
       text_value: string;
       questions: { prompt: string; polls: { title: string } };
-    }[] | null) ?? [];
+    }[] | null) ?? []).filter((r) => (r.text_value ?? "").trim().length > 0);
 
     if (typed.length === 0) return { items: [], themes };
 

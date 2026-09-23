@@ -12,6 +12,9 @@ const PALETTE = ["#1F6B52", "#3A8FB7", "#7A6C5D", "#B08968", "#5C6B73", "#9DB4A0
 
 export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAggregate }) {
   const [lang] = useLang();
+  const total = aggregate.acceptedCount;
+  const pct = (n: number | null): string | null =>
+    n === null || total <= 0 ? null : `${Math.round((n / total) * 100)}%`;
   return (
     <div className="space-y-5">
       {poll.questions.map((q) => {
@@ -22,14 +25,19 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
               (c) => c.questionId === q.id && c.optionId === o.id
             );
             const label = optionLabel(o, lang);
+            // Absent aggregate row = true 0 (safe to publish). Present row
+            // under threshold arrives as null (suppressed). Never conflate them.
+            const value = found ? found.suppressed : 0;
             return {
               name: label.length > 22 ? label.slice(0, 21) + "…" : label,
               full: label,
-              value: found?.suppressed ?? null,
+              value,
               color: PALETTE[i % PALETTE.length],
             };
           });
           const suppressed = data.filter((d) => d.value === null).length;
+          const visible = data.filter((d): d is typeof d & { value: number } => typeof d.value === "number");
+          const leader = visible.length ? visible.reduce((a, b) => (b.value > a.value ? b : a)) : null;
           return (
             <section key={q.id} className="card" aria-label={prompt}>
               <h2 className="font-bold text-nairobi-deep">{prompt}</h2>
@@ -55,10 +63,15 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
                     {data.map((d) => (
                       <li key={d.full}>
                         {d.full}:{" "}
-                        <strong>{d.value === null ? <SuppressedValue /> : d.value}</strong>
+                        <strong>{d.value === null ? <SuppressedValue /> : `${d.value}${pct(d.value) ? ` (${pct(d.value)})` : ""}`}</strong>
                       </li>
                     ))}
                   </ul>
+                  {leader && total > 0 && (
+                    <p className="mt-2 text-sm font-semibold">
+                      Leading: {leader.full} — {leader.value} ({pct(leader.value)})
+                    </p>
+                  )}
                   {suppressed > 0 && <SuppressionNote className="mt-2" />}
                   <p className="sr-only">
                     {prompt}: {data.map((d) => `${d.full} ${d.value ?? "suppressed"}`).join("; ")}.
@@ -73,12 +86,25 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
             const found = aggregate.ratingCounts.find(
               (r) => r.questionId === q.id && r.ratingValue === v
             );
-            return { name: String(v), value: found?.suppressed ?? null, color: PALETTE[i % PALETTE.length] };
+            // Same absent-row-means-zero rule as choices: a missing rating
+            // bucket got no votes, it is not suppressed.
+            return { name: String(v), value: found ? found.suppressed : 0, color: PALETTE[i % PALETTE.length] };
           });
           const suppressed = data.filter((d) => d.value === null).length;
+          const visible = data.filter((d): d is typeof d & { value: number } => typeof d.value === "number");
+          const leader = visible.length ? visible.reduce((a, b) => (b.value > a.value ? b : a)) : null;
+          const avg =
+            visible.length && visible.reduce((s, d) => s + d.value, 0) > 0
+              ? (visible.reduce((s, d) => s + Number(d.name) * d.value, 0) /
+                Math.max(1, visible.reduce((s, d) => s + d.value, 0))).toFixed(1)
+              : null;
           return (
             <section key={q.id} className="card" aria-label={prompt}>
               <h2 className="font-bold text-nairobi-deep">{prompt}</h2>
+              {suppressed === data.length ? (
+                <p className="mt-2 text-sm text-muted-stone">{t(lang, "charts.notEnoughResponses")}</p>
+              ) : (
+                <>
               <div className="mt-3 h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data}>
@@ -97,11 +123,19 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
                 {data.map((d) => (
                   <li key={d.name}>
                     {t(lang, "charts.ratingLabel", { n: d.name })}{" "}
-                    <strong>{d.value === null ? <SuppressedValue /> : d.value}</strong>
+                    <strong>{d.value === null ? <SuppressedValue /> : `${d.value}${pct(d.value) ? ` (${pct(d.value)})` : ""}`}</strong>
                   </li>
                 ))}
               </ul>
+              {avg !== null && (
+                <p className="mt-2 text-sm font-semibold">Average rating: {avg} / 5{leader ? ` · Most common: ${leader.name}` : ""}</p>
+              )}
               {suppressed > 0 && <SuppressionNote className="mt-2" />}
+              <p className="sr-only">
+                {prompt}: {data.map((d) => `rating ${d.name} ${d.value ?? "suppressed"}`).join("; ")}.
+              </p>
+                </>
+              )}
             </section>
           );
         }
@@ -124,14 +158,35 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
 
       <section className="card" aria-label="Demographic breakdown">
         <h2 className="font-bold text-nairobi-deep">{t(lang, "charts.whoTookPart")}</h2>
-        <ul className="mt-2 space-y-1 text-sm">
-          {aggregate.demographicBreakdown.map((d, i) => (
-            <li key={i}>
-              {d.dimension}: {d.key} — <strong>{d.n === null ? <SuppressedValue /> : d.n}</strong>
-            </li>
-          ))}
-          {aggregate.demographicBreakdown.length === 0 && <li>{t(lang, "charts.noBreakdownYet")}</li>}
-        </ul>
+        {aggregate.demographicBreakdown.length === 0 && (
+          <p className="mt-2 text-sm text-muted-stone">{t(lang, "charts.noBreakdownYet")}</p>
+        )}
+        {(["constituency", "ward", "age_band", "gender"] as const).map((dim) => {
+          const rows = aggregate.demographicBreakdown
+            .filter((d) => d.dimension === dim)
+            .sort((a, b) => (b.n ?? -1) - (a.n ?? -1));
+          if (rows.length === 0) return null;
+          const allSuppressed = rows.every((r) => r.n === null);
+          if (allSuppressed) return null;
+          const label =
+            dim === "constituency" ? "By constituency"
+            : dim === "ward" ? "By ward (10+ only)"
+            : dim === "age_band" ? "By age"
+            : "By gender";
+          return (
+            <div key={dim} className="mt-3">
+              <h3 className="text-sm font-bold">{label}</h3>
+              <ul className="mt-1 space-y-1 text-sm">
+                {rows.map((d, i) => (
+                  <li key={`${d.key}-${i}`}>
+                    {d.key} —{" "}
+                    <strong>{d.n === null ? <SuppressedValue /> : `${d.n}${pct(d.n) ? ` (${pct(d.n)})` : ""}`}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
         {aggregate.demographicBreakdown.some((d) => d.n === null) && <SuppressionNote className="mt-2" />}
       </section>
     </div>

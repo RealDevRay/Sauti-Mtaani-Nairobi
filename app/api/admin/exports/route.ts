@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { getPublicAggregate } from "@/lib/aggregates";
+import { getStaffThreshold } from "@/lib/threshold";
 import { buildPublicExport, toCsv, streamCsv, streamJson, assertExportSafe, assertExportSafeDto } from "@/lib/exports";
 import { getPoll } from "@/lib/polls";
 import { METHODOLOGY_TEXT } from "@/lib/consent";
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
   const poll = await getPoll(pollId);
   if (!poll) return NextResponse.json({ ok: false, message: "Unknown poll." }, { status: 404 });
 
-  const agg = await getPublicAggregate(pollId, 10);
+  const agg = await getPublicAggregate(pollId, await getStaffThreshold());
   if (!agg) return NextResponse.json({ ok: false, message: "No data." }, { status: 404 });
 
   const exp = buildPublicExport(agg, {

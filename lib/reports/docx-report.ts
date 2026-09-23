@@ -13,6 +13,19 @@ function fmtCount(n: number | null): string {
   return n === null ? "—" : String(n);
 }
 
+function pct(n: number | null, total: number): string {
+  if (n === null || total <= 0) return "—";
+  return `${Math.round((n / total) * 100)}%`;
+}
+
+function leaderText(cells: { label: string; count: number | null }[], total: number): string | null {
+  const visible = cells.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
+  if (visible.length === 0 || total <= 0) return null;
+  const top = visible.reduce((a, b) => (b.count > a.count ? b : a));
+  if (top.count <= 0) return null;
+  return `Leading: ${top.label} — ${top.count} (${pct(top.count, total)})`;
+}
+
 function cell(text: string, bold = false): TableCell {
   return new TableCell({
     children: [new Paragraph({ children: [new TextRun({ text, bold, size: 20 })] })],
@@ -55,34 +68,58 @@ export async function buildDocxReport(
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             rows: [
-              new TableRow({ children: [cell("Option", true), cell("Count", true)] }),
-              ...q.choices.map((c) => new TableRow({ children: [cell(c.label), cell(fmtCount(c.count))] })),
+              new TableRow({ children: [cell("Option", true), cell("Count", true), cell("Share", true)] }),
+              ...q.choices.map((c) => new TableRow({ children: [cell(c.label), cell(fmtCount(c.count)), cell(pct(c.count, poll.acceptedCount))] })),
             ],
           })
         );
+        const lead = leaderText(q.choices, poll.acceptedCount);
+        if (lead) children.push(new Paragraph({ children: [new TextRun({ text: lead, bold: true, size: 20 })] }));
       }
       if (q.ratings.length > 0) {
         children.push(
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
             rows: [
-              new TableRow({ children: [cell("Rating", true), cell("Count", true)] }),
-              ...q.ratings.map((r) => new TableRow({ children: [cell(String(r.value)), cell(fmtCount(r.count))] })),
+              new TableRow({ children: [cell("Rating", true), cell("Count", true), cell("Share", true)] }),
+              ...q.ratings.map((r) => new TableRow({ children: [cell(String(r.value)), cell(fmtCount(r.count)), cell(pct(r.count, poll.acceptedCount))] })),
             ],
           })
         );
+        const lead = leaderText(
+          q.ratings.map((r) => ({ label: `Rating ${r.value}`, count: r.count })),
+          poll.acceptedCount
+        );
+        if (lead) children.push(new Paragraph({ children: [new TextRun({ text: lead, bold: true, size: 20 })] }));
       }
     }
     // Geography leads on constituency; ward detail only where unsuppressed.
-    const constituency = poll.demographics.filter((d) => d.dimension === "constituency");
+    // Only unsuppressed rows are shown — a fully-suppressed dimension is
+    // omitted rather than printed as a page of em-dashes.
+    const constituency = poll.demographics.filter((d) => d.dimension === "constituency" && d.count !== null);
     if (constituency.length > 0) {
       children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("By constituency")] }));
       children.push(
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
           rows: [
-            new TableRow({ children: [cell("Constituency", true), cell("Count", true)] }),
-            ...constituency.map((d) => new TableRow({ children: [cell(d.key), cell(fmtCount(d.count))] })),
+            new TableRow({ children: [cell("Constituency", true), cell("Count", true), cell("Share", true)] }),
+            ...constituency.map((d) => new TableRow({ children: [cell(d.key), cell(fmtCount(d.count)), cell(pct(d.count, poll.acceptedCount))] })),
+          ],
+        })
+      );
+    }
+    const whoTookPart = poll.demographics.filter(
+      (d) => (d.dimension === "age_band" || d.dimension === "gender") && d.count !== null
+    );
+    if (whoTookPart.length > 0) {
+      children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("Who took part")] }));
+      children.push(
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({ children: [cell("Group", true), cell("Count", true), cell("Share", true)] }),
+            ...whoTookPart.map((d) => new TableRow({ children: [cell(d.key), cell(fmtCount(d.count)), cell(pct(d.count, poll.acceptedCount))] })),
           ],
         })
       );

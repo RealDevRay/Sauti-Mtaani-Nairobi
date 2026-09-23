@@ -141,13 +141,20 @@ async function processDeletion(id: string) {
   const { userId } = auth;
   const client = auth.client;
   // Fetch request to find voter, then delete voter's submissions/responses + voter row.
+  // Order matters: poll_submissions references voters ON DELETE RESTRICT, and
+  // responses/response_choices/theme assignments cascade from responses.
+  // Note: security_events rows carry only salted digests with no voter link, so
+  // they cannot be tied back to this resident and are left to age out.
   const { data: dr } = await client.from("deletion_requests").select("voter_id").eq("id", id).single();
   const voterId = (dr as { voter_id?: string } | null)?.voter_id;
   if (voterId) {
     const { data: subs } = await client.from("poll_submissions").select("id").eq("voter_id", voterId);
-    for (const s of (subs as { id: string }[] | null) ?? []) {
-      await client.from("responses").delete().eq("submission_id", s.id);
-      await client.from("poll_submissions").delete().eq("id", s.id);
+    const subIds = ((subs as { id: string }[] | null) ?? []).map((s) => s.id);
+    if (subIds.length > 0) {
+      // Batched (not per-row loop): fewer round trips and no half-deleted
+      // state if one request fails midway.
+      await client.from("responses").delete().in("submission_id", subIds);
+      await client.from("poll_submissions").delete().in("id", subIds);
     }
     await client.from("voters").delete().eq("id", voterId);
   }

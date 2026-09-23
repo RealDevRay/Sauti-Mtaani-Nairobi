@@ -39,6 +39,22 @@ function fmt(n: number | null): string {
   return n === null ? "—" : String(n);
 }
 
+function pct(n: number | null, total: number): string {
+  if (n === null || total <= 0) return "—";
+  return `${Math.round((n / total) * 100)}%`;
+}
+
+function leaderLine(
+  cells: { label: string; count: number | null }[],
+  total: number
+): string | null {
+  const visible = cells.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
+  if (visible.length === 0 || total <= 0) return null;
+  const top = visible.reduce((a, b) => (b.count > a.count ? b : a));
+  if (top.count <= 0) return null;
+  return `Leading: ${top.label} — ${top.count} (${pct(top.count, total)})`;
+}
+
 function ReportDoc({
   data,
   summary,
@@ -84,13 +100,18 @@ function ReportDoc({
                   <View style={styles.headerRow}>
                     <Text style={styles.cellLabel}>Option</Text>
                     <Text style={styles.cellCount}>Count</Text>
+                    <Text style={styles.cellCount}>Share</Text>
                   </View>
                   {q.choices.map((c, i) => (
                     <View key={i} style={styles.row}>
                       <Text style={styles.cellLabel}>{c.label}</Text>
                       <Text style={styles.cellCount}>{fmt(c.count)}</Text>
+                      <Text style={styles.cellCount}>{pct(c.count, poll.acceptedCount)}</Text>
                     </View>
                   ))}
+                  {leaderLine(q.choices, poll.acceptedCount) ? (
+                    <Text style={styles.para}>{leaderLine(q.choices, poll.acceptedCount)}</Text>
+                  ) : null}
                 </View>
               ) : null}
               {q.ratings.length > 0 ? (
@@ -98,26 +119,54 @@ function ReportDoc({
                   <View style={styles.headerRow}>
                     <Text style={styles.cellLabel}>Rating</Text>
                     <Text style={styles.cellCount}>Count</Text>
+                    <Text style={styles.cellCount}>Share</Text>
                   </View>
                   {q.ratings.map((r) => (
                     <View key={r.value} style={styles.row}>
                       <Text style={styles.cellLabel}>{String(r.value)}</Text>
                       <Text style={styles.cellCount}>{fmt(r.count)}</Text>
+                      <Text style={styles.cellCount}>{pct(r.count, poll.acceptedCount)}</Text>
                     </View>
                   ))}
+                  {leaderLine(
+                    q.ratings.map((r) => ({ label: `Rating ${r.value}`, count: r.count })),
+                    poll.acceptedCount
+                  ) ? (
+                    <Text style={styles.para}>
+                      {leaderLine(
+                        q.ratings.map((r) => ({ label: `Rating ${r.value}`, count: r.count })),
+                        poll.acceptedCount
+                      )}
+                    </Text>
+                  ) : null}
                 </View>
               ) : null}
             </View>
           ))}
-          {poll.demographics.filter((d) => d.dimension === "constituency").length > 0 ? (
+          {poll.demographics.filter((d) => d.dimension === "constituency" && d.count !== null).length > 0 ? (
             <View>
               <Text style={styles.h2}>By constituency</Text>
               {poll.demographics
-                .filter((d) => d.dimension === "constituency")
+                .filter((d) => d.dimension === "constituency" && d.count !== null)
                 .map((d, i) => (
                   <View key={i} style={styles.row}>
                     <Text style={styles.cellLabel}>{d.key}</Text>
                     <Text style={styles.cellCount}>{fmt(d.count)}</Text>
+                    <Text style={styles.cellCount}>{pct(d.count, poll.acceptedCount)}</Text>
+                  </View>
+                ))}
+            </View>
+          ) : null}
+          {poll.demographics.filter((d) => (d.dimension === "age_band" || d.dimension === "gender") && d.count !== null).length > 0 ? (
+            <View>
+              <Text style={styles.h2}>Who took part</Text>
+              {poll.demographics
+                .filter((d) => (d.dimension === "age_band" || d.dimension === "gender") && d.count !== null)
+                .map((d, i) => (
+                  <View key={i} style={styles.row}>
+                    <Text style={styles.cellLabel}>{d.key}</Text>
+                    <Text style={styles.cellCount}>{fmt(d.count)}</Text>
+                    <Text style={styles.cellCount}>{pct(d.count, poll.acceptedCount)}</Text>
                   </View>
                 ))}
             </View>

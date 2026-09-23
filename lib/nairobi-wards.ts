@@ -68,7 +68,7 @@ export const NAIROBI_CONSTITUENCIES: Constituency[] = [
     name: "Kibra",
     wards: [
       { slug: "laini-saba", name: "Laini Saba" },
-      { slug: "linyani-sarini", name: "Lindi" },
+      { slug: "lindi", name: "Lindi" },
       { slug: "makina", name: "Makina" },
       { slug: "saragombe", name: "Saragombe" },
       { slug: "woodley-kenya-golf", name: "Woodley / Kenya Golf" },
@@ -166,7 +166,7 @@ export const NAIROBI_CONSTITUENCIES: Constituency[] = [
     name: "Makadara",
     wards: [
       { slug: "maringo-hamza", name: "Maringo / Hamza" },
-      { slug: "vihiga", name: "Vihiga" },
+      { slug: "viwandani", name: "Viwandani" },
       { slug: "harambee", name: "Harambee" },
       { slug: "makongeni", name: "Makongeni" },
     ],
@@ -201,7 +201,7 @@ export const NAIROBI_CONSTITUENCIES: Constituency[] = [
       { slug: "hospital-hill", name: "Hospital Hill" },
       { slug: "mabatini", name: "Mabatini" },
       { slug: "huruma", name: "Huruma" },
-      { slug: "ngenombe", name: "Ngei" },
+      { slug: "ngei", name: "Ngei" },
       { slug: "mlango-kubwa", name: "Mlango Kubwa" },
       { slug: "kiamaiko", name: "Kiamaiko" },
     ],
@@ -222,8 +222,21 @@ export function isValidWardSlug(slug: string): boolean {
 }
 
 export function getWardInfo(slug: string) {
-  return ALL_WARDS.find((w) => w.slug === slug) ?? null;
+  const direct = ALL_WARDS.find((w) => w.slug === slug) ?? null;
+  if (direct) return direct;
+  // Aliases for slugs corrected after launch — old submissions keep resolving
+  // to their ward instead of falling into "unknown" constituency buckets.
+  const alias = WARD_SLUG_ALIASES[slug];
+  if (!alias) return null;
+  return ALL_WARDS.find((w) => w.slug === alias) ?? null;
 }
+
+/** Old slug -> current slug, for rows written before the data corrections. */
+const WARD_SLUG_ALIASES: Record<string, string> = {
+  "linyani-sarini": "lindi",
+  vihiga: "viwandani",
+  ngenombe: "ngei",
+};
 
 export const AGE_BANDS = ["18–24", "25–34", "35–44", "45–54", "55+", "Prefer not to say"] as const;
 export const GENDERS = ["Female", "Male", "Prefer not to say"] as const;

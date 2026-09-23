@@ -96,12 +96,17 @@ export async function submitPollAtomic(
   const v = voter as { id: string; ward_slug: string; age_band: string; gender: string };
 
   // --- Rate limit: max N attempts per IP digest per rolling 60 min ---
+  // Only submission-related events count: the table is shared with the public
+  // Ask-assistant (assist_query), so an unfiltered count let FAQ questions eat
+  // the voting budget. Block/duplicate rows are outcomes, not attempts, and
+  // counting them let each rejection extend its own block.
   const maxPerHour = Number(process.env.ANTI_ABUSE_MAX_PER_HOUR ?? 10);
   const windowStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count: recentAttempts } = await sb
     .from("security_events")
     .select("id", { count: "exact", head: true })
     .eq("ip_digest", ipD)
+    .in("event_type", ["submission_accepted", "submission_flagged_shared_network"])
     .gte("created_at", windowStart);
   const { count: recentSubs } = await sb
     .from("poll_submissions")

@@ -13,6 +13,9 @@ export interface AnswerDraftState {
   choices: Record<string, string[]>;
   ratings: Record<string, number>;
   texts: Record<string, string>;
+  /** Free text for "Other (please specify)" per choice question. Optional so
+   * older saved drafts without it keep loading. */
+  others?: Record<string, string>;
 }
 
 export const EMPTY_DRAFT: AnswerDraftState = { choices: {}, ratings: {}, texts: {} };
@@ -85,7 +88,7 @@ export function requiredValidationError(
 }
 
 export type AnswerPayload =
-  | { questionId: string; optionIds: string[] }
+  | { questionId: string; optionIds: string[]; otherText?: string }
   | { questionId: string; ratingValue: number }
   | { questionId: string; textValue: string };
 
@@ -96,7 +99,11 @@ export function buildAnswers(questions: PollQuestion[], d: AnswerDraftState): An
     if (q.type === "single_choice" || q.type === "multi_choice") {
       const ids = d.choices[q.id] ?? [];
       if (ids.length === 0 && !q.isRequired) continue;
-      answers.push({ questionId: q.id, optionIds: ids });
+      // "Other (please specify)" detail travels alongside the choice so the
+      // vote is no longer recorded without its specifics (server stores it in
+      // response_choices.other_text, max 200 chars).
+      const other = (d.others?.[q.id] ?? "").trim().slice(0, 200);
+      answers.push(other ? { questionId: q.id, optionIds: ids, otherText: other } : { questionId: q.id, optionIds: ids });
     } else if (q.type === "star_rating" || q.type === "emoji_scale") {
       const rating = d.ratings[q.id];
       if (!rating) {

@@ -4,6 +4,7 @@ import { type Poll } from "@/lib/polls";
 import { pollTitle, questionPrompt } from "@/lib/poll-lang";
 import type { PollAggregate } from "@/lib/aggregates";
 import { ResultsCharts } from "@/components/ResultsCharts";
+import { ResultsExplainer } from "@/components/ResultsExplainer";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
@@ -29,7 +30,10 @@ export function ResultsDetailView({ poll, agg }: { poll: Poll; agg: PollAggregat
         </div>
       )}
       {agg ? (
-        <ResultsCharts poll={poll} aggregate={agg} />
+        <>
+          <ResultsExplainer pollId={poll.id} />
+          <ResultsCharts poll={poll} aggregate={agg} />
+        </>
       ) : (
         <div className="card text-sm">
           {t(lang, "results.unavailable")}

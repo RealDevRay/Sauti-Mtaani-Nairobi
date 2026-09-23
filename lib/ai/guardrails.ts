@@ -23,10 +23,15 @@ export async function aiCallsInLast24h(): Promise<number | null> {
   try {
     const sb = await createSupabaseServiceClient();
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    // Combined-report generations carry their own lane: a day of pulling vital
+    // briefings must never starve the review queue's theme suggestions (and the
+    // report path always has a deterministic fallback, so metering it buys
+    // nothing). See AI_ACTIONS.combinedReportGenerated.
     const { count, error } = await sb
       .from("audit_log")
       .select("id", { count: "exact", head: true })
       .like("action", `${AI_AUDIT_PREFIX}%`)
+      .neq("action", "ai_combined_report_generated")
       .gte("created_at", since);
     if (error) return null;
     return count ?? 0;

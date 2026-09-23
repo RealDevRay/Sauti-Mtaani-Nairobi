@@ -1,4 +1,5 @@
 import { getPublicAggregate } from "../aggregates";
+import { getStaffThreshold } from "../threshold";
 import { listPolls } from "../polls";
 import { METHODOLOGY_TEXT } from "../consent";
 import { getEnv } from "../env";
@@ -51,12 +52,23 @@ export interface CombinedReportData {
   polls: ReportPollSection[];
 }
 
-export async function buildCombinedReportData(threshold = 10): Promise<CombinedReportData> {
+export async function buildCombinedReportData(threshold?: number): Promise<CombinedReportData> {
+  // Staff-tier default (lower than the public tier) so vital internal briefings
+  // generate during pilots; the threshold prints on every page of the output.
+  const t = threshold ?? (await getStaffThreshold()).valueOf();
   const polls = await listPolls();
   const sections: ReportPollSection[] = [];
   let acceptedResponses = 0;
   for (const poll of polls) {
-    const agg = await getPublicAggregate(poll.id, threshold);
+    let agg = null;
+    try {
+      agg = await getPublicAggregate(poll.id, t);
+    } catch {
+      // One poll with an unreadable aggregate must not kill the whole
+      // briefing document (previously a single throw -> HTTP 500 for both
+      // PDF and DOCX). Skip it; totals below reflect included polls only.
+      continue;
+    }
     // A draft poll legitimately has no aggregate — skip rather than throw.
     if (!agg) continue;
     acceptedResponses += agg.acceptedCount;
@@ -102,7 +114,7 @@ export async function buildCombinedReportData(threshold = 10): Promise<CombinedR
   }
   const data: CombinedReportData = {
     generatedAt: new Date().toISOString(),
-    suppressionThreshold: threshold,
+    suppressionThreshold: t,
     controllerName,
     methodology: METHODOLOGY_TEXT,
     totals: { polls: sections.length, acceptedResponses },

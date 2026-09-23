@@ -1,21 +1,20 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { searchWards, findWard, wardLabel, type WardMatch } from "@/lib/ward-search";
+import { ALL_WARDS } from "@/lib/nairobi-wards";
+import { searchWards, findWard, wardLabel, groupByConstituency } from "@/lib/ward-search";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
 const DEBOUNCE_MS = 150;
 
 /**
- * Accessible ward combobox (type-ahead).
+ * Accessible ward picker grouped by constituency.
  *
- * Implements the ARIA combobox pattern: role="combobox" + aria-expanded +
- * aria-controls + aria-activedescendant, with full keyboard support (↑/↓ to move,
- * Enter to choose, Esc to close). Replaces a 100+ option native <select> that was
- * painful to scroll on the mobile devices most residents use.
- *
- * Results are debounced so typing on a slow phone stays responsive, and every
- * target stays at least 48px tall.
+ * - Empty search shows ALL wards grouped under all 17 constituencies (the old
+ *   first-40 cap hid whole constituencies from residents who didn't type).
+ * - Typing filters across ward + constituency names, still grouped.
+ * - The selection persists as a prominent card (ward + constituency + clear
+ *   button) — the old small status line + emptied input read as "not selected".
  */
 export function WardCombobox({
   value,
@@ -39,8 +38,15 @@ export function WardCombobox({
   const inputId = `${uid}-input`;
 
   const selected = useMemo(() => findWard(value), [value]);
-  const results = useMemo(() => searchWards(debounced), [debounced]);
-  const matches: WardMatch[] = results;
+  const matches = useMemo(
+    () =>
+      debounced.trim().length === 0
+        ? [...ALL_WARDS]
+        : searchWards(debounced, ALL_WARDS, ALL_WARDS.length),
+    [debounced]
+  );
+  const groups = useMemo(() => groupByConstituency(matches), [matches]);
+  const flat = useMemo(() => groups.flatMap((g) => g.wards), [groups]);
 
   useEffect(() => {
     const id = setTimeout(() => setDebounced(query), DEBOUNCE_MS);
@@ -55,21 +61,21 @@ export function WardCombobox({
     onChange(slug);
     setOpen(false);
     setQuery("");
-    inputRef.current?.focus();
+    inputRef.current?.blur();
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setActive((a) => Math.min(a + 1, Math.max(matches.length - 1, 0)));
+      setActive((a) => Math.min(a + 1, Math.max(flat.length - 1, 0)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === "Enter") {
-      if (open && matches[active]) {
+      if (open && flat[active]) {
         e.preventDefault();
-        choose(matches[active].slug);
+        choose(flat[active].slug);
       }
     } else if (e.key === "Escape") {
       setOpen(false);
@@ -79,47 +85,29 @@ export function WardCombobox({
   }
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
       {selected ? (
-        <p role="status" className="text-sm font-semibold text-civic-green">
-          {t(lang, "ward.selected", { name: wardLabel(selected) })}
-        </p>
-      ) : null}
-
-      <label htmlFor={inputId} className="label">
-        {t(lang, "ward.label")} *
-      </label>
-
-      <div className="flex flex-wrap gap-2">
-        <input
-          ref={inputRef}
-          id={inputId}
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={open && matches[active] ? `${uid}-opt-${matches[active].slug}` : undefined}
-          aria-invalid={invalid}
-          aria-describedby={[`${uid}-hint`, describedById].filter(Boolean).join(" ") || undefined}
-          autoComplete="off"
-          className={`input flex-1 ${invalid ? "border-red-400" : ""}`}
-          placeholder={t(lang, "ward.placeholder")}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => {
-            // Delay so a click on an option registers before the list closes.
-            setTimeout(() => setOpen(false), 150);
-          }}
-          onKeyDown={onKeyDown}
-        />
-        {selected && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-3 rounded-lg border-2 border-civic-green bg-civic-green/5 p-4"
+        >
+          <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-civic-green text-lg font-bold text-white">
+            ✓
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-muted-stone">
+              {lang === "sw" ? "Kata iliyochaguliwa" : "Selected ward"}
+            </span>
+            <span className="block truncate text-lg font-extrabold text-nairobi-deep dark:text-warm-sand">
+              {selected.name}
+            </span>
+            <span className="block text-sm font-semibold text-muted-stone">
+              {selected.constituency} {lang === "sw" ? "Eneo" : "Constituency"}
+            </span>
+          </span>
           <button
             type="button"
-            className="btn-secondary !min-h-[48px] !py-2 text-sm"
+            className="btn-secondary !min-h-[44px] !py-2 text-sm"
             onClick={() => {
               onChange("");
               setQuery("");
@@ -128,15 +116,45 @@ export function WardCombobox({
           >
             {t(lang, "ward.clear")}
           </button>
-        )}
-      </div>
+        </div>
+      ) : null}
+
+      <label htmlFor={inputId} className="label">
+        {t(lang, "ward.label")} *
+      </label>
+
+      <input
+        ref={inputRef}
+        id={inputId}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open && flat[active] ? `${uid}-opt-${flat[active].slug}` : undefined}
+        aria-invalid={invalid}
+        aria-describedby={[`${uid}-hint`, describedById].filter(Boolean).join(" ") || undefined}
+        autoComplete="off"
+        className={`input ${invalid ? "border-red-400" : ""}`}
+        placeholder={t(lang, "ward.placeholder")}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => {
+          // Delay so a click on an option registers before the list closes.
+          setTimeout(() => setOpen(false), 150);
+        }}
+        onKeyDown={onKeyDown}
+      />
 
       <p id={`${uid}-hint`} className="text-xs text-muted-stone">
         {t(lang, "ward.hint")}
       </p>
 
       <p aria-live="polite" className="sr-only">
-        {open ? t(lang, "ward.results", { n: matches.length }) : ""}
+        {open ? t(lang, "ward.results", { n: flat.length }) : ""}
       </p>
 
       {open && (
@@ -146,29 +164,43 @@ export function WardCombobox({
           aria-label={t(lang, "ward.listLabel")}
           className="max-h-72 overflow-y-auto rounded-lg border border-stone-300 bg-white shadow-lg dark:bg-charcoal"
         >
-          {matches.length === 0 && (
+          {flat.length === 0 && (
             <li className="px-4 py-3 text-sm text-muted-stone">{t(lang, "ward.noResults")}</li>
           )}
-          {matches.map((m, i) => (
-            <li
-              key={m.slug}
-              id={`${uid}-opt-${m.slug}`}
-              role="option"
-              aria-selected={value === m.slug}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                choose(m.slug);
-              }}
-              onClick={() => choose(m.slug)}
-              className={`min-h-[48px] cursor-pointer px-4 py-3 text-sm ${
-                i === active ? "bg-civic-green/10" : ""
-              } ${value === m.slug ? "font-bold" : ""}`}
-            >
-              {wardLabel(m)}
+          {groups.map((g) => (
+            <li key={g.constituency} role="presentation">
+              <p aria-hidden="true" className="sticky top-0 bg-warm-sand px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-nairobi-deep dark:bg-white/10 dark:text-warm-sand">
+                {g.constituency}
+              </p>
+              <ul role="group" aria-label={g.constituency}>
+                {g.wards.map((m) => (
+                  <li
+                    key={m.slug}
+                    id={`${uid}-opt-${m.slug}`}
+                    role="option"
+                    aria-selected={value === m.slug}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      choose(m.slug);
+                    }}
+                    onClick={() => choose(m.slug)}
+                    className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm ${
+                      flat[active]?.slug === m.slug ? "bg-civic-green/10" : ""
+                    } ${value === m.slug ? "font-bold" : ""}`}
+                  >
+                    <span>{m.name}</span>
+                    {value === m.slug && (
+                      <span aria-hidden="true" className="font-bold text-civic-green">✓</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </li>
           ))}
         </ul>
       )}
+      {/* wardLabel kept for screen-reader announcements via i18n strings */}
+      <span className="sr-only">{selected ? wardLabel(selected) : ""}</span>
     </div>
   );
 }

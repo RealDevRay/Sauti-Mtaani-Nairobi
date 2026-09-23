@@ -36,13 +36,13 @@ export function PollForm({ poll }: { poll: Poll }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
-  const [draft, setDraft] = useState<AnswerDraftState>({ choices: {}, ratings: {}, texts: {} });
+  const [draft, setDraft] = useState<AnswerDraftState>({ choices: {}, ratings: {}, texts: {}, others: {} });
 
   useEffect(() => {
     // Answers saved before the consent/registration detour are restored, so the
     // resident never re-answers the same poll.
     const saved = loadDraft(poll.id);
-    if (saved && (Object.keys(saved.choices).length > 0 || Object.keys(saved.ratings).length > 0 || Object.keys(saved.texts).length > 0)) {
+    if (saved && (Object.keys(saved.choices).length > 0 || Object.keys(saved.ratings).length > 0 || Object.keys(saved.texts).length > 0 || Object.keys(saved.others ?? {}).length > 0)) {
       setDraft(saved);
       setRestored(true);
     }
@@ -82,7 +82,13 @@ export function PollForm({ poll }: { poll: Poll }) {
   }
 
   function setText(qid: string, value: string) {
-    setDraft((d) => ({ ...d, texts: { ...d.texts, [qid]: value.slice(0, 600) } }));
+    // Server caps open text at 500 chars (lib/validation.ts) — the input must
+    // match or residents can type 501+ chars then fail on submit.
+    setDraft((d) => ({ ...d, texts: { ...d.texts, [qid]: value.slice(0, 500) } }));
+  }
+
+  function setOther(qid: string, value: string) {
+    setDraft((d) => ({ ...d, others: { ...(d.others ?? {}), [qid]: value.slice(0, 200) } }));
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -287,6 +293,21 @@ export function PollForm({ poll }: { poll: Poll }) {
               {q.maxChoices && (
                 <p className="text-sm text-muted-stone">{t(lang, "poll.selectUpTo", { n: q.maxChoices })}</p>
               )}
+              {q.allowOther && (
+                <div className="mt-2">
+                  <label htmlFor={`o-${q.id}`} className="label">
+                    {lang === "sw" ? "Nyingine — tafadhali fafanua (si lazima)" : "Other — please specify (optional)"}
+                  </label>
+                  <input
+                    id={`o-${q.id}`}
+                    className="input"
+                    value={draft.others?.[q.id] ?? ""}
+                    onChange={(e) => setOther(q.id, e.target.value)}
+                    maxLength={200}
+                    placeholder={lang === "sw" ? "Andika hapa…" : "Type here…"}
+                  />
+                </div>
+              )}
             </div>
           )}
 
@@ -357,7 +378,7 @@ export function PollForm({ poll }: { poll: Poll }) {
               <textarea
                 id={`t-${q.id}`}
                 className="input min-h-[120px]"
-                maxLength={600}
+                maxLength={500}
                 value={draft.texts[q.id] ?? ""}
                 onChange={(e) => setText(q.id, e.target.value)}
                 placeholder={t(lang, "poll.openTextPlaceholder")}
