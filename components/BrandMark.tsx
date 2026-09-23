@@ -14,8 +14,8 @@ export function BrandMark({ className = "" }: { className?: string }) {
       height="44"
       className={className}
     >
-      <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#179847" strokeWidth="2" />
-      <g stroke="#1F6B52" strokeWidth="4" strokeLinecap="round">
+      <rect x="1" y="1" width="46" height="46" rx="10" fill="none" stroke="#F97316" strokeWidth="2" />
+      <g stroke="#EA580C" strokeWidth="4" strokeLinecap="round">
         <path d="M12 19v10" />
         <path d="M20 13v22" />
         <path d="M28 17v14" />

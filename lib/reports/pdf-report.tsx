@@ -14,8 +14,8 @@ import type { Recommendation } from "./outlook";
  */
 
 const BRAND = {
-  deep: "#123D32",
-  green: "#1F6B52",
+  deep: "#0A2342",
+  orange: "#EA580C",
   sand: "#F5F0E8",
   stone: "#66736D",
   pink: "#ED177F",
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 10, color: BRAND.stone, marginBottom: 8 },
   method: { fontSize: 9, color: BRAND.stone, marginBottom: 12 },
   h1: { fontSize: 15, color: BRAND.deep, marginTop: 16, marginBottom: 6 },
-  h2: { fontSize: 12, color: BRAND.green, marginTop: 10, marginBottom: 4 },
+  h2: { fontSize: 12, color: BRAND.orange, marginTop: 10, marginBottom: 4 },
   para: { marginBottom: 6, lineHeight: 1.4 },
   row: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ddd", paddingVertical: 3 },
   cellLabel: { flex: 3 },

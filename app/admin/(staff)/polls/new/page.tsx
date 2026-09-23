@@ -141,7 +141,7 @@ export default function NewPollPage() {
         <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border border-stone-300 p-3 text-sm">
           <input
             type="checkbox"
-            className="h-5 w-5 accent-[#1F6B52]"
+            className="h-5 w-5 accent-[#EA580C]"
             checked={draft.isPerennial}
             onChange={(e) => patch({ isPerennial: e.target.checked })}
           />
@@ -312,7 +312,7 @@ function QuestionCard({
       <label className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border border-stone-300 p-3 text-sm">
         <input
           type="checkbox"
-          className="h-5 w-5 accent-[#1F6B52]"
+          className="h-5 w-5 accent-[#EA580C]"
           checked={question.isRequired}
           onChange={(e) => onChange({ isRequired: e.target.checked })}
         />
@@ -418,7 +418,7 @@ function QuestionCard({
             <label className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-3 text-sm">
               <input
                 type="checkbox"
-                className="h-5 w-5 accent-[#1F6B52]"
+                className="h-5 w-5 accent-[#EA580C]"
                 checked={question.allowOther}
                 onChange={(e) => onChange(toggleAllowOther(question, e.target.checked))}
               />

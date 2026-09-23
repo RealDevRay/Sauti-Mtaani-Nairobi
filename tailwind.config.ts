@@ -12,9 +12,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Core Sauti Mtaani Nairobi palette
-        "nairobi-deep": "#123D32",
-        "civic-green": "#1F6B52",
+        // ODM-inspired palette: deep navy, vibrant orange, white
+        "nairobi-deep": "#0A2342",
+        "civic-orange": "#EA580C",
+        "brand-orange": "#F97316",
         "warm-sand": "#F5F0E8",
         "civic-white": "#FFFFFF",
         charcoal: "#1B1F1D",
@@ -22,7 +23,6 @@ const config: Config = {
         // Contextual accents (restrained)
         "office-orange": "#F28C28",
         "ngaaf-pink": "#ED177F",
-        "gov-green": "#179847",
       },
       fontFamily: {
         sans: [

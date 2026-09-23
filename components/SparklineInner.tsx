@@ -21,7 +21,7 @@ export function SparklineInner({ data }: { data: TrendPoint[] }) {
             <XAxis dataKey="day" tick={{ fontSize: 10 }} tickFormatter={(v: string) => v.slice(5)} />
             <YAxis allowDecimals={false} tick={{ fontSize: 10 }} width={28} />
             <Tooltip />
-            <Line type="monotone" dataKey="n" stroke="#1F6B52" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="n" stroke="#EA580C" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

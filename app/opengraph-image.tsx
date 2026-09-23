@@ -23,7 +23,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "72px",
-          background: "#123D32",
+          background: "#0A2342",
           color: "#F5F0E8",
           fontFamily: "sans-serif",
         }}
@@ -31,7 +31,7 @@ export default function OpengraphImage() {
         <div style={{ fontSize: 96, fontWeight: 800, letterSpacing: 2, color: "#FFFFFF" }}>
           SAUTI MTAANI
         </div>
-        <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: 12, color: "#179847" }}>
+        <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: 12, color: "#F97316" }}>
           NAIROBI
         </div>
         <div style={{ marginTop: 24, fontSize: 34, fontStyle: "italic" }}>

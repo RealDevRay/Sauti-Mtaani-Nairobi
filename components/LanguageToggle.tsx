@@ -41,7 +41,7 @@ export function LanguageToggle({
         <span
           aria-hidden="true"
           className={`absolute inset-y-1 w-[calc(50%-0.25rem)] rounded-full shadow-sm transition-[left] duration-200 ease-out ${
-            inverted ? "bg-white" : "bg-civic-green"
+            inverted ? "bg-white" : "bg-civic-orange"
           }`}
           style={{ left: activeIndex === 1 ? "50%" : "0.25rem" }}
         />

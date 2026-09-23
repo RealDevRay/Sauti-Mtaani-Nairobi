@@ -98,7 +98,7 @@ function RegisterForm() {
             <label
               key={a}
               className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${
-                ageBand === a ? "border-civic-green bg-civic-green/5" : "border-stone-300"
+                ageBand === a ? "border-civic-orange bg-civic-orange/5" : "border-stone-300"
               }`}
             >
               <input
@@ -107,7 +107,7 @@ function RegisterForm() {
                 value={a}
                 checked={ageBand === a}
                 onChange={() => setAgeBand(a)}
-                className="h-5 w-5 accent-[#1F6B52]"
+                className="h-5 w-5 accent-[#EA580C]"
                 required
               />
               {a}
@@ -123,7 +123,7 @@ function RegisterForm() {
             <label
               key={g}
               className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${
-                gender === g ? "border-civic-green bg-civic-green/5" : "border-stone-300"
+                gender === g ? "border-civic-orange bg-civic-orange/5" : "border-stone-300"
               }`}
             >
               <input
@@ -132,7 +132,7 @@ function RegisterForm() {
                 value={g}
                 checked={gender === g}
                 onChange={() => setGender(g)}
-                className="h-5 w-5 accent-[#1F6B52]"
+                className="h-5 w-5 accent-[#EA580C]"
                 required
               />
               {g}

@@ -7,8 +7,8 @@ import { SuppressionNote, SuppressedValue } from "./SuppressionNote";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
-// Accessible, non-partisan categorical palette (never party colors for sentiment).
-const PALETTE = ["#1F6B52", "#3A8FB7", "#7A6C5D", "#B08968", "#5C6B73", "#9DB4A0", "#C4B299", "#6D7C6E", "#8FA998", "#D6CFC2"];
+// ODM-inspired categorical scale: orange lead, navy anchor, warm neutrals.
+const PALETTE = ["#EA580C", "#0A2342", "#F59E0B", "#38BDF8", "#94A3B8", "#F97316", "#1D4ED8", "#FB923C", "#64748B", "#FDBA74"];
 
 export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAggregate }) {
   const [lang] = useLang();

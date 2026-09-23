@@ -94,9 +94,9 @@ export function WardCombobox({
           ref={cardRef}
           tabIndex={-1}
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-lg border-2 border-civic-green bg-civic-green/5 p-4 focus-visible:outline-none"
+          className="flex flex-wrap items-center gap-3 rounded-lg border-2 border-civic-orange bg-civic-orange/5 p-4 focus-visible:outline-none"
         >
-          <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-civic-green text-lg font-bold text-white">
+          <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-civic-orange text-lg font-bold text-white">
             ✓
           </span>
           <span className="min-w-0 flex-1">
@@ -194,12 +194,12 @@ export function WardCombobox({
                     }}
                     onClick={() => choose(m.slug)}
                     className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm ${
-                      flat[active]?.slug === m.slug ? "bg-civic-green/10" : ""
+                      flat[active]?.slug === m.slug ? "bg-civic-orange/10" : ""
                     } ${value === m.slug ? "font-bold" : ""}`}
                   >
                     <span>{m.name}</span>
                     {value === m.slug && (
-                      <span aria-hidden="true" className="font-bold text-civic-green">✓</span>
+                      <span aria-hidden="true" className="font-bold text-civic-orange">✓</span>
                     )}
                   </li>
                 ))}

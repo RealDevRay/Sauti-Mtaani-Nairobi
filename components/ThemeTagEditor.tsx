@@ -161,7 +161,7 @@ export function ThemeTagEditor({ item, themes }: { item: ReviewItem; themes: Rev
           {chips.map((c) => (
             <span
               key={c.slug}
-              className="inline-flex items-center gap-2 rounded-full border border-civic-green px-3 py-1 text-xs"
+              className="inline-flex items-center gap-2 rounded-full border border-civic-orange px-3 py-1 text-xs"
             >
               {c.displayName} ({Math.round(c.confidence * 100)}%)
               <button
@@ -195,7 +195,7 @@ export function ThemeTagEditor({ item, themes }: { item: ReviewItem; themes: Rev
           >
             <input
               type="checkbox"
-              className="h-4 w-4 accent-[#1F6B52]"
+              className="h-4 w-4 accent-[#EA580C]"
               checked={selected.includes(theme.id)}
               onChange={() => toggle(theme.id)}
             />

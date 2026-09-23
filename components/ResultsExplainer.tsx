@@ -45,7 +45,7 @@ export function ResultsExplainer({ pollId }: { pollId: string }) {
   }
 
   return (
-    <section className="card border-l-4 border-l-civic-green" aria-live="polite">
+    <section className="card border-l-4 border-l-civic-orange" aria-live="polite">
       <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">
         {lang === "sw" ? "Maelezo kwa ufupi" : "Results in plain words"}
       </h2>

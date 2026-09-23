@@ -21,7 +21,7 @@ export function PollCard({ poll }: { poll: Poll }) {
     poll.status === "live" ? "pollcard.statusLive" : poll.status === "closed" ? "pollcard.statusClosed" : "pollcard.statusDraft";
   return (
     <article
-      className={`card transition-shadow hover:shadow-md ${isNgaaf ? "border-l-4 border-l-ngaaf-pink" : "border-l-4 border-l-civic-green"}`}
+      className={`card transition-shadow hover:shadow-md ${isNgaaf ? "border-l-4 border-l-ngaaf-pink" : "border-l-4 border-l-civic-orange"}`}
     >
       {isNgaaf && (
         <p className="mb-2 inline-block rounded-full bg-ngaaf-pink/10 px-3 py-1 text-xs font-bold text-ngaaf-pink">
@@ -29,14 +29,14 @@ export function PollCard({ poll }: { poll: Poll }) {
         </p>
       )}
       {poll.isPerennial && (
-        <p className="mb-2 inline-block rounded-full bg-civic-green/10 px-3 py-1 text-xs font-bold text-civic-green">
+        <p className="mb-2 inline-block rounded-full bg-civic-orange/10 px-3 py-1 text-xs font-bold text-civic-orange">
           {t(lang, "pollcard.openAllYear")}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-bold text-nairobi-deep dark:text-warm-sand">{pollTitle(poll, lang)}</h2>
         {done && (
-          <span className="rounded-full bg-civic-green/10 px-2.5 py-0.5 text-xs font-bold text-civic-green">
+          <span className="rounded-full bg-civic-orange/10 px-2.5 py-0.5 text-xs font-bold text-civic-orange">
             {t(lang, "pollcard.done")}
           </span>
         )}

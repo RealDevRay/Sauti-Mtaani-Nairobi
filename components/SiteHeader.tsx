@@ -6,14 +6,14 @@ import { TabNav } from "./TabNav";
 
 export function SiteHeader() {
   return (
-    <header className="bg-gradient-to-br from-nairobi-deep to-[#0d2b23] text-white shadow-md">
+    <header className="bg-gradient-to-br from-nairobi-deep to-[#071A33] text-white shadow-md">
       <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <Link href="/" className="flex items-start gap-3">
             <BrandMark className="-mt-1 shrink-0" />
             <span className="block">
               <span className="block text-2xl font-extrabold tracking-wide">SAUTI MTAANI</span>
-              <span className="block text-lg font-bold tracking-[0.2em] text-gov-green">NAIROBI</span>
+              <span className="block text-lg font-bold tracking-[0.2em] text-brand-orange">NAIROBI</span>
               <span className="mt-1 block text-sm italic text-warm-sand">
                 Your voice. Your ward. Your Nairobi.
               </span>

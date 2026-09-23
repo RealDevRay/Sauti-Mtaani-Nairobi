@@ -8,7 +8,7 @@ export function Badge({
 }) {
   const tones: Record<string, string> = {
     neutral: "bg-black/5 text-charcoal dark:bg-white/10 dark:text-warm-sand",
-    live: "bg-civic-green/10 text-civic-green dark:text-[#7fd1b5]",
+    live: "bg-civic-orange/10 text-civic-orange dark:text-[#FDBA74]",
     draft: "bg-black/5 text-muted-stone dark:bg-white/10 dark:text-warm-sand/70",
     closed: "bg-black/5 text-muted-stone dark:bg-white/10 dark:text-warm-sand/70",
     warn: "border-l-4 border-l-office-orange bg-office-orange/10 font-semibold",

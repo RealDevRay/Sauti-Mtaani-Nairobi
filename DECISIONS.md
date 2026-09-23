@@ -26,6 +26,6 @@
 - Answer inserts clean up the parent submission on partial failure (no partial completed poll), with DB UNIQUE constraints as the race guard.
 - Audit writes are best-effort (never break primary flow); DB trigger keeps `audit_log` append-only. Failures are surfaced as structured `console.error` lines (`lib/observability.ts`) so an audit outage is visible in Netlify function logs rather than silent.
 - Poll editing after responses exist is block-and-version: a poll's questions are frozen once responses exist (results must mean what they said), and admins create a versioned draft copy via `POST /api/admin/polls/[id]/version` instead of editing in place.
-- Dark mode follows `prefers-color-scheme` (media query, no JS/toggle); light remains the designed default and civic-green stays the constant accent.
+- Dark mode follows `prefers-color-scheme` (media query, no JS/toggle); light remains the designed default and civic-orange stays the constant accent.
 - Bilingual support covers UI chrome + consent notice (English/Kiswahili); DB-stored poll content stays in its authored language. Full i18n deferred deliberately.
 - Logging redacts identity-shaped keys (IP, digest, voter, email, phone, token…) before serialization, so a caller mistake cannot leak PII into function logs; no third-party observability SDK is bundled.

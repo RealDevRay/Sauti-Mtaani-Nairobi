@@ -85,7 +85,7 @@ function ConsentForm() {
           type="checkbox"
           checked={agreed}
           onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-1 h-5 w-5 accent-[#1F6B52]"
+          className="mt-1 h-5 w-5 accent-[#EA580C]"
         />
         <span>{t(lang, "consent.checkbox")}</span>
       </label>

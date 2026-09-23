@@ -200,7 +200,7 @@ export function PollForm({ poll }: { poll: Poll }) {
       <LanguageToggle />
 
       {restored && !already && (
-        <p role="status" className="card border-l-4 border-l-civic-green text-sm font-semibold">
+        <p role="status" className="card border-l-4 border-l-civic-orange text-sm font-semibold">
           {t(lang, "poll.draftRestored")}
         </p>
       )}
@@ -221,7 +221,7 @@ export function PollForm({ poll }: { poll: Poll }) {
           aria-valuenow={progress.answered}
           aria-labelledby="poll-progress-label"
         >
-          <div className="h-2 rounded-full bg-civic-green" style={{ width: `${progress.percent}%` }} />
+          <div className="h-2 rounded-full bg-civic-orange" style={{ width: `${progress.percent}%` }} />
         </div>
         <p aria-live="polite" className="text-sm text-muted-stone">
           {t(lang, "poll.progress", { answered: progress.answered, total: progress.total })}
@@ -267,7 +267,7 @@ export function PollForm({ poll }: { poll: Poll }) {
                   <label
                     key={o.id}
                     className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border p-3 text-[15px] ${
-                      checked ? "border-civic-green bg-civic-green/5" : "border-stone-300"
+                      checked ? "border-civic-orange bg-civic-orange/5" : "border-stone-300"
                     }`}
                   >
                     <input
@@ -291,7 +291,7 @@ export function PollForm({ poll }: { poll: Poll }) {
                           return next;
                         });
                       }}
-                      className="h-5 w-5 accent-[#1F6B52]"
+                      className="h-5 w-5 accent-[#EA580C]"
                     />
                     {optionLabel(o, lang)}
                   </label>
@@ -359,7 +359,7 @@ export function PollForm({ poll }: { poll: Poll }) {
                     onClick={() => setRating(q.id, m.v)}
                     className={`flex min-h-[64px] w-[76px] flex-col items-center justify-center gap-1 rounded-lg border p-2 ${
                       draft.ratings[q.id] === m.v
-                        ? "border-civic-green bg-civic-green/10"
+                        ? "border-civic-orange bg-civic-orange/10"
                         : "border-stone-300"
                     }`}
                   >

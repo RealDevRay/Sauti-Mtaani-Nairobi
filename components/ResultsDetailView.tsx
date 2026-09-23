@@ -61,8 +61,8 @@ export function ResultsDetailView({
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
         {live && agg && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-green/10 px-3 py-1 text-xs font-bold text-civic-green" role="status">
-            <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulse rounded-full bg-civic-green" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-orange/10 px-3 py-1 text-xs font-bold text-civic-orange" role="status">
+            <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulse rounded-full bg-civic-orange" />
             {ageLabel(updatedAt, now, lang)}
           </span>
         )}

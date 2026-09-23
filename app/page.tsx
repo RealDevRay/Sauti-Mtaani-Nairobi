@@ -50,7 +50,7 @@ export default function Home() {
           <ol className="mt-3 space-y-3 text-sm leading-relaxed">
             {STEP_KEYS.map((key, i) => (
               <li key={key} className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-xs font-bold text-white dark:bg-civic-green">
+                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-xs font-bold text-white dark:bg-civic-orange">
                   {i + 1}
                 </span>
                 <span>{t(lang, key)}</span>
