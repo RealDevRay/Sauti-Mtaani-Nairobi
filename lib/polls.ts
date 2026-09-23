@@ -276,15 +276,24 @@ const RAW_SEED_POLLS: Poll[] = [
   },
 ];
 
-export const SEED_POLLS: Poll[] = RAW_SEED_POLLS.map(withSw);
+export const SEED_POLLS: Poll[] = (() => {
+  const withLang = RAW_SEED_POLLS.map(withSw);
+  // Same featured-first order as the DB path: the 2027 ranking poll leads.
+  const RANKING_FIRST = "55555555-5555-4555-8555-555555555555";
+  return [...withLang].sort((a, b) => {
+    if (a.id === RANKING_FIRST && b.id !== RANKING_FIRST) return -1;
+    if (b.id === RANKING_FIRST && a.id !== RANKING_FIRST) return 1;
+    return 0;
+  });
+})();
 
 export async function listPolls(): Promise<Poll[]> {
   if (!isServiceRoleConfigured() && !process.env.NEXT_PUBLIC_SUPABASE_URL) return SEED_POLLS;
   try {
     const sb = await createSupabaseServiceClient();
     const { data: polls } = await sb.from("polls").select("*").in("status", ["live", "closed"]).order("created_at");
-    if (!polls || (polls as unknown[]).length === 0) return SEED_POLLS;
-    const rows = polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean; is_ngaaf?: boolean | null }[];
+    const rows = (polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean; is_ngaaf?: boolean | null; created_at?: string }[] | null) ?? [];
+    if (rows.length === 0) return SEED_POLLS;
     const pollIds = rows.map((p) => p.id);
     // Three queries total, assembled in memory (was N+1: ~17 round trips for 4 polls).
     const { data: allQs } = await sb.from("questions").select("*").in("poll_id", pollIds).order("display_order");
@@ -309,7 +318,18 @@ export async function listPolls(): Promise<Poll[]> {
       });
       qsByPoll.set(q.poll_id, list);
     }
-    return rows.map((p) =>
+    // Featured-first, then newest: the 2027 ranking poll always leads the
+    // /polls page and the homepage hero; drafts never appear (query is
+    // already live/closed only).
+    const RANKING_FIRST = "55555555-5555-4555-8555-555555555555";
+    const byDate = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
+      (b.created_at ?? "").localeCompare(a.created_at ?? "");
+    const ordered = [...rows].sort((a, b) => {
+      if (a.id === RANKING_FIRST && b.id !== RANKING_FIRST) return -1;
+      if (b.id === RANKING_FIRST && a.id !== RANKING_FIRST) return 1;
+      return byDate(a, b);
+    });
+    return ordered.map((p) =>
       withSw({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: typeof p.is_ngaaf === "boolean" ? p.is_ngaaf : p.id.startsWith("3333"), questions: qsByPoll.get(p.id) ?? [] })
     );
   } catch {
