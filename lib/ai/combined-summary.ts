@@ -21,13 +21,22 @@ export function buildCombinedSummaryPrompt(data: CombinedReportData, outlook?: O
   system: string;
   user: string;
 } {
+  const isSingle = data.polls.length === 1;
+  const contextDirective = isSingle
+    ? `You are drafting a focused briefing note on a SPECIFIC POLL: "${data.polls[0].title}". Synthesize all metrics, choices, and ratings for this poll.`
+    : `You are drafting a comprehensive briefing note synthesizing a COMBINED REPORT across ${data.polls.length} polls in Nairobi County.`;
+
   const system = [
-    "You draft a short internal briefing note for the Office of the Nairobi Woman Representative.",
+    "You draft an executive briefing note for the Office of the Nairobi Woman Representative.",
+    contextDirective,
     "You are given ONLY aggregate counts from self-selected online polls (small groups already hidden).",
     "Rules: never invent numbers, never speculate about individuals, never name or describe a respondent,",
-    "never claim the polls are scientific or representative, never present the sentiment index as an election-win probability,",
-    "and keep the summary to 2-4 paragraphs plus 3-6 recommendations.",
+    "never claim the polls are scientific or representative, never present the sentiment index as an election-win probability.",
     "Always note that the sample is self-selected where you state a finding.",
+    "Structure the summary in 2-4 clean paragraphs:",
+    "- Paragraph 1: Overview of citizen participation and headline highlights.",
+    "- Paragraph 2: Core findings from choices, candidate races (if present), and service ratings.",
+    "- FINAL PARAGRAPH (MANDATORY): You MUST ALWAYS conclude with a dedicated final section beginning with 'Conclusion & Strategic Takeaway:' that delivers a decisive summary and clear operational/leadership takeaway for the Woman Representative based on the data.",
     'Reply with JSON only, exactly: {"summary":"<text>","recommendations":[{"area":"<what>","action":"improve|maintain|watch","reason":"<why>"}]}',
   ].join(" ");
   const pollLines = data.polls
@@ -137,9 +146,26 @@ export function buildFallbackSummary(data: CombinedReportData): string {
 
   const pollSection = leaderLines.length > 0 ? leaderLines.join("\n\n") : "";
 
+  // Dedicated final conclusion synthesizing either single-poll or combined insights
+  let conclusion = "";
+  if (polls.length === 1) {
+    const single = polls[0];
+    const topChoice = single.questions
+      .flatMap((q) => q.choices)
+      .filter((c): c is typeof c & { count: number } => typeof c.count === "number")
+      .sort((a, b) => b.count - a.count)[0];
+    const leadDetail =
+      topChoice && topChoice.count > 0
+        ? `with "${topChoice.label}" demonstrating the foremost resident backing (${topChoice.count} vote${topChoice.count === 1 ? "" : "s"})`
+        : "establishing an early baseline of resident participation";
+    conclusion = `Conclusion & Strategic Takeaway: For "${single.title}", feedback signals active citizen engagement ${leadDetail}. The Office should utilize these findings to steer targeted community dialogue and ensure grassroots feedback directly informs ongoing legislative and grassroots initiatives.`;
+  } else {
+    conclusion = `Conclusion & Strategic Takeaway: Across all active Nairobi county surveys, the combined feedback reflects robust civic interest in representative leadership and essential community services. Strategic priority should be given to sustaining high-performing programmes while decisively addressing the recurring service and governance priorities voiced by residents across Nairobi's wards.`;
+  }
+
   const caveat = `These results reflect expressed resident sentiment within a self-selected online sample and should guide follow-up, not stand as a scientific measure. ${data.methodology}`;
 
-  return [overview, pollSection, themeLine, caveat].filter(Boolean).join("\n\n");
+  return [overview, pollSection, themeLine, conclusion, caveat].filter(Boolean).join("\n\n");
 }
 
 /** Always succeeds. `source` tells the caller which path produced it. */

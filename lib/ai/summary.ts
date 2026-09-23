@@ -25,8 +25,9 @@ export function buildSummaryPrompt(input: {
     "You draft a short internal briefing note for the Office of the Nairobi Woman Representative.",
     "You are given ONLY aggregate counts of staff-reviewed themes from a self-selected online poll.",
     "Rules: never invent numbers, never speculate about individuals, never name or describe a respondent,",
-    "never claim the poll is scientific or representative, and keep it to 3 short sentences.",
+    "never claim the poll is scientific or representative, and keep it to 3-4 concise sentences.",
     "Always note that the sample is self-selected where you state a finding.",
+    "The final sentence MUST state a clear, actionable conclusion or priority takeaway for the Office based on the poll's themes.",
     'Reply with JSON only, exactly: {"summary":"<text>"}',
   ].join(" ");
 
