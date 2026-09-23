@@ -16,11 +16,23 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: pdfPackages,
+  outputFileTracingIncludes: {
+    "/api/**/*": [
+      "./node_modules/pdfkit/js/standard-fonts/**/*",
+      "./node_modules/pdfkit/js/data/**/*",
+    ],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "100kb",
     },
     serverComponentsExternalPackages: pdfPackages,
+    outputFileTracingIncludes: {
+      "/api/**/*": [
+        "./node_modules/pdfkit/js/standard-fonts/**/*",
+        "./node_modules/pdfkit/js/data/**/*",
+      ],
+    },
   },
   async headers() {
     return [

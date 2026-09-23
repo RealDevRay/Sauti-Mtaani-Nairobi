@@ -1,4 +1,5 @@
 import React from "react";
+import "./pdf-fonts";
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import type { CombinedReportData } from "./report-data";
 import type { Outlook, Recommendation, ProbabilityReport } from "./outlook";
@@ -149,10 +150,13 @@ function ReportDoc({
         ) : null}
         {(summary.recommendations ?? []).length > 0 ? (
           <View>
-            <Text style={styles.h1}>Recommendations — where to improve, maintain, watch</Text>
+            <Text style={styles.h1}>Actionable Recommendations</Text>
             {(summary.recommendations ?? []).map((r, i) => (
               <Text key={i} style={styles.para}>
-                [{r.action.toUpperCase()}] {r.area} — {r.reason}
+                <Text style={{ fontWeight: 700, color: r.action === "improve" ? BRAND.orange : BRAND.deep }}>
+                  [{r.action.toUpperCase()}]
+                </Text>{" "}
+                <Text style={{ fontWeight: 700 }}>{r.area}:</Text> {r.reason}
               </Text>
             ))}
           </View>

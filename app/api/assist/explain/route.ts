@@ -4,6 +4,7 @@ import { z } from "zod";
 import { extractTrustedClientIp, digestForRateLimit } from "@/lib/network";
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
 import { getPublicAggregate } from "@/lib/aggregates";
+import { getPublicThreshold } from "@/lib/threshold";
 import { getPoll } from "@/lib/polls";
 import { getWardInfo } from "@/lib/nairobi-wards";
 import { explainResults } from "@/lib/ai/results-explainer";
@@ -58,7 +59,8 @@ export async function POST(req: Request) {
   if (!poll) return NextResponse.json({ ok: false, message: "Unknown poll." }, { status: 404 });
   let agg = null;
   try {
-    agg = await getPublicAggregate(parsed.data.pollId, 10);
+    const threshold = await getPublicThreshold();
+    agg = await getPublicAggregate(parsed.data.pollId, threshold);
   } catch {
     agg = null;
   }

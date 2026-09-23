@@ -133,12 +133,13 @@ export function buildFallbackSummary(data: CombinedReportData): string {
     totals.acceptedResponses > 0 && totals.acceptedResponses < 10
       ? ` With only ${totals.acceptedResponses} response${totals.acceptedResponses === 1 ? "" : "s"} so far, treat every share as provisional — the tally is exact, but the picture will move as more residents vote.`
       : "";
-  return [
-    `Across ${totals.polls} poll${totals.polls === 1 ? "" : "s"}, ${totals.acceptedResponses} response${totals.acceptedResponses === 1 ? " was" : "s were"} accepted. The most answered poll was "${top.title}" (${top.acceptedCount} response${top.acceptedCount === 1 ? "" : "s"}); the least answered was "${bottom.title}" (${bottom.acceptedCount} response${bottom.acceptedCount === 1 ? "" : "s"}).${smallSample}`,
-    ...leaderLines,
-    themeLine,
-    `These results come from a self-selected online sample and should guide follow-up, not stand as a scientific measure. ${data.methodology}`,
-  ].join(" ");
+  const overview = `Across ${totals.polls} poll${totals.polls === 1 ? "" : "s"}, ${totals.acceptedResponses} response${totals.acceptedResponses === 1 ? " was" : "s were"} accepted. The most answered poll was "${top.title}" (${top.acceptedCount} response${top.acceptedCount === 1 ? "" : "s"}); the least answered was "${bottom.title}" (${bottom.acceptedCount} response${bottom.acceptedCount === 1 ? "" : "s"}).${smallSample}`;
+
+  const pollSection = leaderLines.length > 0 ? leaderLines.join("\n\n") : "";
+
+  const caveat = `These results reflect expressed resident sentiment within a self-selected online sample and should guide follow-up, not stand as a scientific measure. ${data.methodology}`;
+
+  return [overview, pollSection, themeLine, caveat].filter(Boolean).join("\n\n");
 }
 
 /** Always succeeds. `source` tells the caller which path produced it. */

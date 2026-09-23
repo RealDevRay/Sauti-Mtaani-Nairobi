@@ -40,6 +40,8 @@ export function buildExplainerPrompt(input: ExplainerInput): { system: string; u
     "You are given ONLY aggregate counts where small groups are already hidden.",
     "Rules: never invent numbers, never describe or speculate about any individual,",
     "never claim the poll is scientific or representative, always note the sample is self-selected,",
+    "never declare an option with 0 votes or an option that is hidden as the winner or most picked,",
+    "if an option has the most votes, accurately state it leads; if no votes are recorded, state that clearly,",
     "keep the summary to 2-3 short sentences, and reply in " +
       (input.lang === "sw" ? "Kiswahili" : "English") + ".",
     'Reply with JSON only, exactly: {"summary":"<text>","wardLine":"<optional one line>"}',
@@ -70,20 +72,52 @@ export function buildExplainerFallback(input: ExplainerInput): { summary: string
   const bits: string[] = [];
   for (const q of input.choices) {
     const visible = q.options.filter((o): o is typeof o & { count: number } => typeof o.count === "number");
-    if (visible.length === 0) {
-      bits.push(`Results for "${q.prompt}" need more responses before they can be published.`);
+    const positive = visible.filter((o) => o.count > 0);
+    if (positive.length === 0) {
+      if (visible.length === 0) {
+        bits.push(
+          input.lang === "sw"
+            ? `Matokeo ya "${q.prompt}" yanahitaji majibu zaidi kabla ya kuchapishwa.`
+            : `Results for "${q.prompt}" need more responses before they can be published.`
+        );
+      } else {
+        bits.push(
+          input.lang === "sw"
+            ? `Hakuna kura zilizopigwa kwa "${q.prompt}" bado.`
+            : `No votes have been recorded for "${q.prompt}" yet.`
+        );
+      }
       continue;
     }
-    const top = visible.reduce((a, b) => (b.count > a.count ? b : a));
-    const share = input.acceptedCount > 0 ? ` (${Math.round((top.count / input.acceptedCount) * 100)}% of ${input.acceptedCount})` : "";
-    bits.push(`${q.prompt} — most residents picked "${top.label}" with ${top.count}${share}.`);
+    const maxCount = Math.max(...positive.map((o) => o.count));
+    const leaders = positive.filter((o) => o.count === maxCount);
+    if (leaders.length === 1) {
+      const top = leaders[0];
+      const share = input.acceptedCount > 0 ? ` (${Math.round((top.count / input.acceptedCount) * 100)}% of ${input.acceptedCount})` : "";
+      if (input.lang === "sw") {
+        bits.push(`${q.prompt} — "${top.label}" inaongoza kwa kura ${top.count}${share}.`);
+      } else {
+        bits.push(`${q.prompt} — "${top.label}" leads with ${top.count}${share}.`);
+      }
+    } else {
+      const leaderLabels = leaders.map((l) => `"${l.label}"`).join(input.lang === "sw" ? " na " : " and ");
+      if (input.lang === "sw") {
+        bits.push(`${q.prompt} — ${leaderLabels} zinalingana kwa kura ${maxCount} kila moja.`);
+      } else {
+        bits.push(`${q.prompt} — ${leaderLabels} are tied with ${maxCount} vote${maxCount === 1 ? "" : "s"} each.`);
+      }
+    }
   }
   for (const q of input.ratings) {
     const visible = q.values.filter((r): r is typeof r & { count: number } => typeof r.count === "number");
     const total = visible.reduce((s, r) => s + r.count, 0);
     if (total <= 0) continue;
     const avg = (visible.reduce((s, r) => s + r.value * r.count, 0) / total).toFixed(1);
-    bits.push(`${q.prompt} — average rating ${avg} out of 5.`);
+    if (input.lang === "sw") {
+      bits.push(`${q.prompt} — wastani wa alama ni ${avg} kati ya 5.`);
+    } else {
+      bits.push(`${q.prompt} — average rating ${avg} out of 5.`);
+    }
   }
   const head = bits.slice(0, 3).join(" ");
   const summary =

@@ -3,7 +3,7 @@ import type { CombinedReportData } from "./report-data";
 import type { Outlook, Recommendation, ProbabilityReport, ProbabilityEntry } from "./outlook";
 
 /**
- * .docx buffer builder (docx package, pure JS — Netlify-safe).
+ * .docx buffer builder (docx package, pure JS — Netlify/Vercel-safe).
  *
  * Privacy: renders only the already-suppressed CombinedReportData. Suppressed
  * cells (null) render as an em-dash with a footnote; zero cells render "0".
@@ -19,6 +19,13 @@ function pct(n: number | null, total: number): string {
   return `${Math.round((n / total) * 100)}%`;
 }
 
+function renderBarText(percent: number): string {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  const filled = Math.round(clamped / 10);
+  const empty = 10 - filled;
+  return `${"█".repeat(filled)}${"░".repeat(empty)} ${clamped}%`;
+}
+
 function leaderText(cells: { label: string; count: number | null }[], total: number): string | null {
   const visible = cells.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
   if (visible.length === 0 || total <= 0) return null;
@@ -27,85 +34,56 @@ function leaderText(cells: { label: string; count: number | null }[], total: num
   return `Leading: ${top.label} — ${top.count} (${pct(top.count, total)})`;
 }
 
-function cell(text: string, bold = false): TableCell {
-  return new TableCell({
-    children: [new Paragraph({ children: [new TextRun({ text, bold, size: 20 })] })],
-    width: { size: 33, type: WidthType.PERCENTAGE },
-  });
-}
+const tableBorders = {
+  top: { style: "single" as const, size: 1, color: "D1D5DB" },
+  bottom: { style: "single" as const, size: 1, color: "D1D5DB" },
+  left: { style: "single" as const, size: 1, color: "D1D5DB" },
+  right: { style: "single" as const, size: 1, color: "D1D5DB" },
+  insideHorizontal: { style: "single" as const, size: 1, color: "E5E7EB" },
+  insideVertical: { style: "single" as const, size: 1, color: "E5E7EB" },
+};
 
-/**
- * Horizontal bar as a 1-row nested table: the filled fraction is an orange
- * cell sized to the percentage, the remainder a transparent cell. Word renders
- * this as a clean bar chart without any image dependency.
- */
-function barRow(label: string, percent: number, value: string): TableRow {
-  const p = Math.max(0, Math.min(100, Math.round(percent)));
-  return new TableRow({
+function cell(text: string, bold = false, widthPct = 25, isHeader = false): TableCell {
+  return new TableCell({
     children: [
-      new TableCell({
-        width: { size: 30, type: WidthType.PERCENTAGE },
-        children: [new Paragraph({ children: [new TextRun({ text: label, size: 20 })] })],
-      }),
-      new TableCell({
-        width: { size: 40, type: WidthType.PERCENTAGE },
+      new Paragraph({
         children: [
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            borders: noBorders,
-            rows: [
-              new TableRow({
-                children: [
-                  new TableCell({
-                    width: { size: p, type: WidthType.PERCENTAGE },
-                    shading: p > 0 ? { fill: "EA580C" } : undefined,
-                    children: [new Paragraph({ children: [new TextRun({ text: " ", size: 8 })] })],
-                  }),
-                  new TableCell({
-                    width: { size: 100 - p, type: WidthType.PERCENTAGE },
-                    shading: { fill: "F5F0E8" },
-                    children: [new Paragraph({ children: [new TextRun({ text: " ", size: 8 })] })],
-                  }),
-                ],
-              }),
-            ],
+          new TextRun({
+            text,
+            bold,
+            size: 20, // 10pt
+            color: isHeader ? "0A2342" : "222222",
           }),
         ],
       }),
-      new TableCell({
-        width: { size: 30, type: WidthType.PERCENTAGE },
-        children: [new Paragraph({ children: [new TextRun({ text: value, size: 20 })] })],
-      }),
     ],
+    width: { size: widthPct, type: WidthType.PERCENTAGE },
+    shading: isHeader ? { fill: "F5F0E8" } : undefined,
+    borders: tableBorders,
   });
-}
-
-const noBorders = {
-  top: { style: "none" as const, size: 0, color: "FFFFFF" },
-  bottom: { style: "none" as const, size: 0, color: "FFFFFF" },
-  left: { style: "none" as const, size: 0, color: "FFFFFF" },
-  right: { style: "none" as const, size: 0, color: "FFFFFF" },
-  insideHorizontal: { style: "none" as const, size: 0, color: "FFFFFF" },
-  insideVertical: { style: "none" as const, size: 0, color: "FFFFFF" },
-};
-
-function barTable(rows: TableRow[]): Table {
-  return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noBorders, rows });
 }
 
 /** Probability table for one question: option, votes, share, probability. */
 function probabilityTable(entry: ProbabilityEntry): Table {
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: tableBorders,
     rows: [
-      new TableRow({ children: [cell("Option", true), cell("Votes", true), cell("Share", true), cell("Probability", true)] }),
+      new TableRow({
+        children: [
+          cell("Option / Candidate", true, 40, true),
+          cell("Published Votes", true, 20, true),
+          cell("Vote Share", true, 20, true),
+          cell("Smoothed Probability", true, 20, true),
+        ],
+      }),
       ...entry.rows.map((r) =>
         new TableRow({
           children: [
-            cell(r.label),
-            cell(fmtCount(r.count)),
-            cell(`${r.share}%`),
-            cell(`${r.probability}%`),
+            cell(r.label, false, 40),
+            cell(fmtCount(r.count), false, 20),
+            cell(`${r.share}%`, false, 20),
+            cell(`${r.probability}% (${renderBarText(r.probability)})`, false, 20),
           ],
         })
       ),
@@ -124,23 +102,24 @@ export async function buildDocxReport(
     new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun("Sauti Mtaani Nairobi — Combined Report")] }),
     new Paragraph({ children: [new TextRun(`Office of the Nairobi Woman Representative · ${date}`)] }),
     new Paragraph({ children: [new TextRun({ text: data.methodology, italics: true, size: 20 })] }),
-    new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Executive summary")] }),
+    new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Executive Summary")] }),
     new Paragraph({
       children: [
         new TextRun({
-          text: summary.source === "ai" ? "AI-drafted, reviewed by staff before circulation. " : "Generated from aggregate counts. ",
+          text: summary.source === "ai" ? "AI-drafted, reviewed by staff before circulation. " : "Generated deterministically from verified aggregate counts. ",
           italics: true,
           size: 20,
         }),
       ],
     }),
     ...summary.summary.split("\n\n").map(
-      (p) => new Paragraph({ children: [new TextRun(p)] })
+      (p) => new Paragraph({ children: [new TextRun(p)], spacing: { after: 120 } })
     ),
   ];
+
   if (outlook) {
     children.push(
-      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Performance outlook")] }),
+      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Performance Outlook")] }),
       new Paragraph({
         children: [
           new TextRun({
@@ -151,143 +130,223 @@ export async function buildDocxReport(
         ],
       }),
       new Paragraph({ children: [new TextRun({ text: outlook.method, italics: true, size: 20 })] }),
-      barTable(
-        outlook.perPoll.map(
-          (p) => barRow(p.pollTitle, p.score ?? 0, p.score === null ? "insufficient data" : `${p.score}/100 (${p.responses})`)
-        )
-      )
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        borders: tableBorders,
+        rows: [
+          new TableRow({
+            children: [
+              cell("Survey / Poll Area", true, 45, true),
+              cell("Accepted Responses", true, 25, true),
+              cell("Sentiment Index", true, 30, true),
+            ],
+          }),
+          ...outlook.perPoll.map(
+            (p) =>
+              new TableRow({
+                children: [
+                  cell(p.pollTitle, false, 45),
+                  cell(`${p.responses} responses`, false, 25),
+                  cell(p.score !== null ? `${p.score}/100 (${renderBarText(p.score)})` : "Insufficient data", false, 30),
+                ],
+              })
+          ),
+        ],
+      })
     );
-  }  const recs = summary.recommendations ?? [];
+  }
+
+  const recs = summary.recommendations ?? [];
   if (recs.length > 0) {
     children.push(
-      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Recommendations — where to improve, maintain, watch")]}),
+      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Actionable Recommendations")] }),
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: "Derived from citizen feedback patterns, priority issues, and service satisfaction levels:",
+            italics: true,
+            size: 20,
+          }),
+        ],
+      }),
       ...recs.map(
-        (r) => new Paragraph({ children: [new TextRun({ text: `[${r.action.toUpperCase()}] ${r.area} — ${r.reason}`, size: 20 })] })
+        (r) =>
+          new Paragraph({
+            children: [
+              new TextRun({ text: `[${r.action.toUpperCase()}] `, bold: true, color: r.action === "improve" ? "EA580C" : "0A2342", size: 20 }),
+              new TextRun({ text: `${r.area}: `, bold: true, size: 20 }),
+              new TextRun({ text: r.reason, size: 20 }),
+            ],
+            spacing: { after: 100 },
+          })
       )
     );
   }
+
   if (probabilities && probabilities.entries.length > 0) {
     children.push(
-      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Probability scores")]}),
+      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Statistical Probability Analysis")] }),
       new Paragraph({ children: [new TextRun({ text: probabilities.note, italics: true, size: 20 })] })
     );
+
     if (probabilities.headline) {
       const h = probabilities.headline;
       children.push(
         new Paragraph({
           children: [
             new TextRun({
-              text: `Headline race: "${h.prompt}" — ${h.leader ?? "no leader yet"} at ${h.leaderProbability}% (${h.totalVotes} published votes, ${h.confidence} confidence, margin ${h.margin}).`,
+              text: `Headline race: "${h.prompt}" — ${h.leader ?? "no leader yet"} leads with ${h.leaderProbability}% smoothed probability (${h.totalVotes} published votes, ${h.confidence} confidence band, margin ${h.margin} vote${h.margin === 1 ? "" : "s"}).`,
               bold: true,
               size: 20,
             }),
           ],
+          spacing: { after: 120 },
         })
       );
     }
+
     for (const entry of probabilities.entries) {
       children.push(
-        new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(`${entry.pollTitle} — ${entry.prompt} (${entry.totalVotes} published votes, ${entry.confidence} confidence)`)] }),
-        barTable(
-          [...entry.rows]
-            .filter((r) => r.count !== null)
-            .sort((a, b) => (b.count as number) - (a.count as number))
-            .map((r) => barRow(r.label, r.probability, `${r.count} votes · ${r.probability}%`))
-        )
+        new Paragraph({
+          heading: HeadingLevel.HEADING_2,
+          children: [new TextRun(`${entry.pollTitle} — ${entry.prompt} (${entry.totalVotes} published votes, ${entry.confidence} confidence band)`)],
+        }),
+        probabilityTable(entry)
       );
     }
   }
+
   for (const poll of data.polls) {
     children.push(
       new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(`${poll.title}${poll.isNgaaf ? " (NGAAF)" : ""}`)] }),
       new Paragraph({ children: [new TextRun(`Accepted responses: ${poll.acceptedCount} · Status: ${poll.status}`)] })
     );
+
     for (const q of poll.questions) {
       children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(q.prompt)] }));
+
       if (q.choices.length > 0) {
         children.push(
-          barTable([
-            barRow("Option", 0, "Count · Share"),
-            ...q.choices.map(
-              (c) => barRow(
-                c.label,
-                typeof c.count === "number" && poll.acceptedCount > 0 ? (c.count / poll.acceptedCount) * 100 : 0,
-                `${fmtCount(c.count)} · ${pct(c.count, poll.acceptedCount)}`
-              )
-            ),
-          ])
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
+            rows: [
+              new TableRow({
+                children: [
+                  cell("Option", true, 45, true),
+                  cell("Votes", true, 20, true),
+                  cell("Vote Share", true, 35, true),
+                ],
+              }),
+              ...q.choices.map((c) => {
+                const percent = typeof c.count === "number" && poll.acceptedCount > 0 ? (c.count / poll.acceptedCount) * 100 : 0;
+                return new TableRow({
+                  children: [
+                    cell(c.label, false, 45),
+                    cell(fmtCount(c.count), false, 20),
+                    cell(c.count !== null ? `${pct(c.count, poll.acceptedCount)} (${renderBarText(percent)})` : "—", false, 35),
+                  ],
+                });
+              }),
+            ],
+          })
         );
         const lead = leaderText(q.choices, poll.acceptedCount);
-        if (lead) children.push(new Paragraph({ children: [new TextRun({ text: lead, bold: true, size: 20 })] }));
+        if (lead) children.push(new Paragraph({ children: [new TextRun({ text: lead, bold: true, size: 20 })], spacing: { after: 100 } }));
       }
+
       if (q.ratings.length > 0) {
         children.push(
-          barTable([
-            barRow("Rating", 0, "Count · Share"),
-            ...q.ratings.map(
-              (r) => barRow(
-                String(r.value),
-                typeof r.count === "number" && poll.acceptedCount > 0 ? (r.count / poll.acceptedCount) * 100 : 0,
-                `${fmtCount(r.count)} · ${pct(r.count, poll.acceptedCount)}`
-              )
-            ),
-          ])
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: tableBorders,
+            rows: [
+              new TableRow({
+                children: [
+                  cell("Rating Scale (1-5)", true, 30, true),
+                  cell("Responses", true, 25, true),
+                  cell("Distribution", true, 45, true),
+                ],
+              }),
+              ...q.ratings.map((r) => {
+                const percent = typeof r.count === "number" && poll.acceptedCount > 0 ? (r.count / poll.acceptedCount) * 100 : 0;
+                return new TableRow({
+                  children: [
+                    cell(`Rating ${r.value} ★`, false, 30),
+                    cell(fmtCount(r.count), false, 25),
+                    cell(r.count !== null ? `${pct(r.count, poll.acceptedCount)} (${renderBarText(percent)})` : "—", false, 45),
+                  ],
+                });
+              }),
+            ],
+          })
         );
         const lead = leaderText(
           q.ratings.map((r) => ({ label: `Rating ${r.value}`, count: r.count })),
           poll.acceptedCount
         );
-        if (lead) children.push(new Paragraph({ children: [new TextRun({ text: lead, bold: true, size: 20 })] }));
+        if (lead) children.push(new Paragraph({ children: [new TextRun({ text: lead, bold: true, size: 20 })], spacing: { after: 100 } }));
       }
     }
-    // Geography leads on constituency; ward detail only where unsuppressed.
-    // Only unsuppressed rows are shown — a fully-suppressed dimension is
-    // omitted rather than printed as a page of em-dashes.
+
     const constituency = poll.demographics.filter((d) => d.dimension === "constituency" && d.count !== null);
     if (constituency.length > 0) {
-      children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("By constituency")] }));
+      children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("Participation by Constituency")] }));
       children.push(
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: tableBorders,
           rows: [
-            new TableRow({ children: [cell("Constituency", true), cell("Count", true), cell("Share", true)] }),
-            ...constituency.map((d) => new TableRow({ children: [cell(d.key), cell(fmtCount(d.count)), cell(pct(d.count, poll.acceptedCount))] })),
+            new TableRow({ children: [cell("Constituency", true, 40, true), cell("Responses", true, 30, true), cell("Share", true, 30, true)] }),
+            ...constituency.map((d) => new TableRow({ children: [cell(d.key, false, 40), cell(fmtCount(d.count), false, 30), cell(pct(d.count, poll.acceptedCount), false, 30)] })),
           ],
         })
       );
     }
+
     const whoTookPart = poll.demographics.filter(
       (d) => (d.dimension === "age_band" || d.dimension === "gender") && d.count !== null
     );
     if (whoTookPart.length > 0) {
-      children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("Who took part")] }));
+      children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("Demographic Breakdown")] }));
       children.push(
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: tableBorders,
           rows: [
-            new TableRow({ children: [cell("Group", true), cell("Count", true), cell("Share", true)] }),
-            ...whoTookPart.map((d) => new TableRow({ children: [cell(d.key), cell(fmtCount(d.count)), cell(pct(d.count, poll.acceptedCount))] })),
+            new TableRow({ children: [cell("Demographic Group", true, 40, true), cell("Responses", true, 30, true), cell("Share", true, 30, true)] }),
+            ...whoTookPart.map((d) => new TableRow({ children: [cell(d.key, false, 40), cell(fmtCount(d.count), false, 30), cell(pct(d.count, poll.acceptedCount), false, 30)] })),
           ],
         })
       );
     }
+
     if (poll.themes.length > 0) {
-      children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("Open-text themes (staff-reviewed counts only)")] }));
+      children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun("Open-Text Feedback Themes (Staff-Reviewed)")] }));
       children.push(
         new Table({
           width: { size: 100, type: WidthType.PERCENTAGE },
+          borders: tableBorders,
           rows: [
-            new TableRow({ children: [cell("Theme", true), cell("Count", true)] }),
-            ...poll.themes.map((t) => new TableRow({ children: [cell(t.displayName), cell(fmtCount(t.count))] })),
+            new TableRow({ children: [cell("Theme", true, 60, true), cell("Responses", true, 40, true)] }),
+            ...poll.themes.map((t) => new TableRow({ children: [cell(t.displayName, false, 60), cell(fmtCount(t.count), false, 40)] })),
           ],
         })
       );
     }
   }
+
   children.push(
-    new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Methodology & suppression")] }),
-    new Paragraph({ children: [new TextRun(`${data.methodology} Cells with fewer than ${data.suppressionThreshold} responses are hidden to protect privacy (shown as —). 0 means genuinely no responses. Data controller: ${data.controllerName}.`)] })
+    new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Methodology & Statistical Principles")] }),
+    new Paragraph({
+      children: [
+        new TextRun(
+          `${data.methodology} Small-group cells with fewer than ${data.suppressionThreshold} responses are suppressed (rendered as —) to protect voter privacy and prevent deductive re-identification. Cells displaying 0 represent verified zero responses. Data controller: ${data.controllerName}.`
+        ),
+      ],
+    })
   );
+
   const doc = new Document({ sections: [{ children }] });
   return Packer.toBuffer(doc);
 }

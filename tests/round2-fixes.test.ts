@@ -149,6 +149,7 @@ describe("results explainer (aggregate-only)", () => {
     expect(a.summary).toContain('"A"');
     expect(a.wardLine).toContain("Kangemi");
   });
+
   it("prompt carries no identity-shaped fields", () => {
     const { system, user } = buildExplainerPrompt(input);
     const blob = `${system}\n${user}`.toLowerCase();
@@ -156,5 +157,48 @@ describe("results explainer (aggregate-only)", () => {
       expect(blob).not.toContain(f);
     }
     expect(user).toContain("hidden for privacy");
+  });
+
+  it("fallback accurately identifies leader and does not declare 0-vote options as winners", () => {
+    const passarisLeading = {
+      pollTitle: "Nairobi Woman Rep 2027",
+      acceptedCount: 2,
+      lang: "en" as const,
+      choices: [
+        {
+          prompt: "Who would you vote for?",
+          options: [
+            { label: "Faith Nguthu — UDA", count: 0 },
+            { label: "Esther Passaris — ODM", count: 2 },
+            { label: "Millicent Omanga — Independent", count: 0 },
+          ],
+        },
+      ],
+      ratings: [],
+      themes: [],
+    };
+    const res = buildExplainerFallback(passarisLeading);
+    expect(res.summary).toContain('"Esther Passaris — ODM" leads with 2 (100% of 2)');
+    expect(res.summary).not.toContain('"Faith Nguthu — UDA"');
+
+    const zeroVotes = {
+      pollTitle: "Nairobi Woman Rep 2027",
+      acceptedCount: 0,
+      lang: "en" as const,
+      choices: [
+        {
+          prompt: "Who would you vote for?",
+          options: [
+            { label: "Faith Nguthu — UDA", count: 0 },
+            { label: "Esther Passaris — ODM", count: 0 },
+          ],
+        },
+      ],
+      ratings: [],
+      themes: [],
+    };
+    const zeroRes = buildExplainerFallback(zeroVotes);
+    expect(zeroRes.summary).toContain('No votes have been recorded for "Who would you vote for?" yet');
+    expect(zeroRes.summary).not.toContain("most residents picked");
   });
 });

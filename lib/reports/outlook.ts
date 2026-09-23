@@ -246,17 +246,30 @@ export function buildRuleRecommendations(data: CombinedReportData, outlook: Outl
         }
       }
       if (q.choices.length > 0 && poll.acceptedCount > 0) {
-        const visible = q.choices.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
-        const top = visible.length ? [...visible].sort((a, b) => b.count - a.count)[0] : null;
-        if (top && top.count / poll.acceptedCount >= 0.5) {
-          recs.push({ area: q.prompt, action: "improve", reason: `"${top.label}" leads with ${top.count} of ${poll.acceptedCount} — prioritise it visibly.` });
+        // Candidate and voting preferences belong in the Electoral & Probability section,
+        // not in operational service delivery recommendations.
+        const isElectoralQuestion =
+          /vote|election|candidate|who would you|leader|aspirant/i.test(q.prompt) ||
+          /vote|election|candidate|survey/i.test(poll.title);
+
+        if (!isElectoralQuestion) {
+          const visible = q.choices.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
+          const top = visible.length ? [...visible].sort((a, b) => b.count - a.count)[0] : null;
+          if (top && top.count / poll.acceptedCount >= 0.5) {
+            const isIssue = /problem|challenge|issue|concern|priority|urgent/i.test(q.prompt);
+            recs.push({
+              area: q.prompt,
+              action: isIssue ? "improve" : "maintain",
+              reason: `"${top.label}" selected by ${top.count} of ${poll.acceptedCount} residents (${Math.round((top.count / poll.acceptedCount) * 100)}%) — prioritize intervention and resource allocation.`,
+            });
+          }
         }
       }
     }
   }
   for (const t of outlook.services.filter((s) => s.kind === "awareness").slice(0, 2)) {
     if (t.share < 30) {
-      recs.push({ area: t.questionPrompt, action: "improve", reason: `Only ${t.share}% recognise "${t.label}" — awareness drive needed.` });
+      recs.push({ area: t.questionPrompt, action: "improve", reason: `Only ${t.share}% recognise "${t.label}" — community outreach and awareness campaign recommended.` });
     }
   }
   const order = { improve: 0, watch: 1, maintain: 2 };

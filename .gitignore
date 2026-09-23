@@ -12,6 +12,9 @@ Thumbs.db
 
 tsconfig.tsbuildinfo
 .playwright-mcp/
+.freebuff/
+.cursor/
+tmp-*
 
 # Internal planning / build docs — local only, never pushed.
 # This repo is PUBLIC. These files carry unfixed-defect detail with exact
