@@ -119,7 +119,7 @@ function ReportDoc({
             <Text style={styles.method}>{probabilities.note}</Text>
             {probabilities.headline ? (
               <Text style={styles.para}>
-                Headline race: "{probabilities.headline.prompt}" — {probabilities.headline.leader ?? "no leader yet"} at {probabilities.headline.leaderProbability}% ({probabilities.headline.totalVotes} published votes, {probabilities.headline.confidence} confidence, margin {probabilities.headline.margin}).
+                Headline race: &ldquo;{probabilities.headline.prompt}&rdquo; — {probabilities.headline.leader ?? "no leader yet"} at {probabilities.headline.leaderProbability}% ({probabilities.headline.totalVotes} published votes, {probabilities.headline.confidence} confidence, margin {probabilities.headline.margin}).
               </Text>
             ) : null}
             {probabilities.entries.map((e, i) => (
