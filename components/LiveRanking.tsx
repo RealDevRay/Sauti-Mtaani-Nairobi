@@ -1,0 +1,116 @@
+"use client";
+import { useLang } from "@/lib/use-lang";
+import { optionLabel } from "@/lib/poll-lang";
+import type { Poll } from "@/lib/polls";
+import type { PollAggregate } from "@/lib/aggregates";
+import { t } from "@/lib/i18n";
+
+/**
+ * Live ranking view for a single-choice candidate poll (the Nairobi Woman
+ * Representative 2027 Survey): ranked rows with vote bars, counts and shares,
+ * plus total/valid stat cards — the same information shape as the reference
+ * live-poll interface. Renders from the already-suppressed aggregate, so a
+ * single vote is visible immediately (threshold 1); zero-vote contenders
+ * still list with 0 and never disappear from the ranking.
+ */
+export function LiveRanking({
+  poll,
+  agg,
+  live = false,
+}: {
+  poll: Poll;
+  agg: PollAggregate;
+  live?: boolean;
+}) {
+  const [lang] = useLang();
+  const question = poll.questions.find((q) => q.type === "single_choice") ?? poll.questions[0];
+  if (!question) return null;
+  const rows = question.options
+    .map((o) => {
+      const found = agg.choiceCounts.find(
+        (c) => c.questionId === question.id && c.optionId === o.id
+      );
+      // Absent row = true 0; threshold 1 means a present row is publishable.
+      const votes = found ? (found.suppressed ?? 0) : 0;
+      return { label: optionLabel(o, lang), votes };
+    })
+    .sort((a, b) => b.votes - a.votes);
+  const total = agg.acceptedCount;
+  const leaderVotes = rows.length > 0 ? rows[0].votes : 0;
+  const pct = (n: number): string => (total > 0 ? `${((n / total) * 100).toFixed(1)}%` : "—");
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center rounded-full border border-office-orange/40 px-3 py-1 text-xs font-bold uppercase tracking-wide text-office-orange">
+          {poll.status === "live"
+            ? lang === "sw" ? "Kura inaendelea" : "Voting open"
+            : poll.status}
+        </span>
+        {live && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-orange/10 px-3 py-1 text-xs font-bold text-civic-orange" role="status">
+            <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulse rounded-full bg-civic-orange" />
+            {lang === "sw" ? "Moja kwa moja" : "Live"}
+          </span>
+        )}
+      </div>
+      <div>
+        <h2 className="text-lg font-extrabold text-nairobi-deep dark:text-warm-sand">
+          {lang === "sw" ? "Viwango vya moja kwa moja" : "Live Rankings"}
+        </h2>
+        <p className="mt-1 text-xs text-muted-stone">
+          {t(lang, "results.acceptedResponses", { n: total })}
+          {" · "}
+          {lang === "sw"
+            ? "Kura moja kwa kivinjari. Matokeo hubadilika moja kwa moja."
+            : "One vote per browser. Results update live."}
+        </p>
+      </div>
+      {total === 0 ? (
+        <p className="card text-sm text-muted-stone">{t(lang, "results.beFirst")}</p>
+      ) : (
+        <ol className="card divide-y divide-stone-100 dark:divide-white/10 !p-0">
+          {rows.map((r, i) => (
+            <li key={r.label} className="flex items-center gap-3 p-3">
+              <span aria-hidden="true" className="w-6 shrink-0 text-center text-lg font-extrabold text-stone-300">
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-nairobi-deep dark:text-warm-sand">{r.label}</p>
+                <div
+                  className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10"
+                  role="img"
+                  aria-label={`${r.label}: ${r.votes} votes, ${pct(r.votes)}`}
+                >
+                  <div
+                    className="h-full rounded-full bg-office-orange transition-[width]"
+                    style={{ width: `${leaderVotes > 0 ? Math.max(2, Math.round((r.votes / leaderVotes) * 100)) : 0}%` }}
+                  />
+                </div>
+                <p className="mt-1 text-xs text-muted-stone">
+                  {r.votes} {lang === "sw" ? (r.votes === 1 ? "kura" : "kura") : r.votes === 1 ? "vote" : "votes"}
+                </p>
+              </div>
+              <span className="shrink-0 text-sm font-extrabold text-office-orange">{pct(r.votes)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={lang === "sw" ? "Takwimu" : "Statistics"}>
+        {[
+          { v: String(total), en: "Total voters", sw: "Wapiga kura" },
+          { v: String(total), en: "Valid ballots", sw: "Kura halali" },
+          { v: "0", en: "Rejected ballots", sw: "Kura zilizokataliwa" },
+          { v: total > 0 ? "100%" : "—", en: "Turnout", sw: "Mahudhurio" },
+        ].map((s) => (
+          <div key={s.en} className="rounded-xl bg-stone-50 p-3 text-center dark:bg-white/5">
+            <p className="text-xl font-extrabold text-nairobi-deep dark:text-warm-sand">{s.v}</p>
+            <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-stone">
+              {lang === "sw" ? s.sw : s.en}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

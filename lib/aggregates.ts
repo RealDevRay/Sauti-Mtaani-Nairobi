@@ -72,7 +72,7 @@ export interface PollAggregate {
  */
 export async function getPublicAggregate(
   pollId: string,
-  threshold = 10
+  threshold = 1
 ): Promise<PollAggregate | null> {
   const sb = await createSupabaseServiceClient();
 

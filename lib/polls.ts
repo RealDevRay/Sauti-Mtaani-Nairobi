@@ -41,6 +41,17 @@ interface PollSwEntry {
 }
 
 const POLL_SW: Record<string, PollSwEntry> = {
+  "55555555-5555-4555-8555-555555555555": {
+    title: "Utafiti wa Mwakilishi wa Wanawake Nairobi 2027",
+    description:
+      "Nani afae kumwakilisha Nairobi kama Mwakilishi wa Wanawake? Chagua mgombea unayempendelea.",
+    questions: {
+      "e0000000-0000-4000-8000-000000000001": {
+        prompt:
+          "Ikiwa uchaguzi ungefanyika leo, ungemchagua nani kama Mwakilishi wa Wanawake wa Nairobi?",
+      },
+    },
+  },
   "11111111-1111-4111-8111-111111111111": {
     title: "Je, Mhe. Esther Passaris anafanya kazi vipi?",
     description:
@@ -178,6 +189,20 @@ function withSw(poll: Poll): Poll {
 
 /** Static fallback mirroring supabase/seed.sql (offline / unconfigured env). */
 const RAW_SEED_POLLS: Poll[] = [
+  {
+    id: "55555555-5555-4555-8555-555555555555",
+    title: "Nairobi Woman Representative 2027 Survey",
+    description: "Who should represent Nairobi as Woman Representative? Pick your preferred candidate.",
+    intro: "A live ranking poll of declared and potential contenders for the Nairobi Woman Representative seat. One submission per browser per poll. Results update live as residents vote.",
+    status: "live",
+    isPerennial: false,
+    questions: [
+      {
+        id: "e0000000-0000-4000-8000-000000000001", type: "single_choice", prompt: "If elections were held today, who would you vote for as Nairobi Woman Representative?", isRequired: true, displayOrder: 0, maxChoices: null, allowOther: false,
+        options: ["Esther Passaris — ODM","Chibeka Matara — KANU","Faith Nguthu — UDA","Millicent Omanga — DCP","Crystal Asige — Linda Mwananchi","Karen Nyamu — UDA","Tabitha Mutinda — Wiper"].map((label, i) => ({ id: `e0000000-0000-4000-8000-00000000100${i+1}`, label, displayOrder: i })),
+      },
+    ],
+  },
   {
     id: "11111111-1111-4111-8111-111111111111",
     title: "How is Hon. Esther Passaris performing?",

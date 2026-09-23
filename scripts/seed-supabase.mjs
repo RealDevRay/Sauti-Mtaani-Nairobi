@@ -79,7 +79,8 @@ async function main() {
   await upsert(
     "app_settings",
     [
-      { key: "small_cell_threshold", value: 10 },
+      { key: "small_cell_threshold", value: 1 },
+      { key: "staff_small_cell_threshold", value: 1 },
       { key: "rate_limit_max_per_hour", value: 10 },
       { key: "rate_limit_window_minutes", value: 60 },
       { key: "alert_vote_count", value: 50 },
@@ -111,10 +112,19 @@ async function main() {
     "slug"
   );
 
-  console.log("\n-- polls (A–D) --");
+  console.log("\n-- polls (A–E) --");
   await upsert(
     "polls",
     [
+      {
+        id: "55555555-5555-4555-8555-555555555555",
+        title: "Nairobi Woman Representative 2027 Survey",
+        description:
+          "Who should represent Nairobi as Woman Representative? Pick your preferred candidate.",
+        intro: "A live ranking poll of declared and potential contenders for the Nairobi Woman Representative seat. One submission per browser per poll. Results update live as residents vote.",
+        status: "live",
+        is_perennial: false,
+      },
       {
         id: "11111111-1111-4111-8111-111111111111",
         title: "How is Hon. Esther Passaris performing?",
@@ -170,6 +180,7 @@ async function main() {
       { id: "c0000000-0000-4000-8000-000000000004", poll_id: "33333333-3333-4333-8333-333333333333", type: "open_text", prompt: "What support should NGAAF prioritise for Nairobi residents next year?", is_required: false, display_order: 3, allow_other: false },
       { id: "d0000000-0000-4000-8000-000000000001", poll_id: "44444444-4444-4444-8444-444444444444", type: "multi_choice", prompt: "Pick the 3 most urgent issues in YOUR ward:", is_required: true, display_order: 0, max_choices: 3, allow_other: false },
       { id: "d0000000-0000-4000-8000-000000000002", poll_id: "44444444-4444-4444-8444-444444444444", type: "emoji_scale", prompt: "Overall, are things in your ward heading in the right direction?", is_required: true, display_order: 1, allow_other: false },
+      { id: "e0000000-0000-4000-8000-000000000001", poll_id: "55555555-5555-4555-8555-555555555555", type: "single_choice", prompt: "If elections were held today, who would you vote for as Nairobi Woman Representative?", is_required: true, display_order: 0, allow_other: false },
     ],
     "id"
   );
@@ -212,6 +223,13 @@ async function main() {
       { id: "d0000000-0000-4000-8000-000000001008", question_id: "d0000000-0000-4000-8000-000000000001", label: "Cost of living", display_order: 7 },
       { id: "d0000000-0000-4000-8000-000000001009", question_id: "d0000000-0000-4000-8000-000000000001", label: "Youth opportunities", display_order: 8 },
       { id: "d0000000-0000-4000-8000-000000001010", question_id: "d0000000-0000-4000-8000-000000000001", label: "Other", display_order: 9 },
+      { id: "e0000000-0000-4000-8000-000000001001", question_id: "e0000000-0000-4000-8000-000000000001", label: "Esther Passaris — ODM", display_order: 0 },
+      { id: "e0000000-0000-4000-8000-000000001002", question_id: "e0000000-0000-4000-8000-000000000001", label: "Chibeka Matara — KANU", display_order: 1 },
+      { id: "e0000000-0000-4000-8000-000000001003", question_id: "e0000000-0000-4000-8000-000000000001", label: "Faith Nguthu — UDA", display_order: 2 },
+      { id: "e0000000-0000-4000-8000-000000001004", question_id: "e0000000-0000-4000-8000-000000000001", label: "Millicent Omanga — DCP", display_order: 3 },
+      { id: "e0000000-0000-4000-8000-000000001005", question_id: "e0000000-0000-4000-8000-000000000001", label: "Crystal Asige — Linda Mwananchi", display_order: 4 },
+      { id: "e0000000-0000-4000-8000-000000001006", question_id: "e0000000-0000-4000-8000-000000000001", label: "Karen Nyamu — UDA", display_order: 5 },
+      { id: "e0000000-0000-4000-8000-000000001007", question_id: "e0000000-0000-4000-8000-000000000001", label: "Tabitha Mutinda — Wiper", display_order: 6 },
     ],
     "id"
   );

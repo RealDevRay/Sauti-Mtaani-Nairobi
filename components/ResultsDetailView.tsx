@@ -6,6 +6,7 @@ import { pollTitle, questionPrompt } from "@/lib/poll-lang";
 import type { PollAggregate } from "@/lib/aggregates";
 import { ResultsCharts } from "@/components/ResultsCharts";
 import { ResultsExplainer } from "@/components/ResultsExplainer";
+import { LiveRanking } from "@/components/LiveRanking";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
@@ -22,7 +23,7 @@ function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): str
 export function ResultsDetailView({
   poll,
   agg,
-  threshold = 10,
+  threshold = 1,
   live = false,
   updatedAt = null,
   refreshFailed = false,
@@ -52,6 +53,10 @@ export function ResultsDetailView({
   }, [live]);
 
   const remaining = agg ? Math.max(0, threshold - agg.acceptedCount) : 0;
+  // Single-question candidate polls get the ranked leaderboard treatment
+  // (vote bars + shares + stat cards); everything else keeps the charts view.
+  const isRankingPoll =
+    poll.questions.length === 1 && poll.questions[0]?.type === "single_choice";
 
   return (
     <>
@@ -105,7 +110,16 @@ export function ResultsDetailView({
       {agg ? (
         <>
           <ResultsExplainer pollId={poll.id} />
-          <ResultsCharts poll={poll} aggregate={agg} />
+          {isRankingPoll ? (
+            <>
+              <LiveRanking poll={poll} agg={agg} live={live} />
+              {/* Full per-option table below the leaderboard so residents and
+                  staff also get the exact counts behind the bars. */}
+              <ResultsCharts poll={poll} aggregate={agg} />
+            </>
+          ) : (
+            <ResultsCharts poll={poll} aggregate={agg} />
+          )}
         </>
       ) : (
         <div className="card text-sm">

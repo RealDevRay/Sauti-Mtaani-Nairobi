@@ -11,7 +11,7 @@
 7. **Unconfigured-backend fallback**: public pages render from `SEED_POLLS` so the product is reviewable without credentials; writes fail safely with clear messages.
 
 ## DPIA-style review
-- **Re-identification / small cells**: public minimum cell = 10, enforced in `lib/aggregates.ts` (API boundary). Demographic tallies computed server-side from snapshots; raw text never published — only staff-reviewed aggregate themes.
+- **Re-identification / small cells**: pilot decision — public and staff minimum cell = 1 (see `lib/threshold.ts`, migration 007), so tallies are visible from the very first vote. Identity, raw open text and digests are never published in any tier; suppression is still enforced at the API boundary in `lib/aggregates.ts`. Early counts are exact but provisional — every results surface carries the self-selected-sample caveat. Demographic tallies computed server-side from snapshots; raw text never published — only staff-reviewed aggregate themes.
 - **Network-derived identifiers**: only `SHA-256(normalized_ip + salt)` persisted; raw IP exists transiently (Netlify trusted request context only, via `extractTrustedClientIp` in `lib/network.ts`) and is never logged/stored. `X-Forwarded-For` and similar headers are never trusted.
 - **Browser signals**: deliberately coarse (UA family, screen class, timezone, language); no canvas/WebGL/audio/font/plugin enumeration. Salted/hashed server-side; raw components never persisted.
 - **Shared networks**: IP-only match with a different browser digest is allowed and flagged (`shared_network_or_repeat_ip` → `resubmission_suspected=true`), so cyber-cafés / shared Wi-Fi are not disenfranchised.

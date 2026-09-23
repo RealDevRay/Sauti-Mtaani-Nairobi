@@ -1,8 +1,12 @@
--- Deterministic seed: 4 required polls (A–D). Run after 001_init.sql.
+-- Deterministic seed: 5 polls (A–E). Run after 001_init.sql.
 -- Fixed UUIDs keep tests and docs stable.
 
 -- Polls
 insert into public.polls(id, title, description, intro, status, is_perennial) values
+('55555555-5555-4555-8555-555555555555',
+ 'Nairobi Woman Representative 2027 Survey',
+ 'Who should represent Nairobi as Woman Representative? Pick your preferred candidate.',
+ 'A live ranking poll of declared and potential contenders for the Nairobi Woman Representative seat. One submission per browser per poll. Results update live as residents vote.', 'live', false),
 ('11111111-1111-4111-8111-111111111111',
  'How is Hon. Esther Passaris performing?',
  'Rate the Nairobi Woman Representative and name the priority area that matters most to you.',
@@ -75,6 +79,21 @@ insert into public.question_options(id, question_id, label, display_order) value
 ('c0000000-0000-4000-8000-000000001023', 'c0000000-0000-4000-8000-000000000003', 'Applied and was unsuccessful', 2),
 ('c0000000-0000-4000-8000-000000001024', 'c0000000-0000-4000-8000-000000000003', 'Never applied', 3),
 ('c0000000-0000-4000-8000-000000001025', 'c0000000-0000-4000-8000-000000000003', 'Didn''t know how to apply', 4)
+on conflict (id) do nothing;
+
+-- ===== POLL E: Nairobi Woman Representative 2027 Survey (live ranking) =====
+insert into public.questions(id, poll_id, type, prompt, is_required, display_order, allow_other, max_choices) values
+('e0000000-0000-4000-8000-000000000001', '55555555-5555-4555-8555-555555555555', 'single_choice', 'If elections were held today, who would you vote for as Nairobi Woman Representative?', true, 0, false, null)
+on conflict (id) do nothing;
+
+insert into public.question_options(id, question_id, label, display_order) values
+('e0000000-0000-4000-8000-000000001001', 'e0000000-0000-4000-8000-000000000001', 'Esther Passaris — ODM', 0),
+('e0000000-0000-4000-8000-000000001002', 'e0000000-0000-4000-8000-000000000001', 'Chibeka Matara — KANU', 1),
+('e0000000-0000-4000-8000-000000001003', 'e0000000-0000-4000-8000-000000000001', 'Faith Nguthu — UDA', 2),
+('e0000000-0000-4000-8000-000000001004', 'e0000000-0000-4000-8000-000000000001', 'Millicent Omanga — DCP', 3),
+('e0000000-0000-4000-8000-000000001005', 'e0000000-0000-4000-8000-000000000001', 'Crystal Asige — Linda Mwananchi', 4),
+('e0000000-0000-4000-8000-000000001006', 'e0000000-0000-4000-8000-000000000001', 'Karen Nyamu — UDA', 5),
+('e0000000-0000-4000-8000-000000001007', 'e0000000-0000-4000-8000-000000000001', 'Tabitha Mutinda — Wiper', 6)
 on conflict (id) do nothing;
 
 -- ===== POLL D questions =====

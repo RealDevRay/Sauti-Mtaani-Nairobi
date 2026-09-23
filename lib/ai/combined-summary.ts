@@ -81,20 +81,29 @@ export function buildFallbackSummary(data: CombinedReportData): string {
   const byCount = [...polls].sort((a, b) => b.acceptedCount - a.acceptedCount);
   const top = byCount[0];
   const bottom = byCount[byCount.length - 1];
-  // Per-poll leaders from unsuppressed choice/rating cells only — this is
-  // what makes the fallback conclusive instead of "25 responses, no detail".
+  // Per-poll insight: full ranking for choice questions (not just the
+  // leader), average + spread for ratings — so even a single vote produces a
+  // meaningful paragraph, and a ranking poll reads like a leaderboard.
   const leaderLines = polls.map((p) => {
-    const choiceLeaders = p.questions.flatMap((q) =>
-      q.choices
+    const choiceLines = p.questions.flatMap((q) => {
+      if (q.choices.length === 0) return [];
+      const visible = q.choices
         .filter((c): c is typeof c & { count: number } => typeof c.count === "number")
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 1)
-        .map((c) => {
-          const share = p.acceptedCount > 0 ? ` (${Math.round((c.count / p.acceptedCount) * 100)}% of ${p.acceptedCount})` : "";
-          return `${q.prompt} — leading: ${c.label} with ${c.count}${share}`;
+        .sort((a, b) => b.count - a.count);
+      if (visible.length === 0) return [];
+      const ranked = visible
+        .map((c, i) => {
+          const share = p.acceptedCount > 0 ? ` (${Math.round((c.count / p.acceptedCount) * 100)}%)` : "";
+          return `${i + 1}. ${c.label} — ${c.count} votes${share}`;
         })
-    );
-    const ratingLeaders = p.questions.flatMap((q) => {
+        .join("; ");
+      const margin =
+        visible.length > 1 && p.acceptedCount > 0
+          ? ` Leading margin: ${visible[0].count - visible[1].count} vote${visible[0].count - visible[1].count === 1 ? "" : "s"}.`
+          : "";
+      return [`${q.prompt} Ranking: ${ranked}.${margin}`];
+    });
+    const ratingLines = p.questions.flatMap((q) => {
       if (q.ratings.length === 0) return [];
       const visible = q.ratings.filter((r): r is typeof r & { count: number } => typeof r.count === "number");
       const total = visible.reduce((s, r) => s + r.count, 0);
@@ -103,8 +112,8 @@ export function buildFallbackSummary(data: CombinedReportData): string {
       const avg = (visible.reduce((s, r) => s + r.value * r.count, 0) / total).toFixed(1);
       return [`${q.prompt} — average ${avg}/5, most common rating ${topR.value} (${topR.count})`];
     });
-    const lines = [...choiceLeaders, ...ratingLeaders];
-    return `"${p.title}" (${p.acceptedCount} responses): ${lines.length ? lines.join("; ") : `results still too small to publish (fewer than ${data.suppressionThreshold} per option)`}.`;
+    const lines = [...choiceLines, ...ratingLines];
+    return `"${p.title}" (${p.acceptedCount} response${p.acceptedCount === 1 ? "" : "s"}): ${lines.length ? lines.join("; ") : `results still too small to publish (fewer than ${data.suppressionThreshold} per option)`}.`;
   });
   // Top three themes by count (unsuppressed only).
   const allThemes = polls.flatMap((p) =>
@@ -118,8 +127,14 @@ export function buildFallbackSummary(data: CombinedReportData): string {
     visible.length > 0
       ? `The most raised themes were ${visible.map((t) => `${t.displayName} (${t.count})`).join(", ")}.`
       : "Open-text themes are still being reviewed by staff.";
+  // Honest small-sample caveat so a 1-vote report reads as insightful but
+  // never over-claims: the ranking is exact, its meaning is provisional.
+  const smallSample =
+    totals.acceptedResponses > 0 && totals.acceptedResponses < 10
+      ? ` With only ${totals.acceptedResponses} response${totals.acceptedResponses === 1 ? "" : "s"} so far, treat every share as provisional — the tally is exact, but the picture will move as more residents vote.`
+      : "";
   return [
-    `Across ${totals.polls} polls, ${totals.acceptedResponses} responses were accepted. The most answered poll was "${top.title}" (${top.acceptedCount} responses); the least answered was "${bottom.title}" (${bottom.acceptedCount} responses).`,
+    `Across ${totals.polls} poll${totals.polls === 1 ? "" : "s"}, ${totals.acceptedResponses} response${totals.acceptedResponses === 1 ? " was" : "s were"} accepted. The most answered poll was "${top.title}" (${top.acceptedCount} response${top.acceptedCount === 1 ? "" : "s"}); the least answered was "${bottom.title}" (${bottom.acceptedCount} response${bottom.acceptedCount === 1 ? "" : "s"}).${smallSample}`,
     ...leaderLines,
     themeLine,
     `These results come from a self-selected online sample and should guide follow-up, not stand as a scientific measure. ${data.methodology}`,

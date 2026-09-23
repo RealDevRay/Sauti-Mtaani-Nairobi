@@ -11,7 +11,10 @@ export default async function AdminOverview() {
   let stats = { submissions: 0, today: 0, flagged: 0, deletions: 0, anomalies: 0 };
   let pollsCount = 0;
   let trend: { day: string; n: number }[] = [];
+  let perPoll: { id: string; title: string; status: string; count: number | null }[] = [];
   try {
+    const polls = await listPolls();
+    pollsCount = polls.length;
     if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
       const sb = await createSupabaseServiceClient();
       const { count: subs } = await sb.from("poll_submissions").select("id", { count: "exact", head: true });
@@ -31,8 +34,27 @@ export default async function AdminOverview() {
         .gte("submitted_at", start.toISOString())
         .limit(5000);
       trend = buildDailyTrend((recent as { submitted_at: string }[] | null) ?? [], 7);
+
+      // Per-poll tally from the first vote: exact accepted counts for every
+      // poll (never suppressed in the staff tier), so a single response is
+      // already visible here and in the PDF/DOCX report.
+      const { data: tallyRows } = await sb.from("v_poll_accepted_counts").select("poll_id, accepted_count");
+      const tally = new Map(
+        (((tallyRows as { poll_id: string; accepted_count: number | string }[] | null) ?? [])).map((r) => [
+          r.poll_id,
+          Number(r.accepted_count),
+        ])
+      );
+      perPoll = polls.map((p) => ({
+        id: p.id,
+        title: p.title,
+        status: p.status,
+        count: tally.has(p.id) ? (tally.get(p.id) as number) : 0,
+      }));
+    } else {
+      // Preview without a backend: list polls with unknown counts.
+      perPoll = polls.map((p) => ({ id: p.id, title: p.title, status: p.status, count: null }));
     }
-    pollsCount = (await listPolls()).length;
   } catch { /* preview: fall through to zeroed cards */ }
 
   const yesterday = trend.length >= 2 ? trend[trend.length - 2].n : 0;
@@ -80,6 +102,32 @@ export default async function AdminOverview() {
           first responses arrive.
         </p>
       )}
+
+      <section className="card">
+        <h2 className="font-bold">Poll tallies — live from the first vote</h2>
+        <p className="mt-1 text-xs text-muted-stone">
+          Exact accepted responses per poll (staff tier, never suppressed). Even a single
+          response appears here and in the PDF/DOCX report.
+        </p>
+        {perPoll.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-stone">No polls yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {perPoll.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 font-semibold">{p.title}</span>
+                <span className="text-xs text-muted-stone">{p.status}</span>
+                <span className="rounded-full bg-nairobi-deep px-3 py-1 text-xs font-bold text-white">
+                  {p.count === null ? "—" : `${p.count} vote${p.count === 1 ? "" : "s"}`}
+                </span>
+                <Link href={`/results/${p.id}`} className="text-xs font-semibold underline">
+                  Results
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="card text-sm">
         <p className="font-bold">Privacy rules for staff</p>

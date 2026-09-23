@@ -1,7 +1,7 @@
 import { createSupabaseServiceClient } from "./supabase-server";
 
 export const DEFAULT_PUBLIC_THRESHOLD = 1;
-export const DEFAULT_STAFF_THRESHOLD = 5;
+export const DEFAULT_STAFF_THRESHOLD = 1;
 const MIN_THRESHOLD = 1;
 const MAX_THRESHOLD = 50;
 
@@ -26,11 +26,18 @@ async function readSetting(key: string): Promise<number | null> {
 /**
  * Small-cell thresholds, wired to app_settings instead of hardcoded.
  *
- * Two tiers: the public tier shows every aggregate count (threshold 1 — only
- * true zeros read as 0), while staff-only briefings/exports suppress small
- * cells (default 5). Identity, raw text and digests are never published in any
- * tier. Both settings are clamped to [1, 50]. Every staff-tier surface must
+ * Both tiers show every aggregate count from the very first vote (threshold 1
+ * — only true zeros read as 0). Identity, raw text and digests are never
+ * published in any tier, and individual written answers are never shown —
+ * only staff-reviewed aggregate theme counts. Every staff-tier surface must
  * label its threshold; PDFs/DOCXs already print it.
+ *
+ * NOTE (pilot decision): threshold 1 is deliberately transparency-first so a
+ * single response is visible to the resident and in the admin dashboard, at
+ * the cost that an early voter could recognise their own contribution. The
+ * methodology caveat (self-selected sample, not a scientific poll) is printed
+ * on every results page and inside every report. Revisit only via
+ * app_settings + DECISIONS.md/PRIVACY.md amendment.
  */
 export async function getPublicThreshold(): Promise<number> {
   const v = await readSetting("small_cell_threshold");
