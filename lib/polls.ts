@@ -1,5 +1,6 @@
 import { createSupabaseServiceClient } from "./supabase-server";
 import { isServiceRoleConfigured } from "./env";
+import { logError, logInfo } from "./observability";
 
 export interface PollOption { id: string; label: string; labelSw?: string; displayOrder: number }
 export interface PollQuestion {
@@ -287,10 +288,129 @@ export const SEED_POLLS: Poll[] = (() => {
   });
 })();
 
+/**
+ * Canonical core-poll rows derived from RAW_SEED_POLLS, so the bootstrap below
+ * can never drift from the content the app ships with (single source of truth).
+ *
+ * Deliberately omits `is_ngaaf`: that column only arrives with migration 006,
+ * and provisioning must still work on a schema predating it — NGAAF detection
+ * already falls back to the `3333…` id prefix.
+ */
+export function corePollRows(): {
+  polls: { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean }[];
+  questions: { id: string; poll_id: string; type: string; prompt: string; is_required: boolean; display_order: number; max_choices: number | null; allow_other: boolean }[];
+  options: { id: string; question_id: string; label: string; display_order: number }[];
+} {
+  return {
+    polls: RAW_SEED_POLLS.map((p) => ({
+      id: p.id,
+      title: p.title,
+      description: p.description,
+      intro: p.intro,
+      status: p.status,
+      is_perennial: p.isPerennial,
+    })),
+    questions: RAW_SEED_POLLS.flatMap((p) =>
+      p.questions.map((q) => ({
+        id: q.id,
+        poll_id: p.id,
+        type: q.type,
+        prompt: q.prompt,
+        is_required: q.isRequired,
+        display_order: q.displayOrder,
+        max_choices: q.maxChoices,
+        allow_other: q.allowOther,
+      }))
+    ),
+    options: RAW_SEED_POLLS.flatMap((p) =>
+      p.questions.flatMap((q) =>
+        q.options.map((o) => ({
+          id: o.id,
+          question_id: q.id,
+          label: o.label,
+          display_order: o.displayOrder,
+        }))
+      )
+    ),
+  };
+}
+
+/** Set once every core poll is confirmed present, so the check costs nothing per request. */
+let corePollsVerified = false;
+
+/**
+ * Self-healing content bootstrap for the core polls.
+ *
+ * Why it exists: `submitPollAtomic` refuses a poll that has no database row
+ * ("This poll is not currently open"), so a display-only fallback would ship a
+ * poll residents can see but never vote on. Hands-applied migrations are
+ * therefore a silent single point of failure for the flagship 2027 ranking
+ * poll — this closes that gap without any manual SQL.
+ *
+ * Safety properties (do not weaken without reading them):
+ * - INSERT-only, with the fixed UUIDs of the shipped core polls. Nothing is
+ *   ever updated or deleted, so staff edits and response history are untouched.
+ * - Fires only when a core poll row is genuinely absent. The steady state is
+ *   one cheap indexed id lookup, and once all rows are present the process
+ *   stops checking entirely.
+ * - `ignoreDuplicates` makes a concurrent request harmless: no error, no
+ *   duplicate, no overwrite.
+ * - Every failure is swallowed and logged: a read path must keep serving even
+ *   when provisioning cannot run (missing service role, RLS change, schema drift).
+ */
+async function provisionCorePolls(
+  sb: Awaited<ReturnType<typeof createSupabaseServiceClient>>
+): Promise<void> {
+  if (corePollsVerified) return;
+  try {
+    const { polls, questions, options } = corePollRows();
+    const { data: existing, error } = await sb
+      .from("polls")
+      .select("id")
+      .in("id", polls.map((p) => p.id));
+    if (error) return;
+
+    const present = new Set(((existing as { id: string }[] | null) ?? []).map((r) => r.id));
+    const missingPolls = polls.filter((p) => !present.has(p.id));
+    if (missingPolls.length === 0) {
+      corePollsVerified = true;
+      return;
+    }
+
+    const missingIds = new Set(missingPolls.map((p) => p.id));
+    const missingQuestions = questions.filter((q) => missingIds.has(q.poll_id));
+    const questionIds = new Set(missingQuestions.map((q) => q.id));
+    const missingOptions = options.filter((o) => questionIds.has(o.question_id));
+
+    // Order matters: questions reference polls, options reference questions.
+    const results = [
+      await sb.from("polls").upsert(missingPolls, { onConflict: "id", ignoreDuplicates: true }),
+      await sb.from("questions").upsert(missingQuestions, { onConflict: "id", ignoreDuplicates: true }),
+      await sb.from("question_options").upsert(missingOptions, { onConflict: "id", ignoreDuplicates: true }),
+    ];
+    const failure = results.find((r) => r.error);
+    if (failure?.error) {
+      logError("polls.core_provision_failed", failure.error, { missingPolls: missingPolls.length });
+      return;
+    }
+    logInfo("polls.core_provisioned", "Inserted missing core polls", {
+      polls: missingPolls.length,
+      questions: missingQuestions.length,
+      options: missingOptions.length,
+    });
+    corePollsVerified = true;
+  } catch (err) {
+    logError("polls.core_provision_failed", err);
+  }
+}
+
 export async function listPolls(): Promise<Poll[]> {
   if (!isServiceRoleConfigured() && !process.env.NEXT_PUBLIC_SUPABASE_URL) return SEED_POLLS;
   try {
     const sb = await createSupabaseServiceClient();
+    // Bootstrap before reading so a deployment whose database predates the
+    // core polls still shows (and can accept votes for) all of them.
+    await provisionCorePolls(sb);
     const { data: polls } = await sb.from("polls").select("*").in("status", ["live", "closed"]).order("created_at");
     const rows = (polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean; is_ngaaf?: boolean | null; created_at?: string }[] | null) ?? [];
     if (rows.length === 0) return SEED_POLLS;
