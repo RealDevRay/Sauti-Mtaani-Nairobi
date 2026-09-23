@@ -11,10 +11,8 @@ import { officeWhatsAppLink } from "@/lib/office";
  */
 export function WhatsAppButton() {
   const [lang] = useLang();
-  const text =
-    lang === "sw"
-      ? "Habari Ofisi ya Mwakilishi wa Wanawake Nairobi, nina swali kuhusu Sauti Mtaani."
-      : "Hello Office of the Nairobi Woman Representative, I have a question about Sauti Mtaani.";
+  // Open-ended greeting only — the resident completes the question themselves.
+  const text = lang === "sw" ? "Nina swali kuhusu " : "I have a question about ";
   const href = officeWhatsAppLink(text);
   const label = lang === "sw" ? "Ongea nasi WhatsApp" : "Chat with us on WhatsApp";
 
