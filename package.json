@@ -7,8 +7,7 @@
     "node": "22.x"
   },
   "overrides": {
-    "is-core-module": "2.16.1",
-    "@react-pdf/hyphenate": "file:vendor/@react-pdf/hyphenate"
+    "is-core-module": "2.16.1"
   },
   "scripts": {
     "dev": "next dev",
@@ -18,6 +17,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "postinstall": "node scripts/install-pdf-shim.mjs",
     "db:typecheck": "echo \"Apply supabase/migrations/001_init.sql in Supabase SQL editor, then verify RLS\"",
     "db:check": "node scripts/check-supabase.mjs",
     "db:seed": "node scripts/seed-supabase.mjs"
