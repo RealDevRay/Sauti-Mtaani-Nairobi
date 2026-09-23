@@ -52,11 +52,19 @@ export interface CombinedReportData {
   polls: ReportPollSection[];
 }
 
-export async function buildCombinedReportData(threshold?: number): Promise<CombinedReportData> {
+/**
+ * Build the combined report for all live/closed polls, or — when `include` is
+ * given — only the polls whose ids appear in it. Unknown/invalid ids in the
+ * filter simply never match (they cannot inject drafts or nonexistent rows),
+ * and the totals reflect only the included polls.
+ */
+export async function buildCombinedReportData(threshold?: number, include?: string[]): Promise<CombinedReportData> {
   // Staff-tier default (lower than the public tier) so vital internal briefings
   // generate during pilots; the threshold prints on every page of the output.
   const t = threshold ?? (await getStaffThreshold()).valueOf();
-  const polls = await listPolls();
+  const all = await listPolls();
+  const filter = include && include.length > 0 ? new Set(include) : null;
+  const polls = filter ? all.filter((p) => filter.has(p.id)) : all;
   const sections: ReportPollSection[] = [];
   let acceptedResponses = 0;
   for (const poll of polls) {

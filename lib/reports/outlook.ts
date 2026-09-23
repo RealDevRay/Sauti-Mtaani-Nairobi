@@ -40,6 +40,113 @@ export interface Outlook {
   services: ServiceScore[];
 }
 
+/**
+ * Probability scores for choice questions, computed from the published counts.
+ *
+ * Honesty contract (same posture as the outlook index):
+ * - `share` is the raw share of published votes — an exact, auditable fact.
+ * - `probability` is the Laplace-smoothed share: (count + 1) / (total + options).
+ *   At large n it converges to the share; at small n it deliberately pulls
+ *   toward 1/options so a 1-vote lead is never printed as "100% certain".
+ * - `confidence` is a plain-language band on the published vote count, not a
+ *   statistical test: low < 10, moderate < 40, high ≥ 40.
+ * - Suppressed cells (null) are excluded from the denominator, never zero-filled.
+ * - These are probabilities *within this self-selected sample*, not election
+ *   predictions; every document carrying them prints that caveat.
+ */
+export interface ProbabilityRow {
+  label: string;
+  count: number | null;
+  /** Raw share of published votes, 0-100. */
+  share: number;
+  /** Laplace-smoothed probability of a random vote landing here, 0-100. */
+  probability: number;
+}
+
+export interface ProbabilityEntry {
+  pollTitle: string;
+  pollId: string;
+  prompt: string;
+  kind: "single_choice" | "multi_choice";
+  /** Published (unsuppressed) votes behind this entry. */
+  totalVotes: number;
+  /** Published selections for multi_choice can exceed respondents; the note says which. */
+  leader: string | null;
+  leaderProbability: number;
+  /** Leader minus runner-up, in raw votes. */
+  margin: number;
+  confidence: "low" | "moderate" | "high";
+  rows: ProbabilityRow[];
+}
+
+export interface ProbabilityReport {
+  /** Printed wherever the scores appear — the caveat travels with the numbers. */
+  note: string;
+  /** The most-voted single-choice question — the survey's headline race. */
+  headline: ProbabilityEntry | null;
+  entries: ProbabilityEntry[];
+}
+
+export function confidenceFor(publishedVotes: number): ProbabilityEntry["confidence"] {
+  if (publishedVotes < 10) return "low";
+  if (publishedVotes < 40) return "moderate";
+  return "high";
+}
+
+/** (count + 1) / (total + options), scaled to 0-100 and rounded. */
+export function laplaceProbability(count: number, total: number, options: number): number {
+  const denom = total + options;
+  if (denom <= 0) return 0;
+  return Math.round(((count + 1) / denom) * 100);
+}
+
+const PROBABILITY_NOTE =
+  "Probability = share of published votes, Laplace-smoothed ((votes+1)/(total+options)) so small samples never read as certainty. " +
+  "Confidence bands on published vote count: low < 10, moderate < 40, high ≥ 40. " +
+  "Self-selected online sample — these are probabilities within this sample, not election predictions.";
+
+export function buildProbabilities(data: CombinedReportData): ProbabilityReport {
+  const entries: ProbabilityEntry[] = [];
+  for (const poll of data.polls) {
+    for (const q of poll.questions) {
+      if (q.choices.length === 0) continue;
+      if (q.type !== "single_choice" && q.type !== "multi_choice") continue;
+      const visible = q.choices.filter(
+        (c): c is typeof c & { count: number } => typeof c.count === "number"
+      );
+      if (visible.length === 0) continue;
+      const total = visible.reduce((s, c) => s + c.count, 0);
+      if (total < data.suppressionThreshold || total <= 0) continue;
+      const ranked = [...visible].sort((a, b) => b.count - a.count);
+      const margin = ranked.length > 1 ? ranked[0].count - ranked[1].count : ranked[0].count;
+      entries.push({
+        pollTitle: poll.title,
+        pollId: poll.pollId,
+        prompt: q.prompt,
+        kind: q.type === "multi_choice" ? "multi_choice" : "single_choice",
+        totalVotes: total,
+        leader: ranked[0].count > 0 ? ranked[0].label : null,
+        leaderProbability: laplaceProbability(ranked[0].count, total, visible.length),
+        margin,
+        confidence: confidenceFor(total),
+        rows: q.choices.map((c) => ({
+          label: c.label,
+          count: c.count,
+          share: Math.round(((typeof c.count === "number" ? c.count : 0) / total) * 100),
+          probability: laplaceProbability(typeof c.count === "number" ? c.count : 0, total, visible.length),
+        })),
+      });
+    }
+  }
+  // Headline race: the single-choice question with the most published votes
+  // (for this office that is the Woman Rep 2027 ranking poll).
+  const single = entries.filter((e) => e.kind === "single_choice");
+  const headline = single.length > 0
+    ? single.reduce((a, b) => (b.totalVotes > a.totalVotes ? b : a))
+    : null;
+  return { note: PROBABILITY_NOTE, headline, entries };
+}
+
 function bandFor(index: number): string {
   if (index >= 75) return "Strong";
   if (index >= 60) return "Positive";

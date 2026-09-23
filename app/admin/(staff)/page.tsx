@@ -11,7 +11,7 @@ export default async function AdminOverview() {
   let stats = { submissions: 0, today: 0, flagged: 0, deletions: 0, anomalies: 0 };
   let pollsCount = 0;
   let trend: { day: string; n: number }[] = [];
-  let perPoll: { id: string; title: string; status: string; count: number | null }[] = [];
+  let perPoll: { id: string; title: string; status: string; count: number | null; leader: string | null }[] = [];
   try {
     const polls = await listPolls();
     pollsCount = polls.length;
@@ -50,10 +50,44 @@ export default async function AdminOverview() {
         title: p.title,
         status: p.status,
         count: tally.has(p.id) ? (tally.get(p.id) as number) : 0,
+        leader: null,
       }));
+
+      // Per-poll leader (choice questions only), batched in three queries for
+      // ALL polls — the same facts the PDF/DOCX probability section prints.
+      const pollIds = polls.map((p) => p.id);
+      if (pollIds.length > 0) {
+        const { data: qRows } = await sb.from("questions").select("id, poll_id").in("poll_id", pollIds);
+        const qids = ((qRows as { id: string }[] | null) ?? []).map((q) => q.id);
+        if (qids.length > 0) {
+          const qToPoll = new Map((((qRows as { id: string; poll_id: string }[] | null) ?? [])).map((q) => [q.id, q.poll_id]));
+          const { data: optRows } = await sb.from("question_options").select("id, label").in("question_id", qids);
+          const optLabel = new Map((((optRows as { id: string; label: string }[] | null) ?? [])).map((o) => [o.id, o.label]));
+          const { data: choiceRows } = await sb.from("v_choice_counts").select("question_id, option_id, n").in("question_id", qids);
+          // Sum each option across the poll's questions (a poll usually has one
+          // choice question; multi-question polls get a combined leader).
+          const perPollOptions = new Map<string, Map<string, number>>();
+          for (const c of (choiceRows as { question_id: string; option_id: string; n: number }[] | null) ?? []) {
+            const pid = qToPoll.get(c.question_id);
+            const label = optLabel.get(c.option_id);
+            if (!pid || !label) continue;
+            const m = perPollOptions.get(pid) ?? new Map<string, number>();
+            m.set(label, (m.get(label) ?? 0) + Number(c.n));
+            perPollOptions.set(pid, m);
+          }
+          for (const p of perPoll) {
+            const m = perPollOptions.get(p.id);
+            if (!m || p.count === null || p.count <= 0) continue;
+            const [topLabel, topN] = [...m.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
+            if (topLabel && topN > 0) {
+              p.leader = `${topLabel} · ${Math.round((topN / p.count) * 100)}%`;
+            }
+          }
+        }
+      }
     } else {
       // Preview without a backend: list polls with unknown counts.
-      perPoll = polls.map((p) => ({ id: p.id, title: p.title, status: p.status, count: null }));
+      perPoll = polls.map((p) => ({ id: p.id, title: p.title, status: p.status, count: null, leader: null }));
     }
   } catch { /* preview: fall through to zeroed cards */ }
 
@@ -117,6 +151,11 @@ export default async function AdminOverview() {
               <li key={p.id} className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="min-w-0 flex-1 font-semibold">{p.title}</span>
                 <span className="text-xs text-muted-stone">{p.status}</span>
+                {p.leader && (
+                  <span className="max-w-[16rem] truncate rounded-full bg-office-orange/10 px-3 py-1 text-xs font-bold text-office-orange">
+                    Leading: {p.leader}
+                  </span>
+                )}
                 <span className="rounded-full bg-nairobi-deep px-3 py-1 text-xs font-bold text-white">
                   {p.count === null ? "—" : `${p.count} vote${p.count === 1 ? "" : "s"}`}
                 </span>

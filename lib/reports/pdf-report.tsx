@@ -1,8 +1,7 @@
 import React from "react";
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import type { CombinedReportData } from "./report-data";
-import type { Outlook } from "./outlook";
-import type { Recommendation } from "./outlook";
+import type { Outlook, Recommendation, ProbabilityReport } from "./outlook";
 
 /**
  * .pdf buffer builder (@react-pdf/renderer, server-side only — never rendered
@@ -61,10 +60,12 @@ function ReportDoc({
   data,
   summary,
   outlook,
+  probabilities,
 }: {
   data: CombinedReportData;
   summary: { summary: string; source: "ai" | "fallback"; recommendations?: Recommendation[] };
   outlook?: Outlook | null;
+  probabilities?: ProbabilityReport | null;
 }) {
   const date = data.generatedAt.slice(0, 10);
   return (
@@ -108,6 +109,26 @@ function ReportDoc({
             {(summary.recommendations ?? []).map((r, i) => (
               <Text key={i} style={styles.para}>
                 [{r.action.toUpperCase()}] {r.area} — {r.reason}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+        {probabilities && probabilities.entries.length > 0 ? (
+          <View>
+            <Text style={styles.h1}>Probability scores</Text>
+            <Text style={styles.method}>{probabilities.note}</Text>
+            {probabilities.headline ? (
+              <Text style={styles.para}>
+                Headline race: "{probabilities.headline.prompt}" — {probabilities.headline.leader ?? "no leader yet"} at {probabilities.headline.leaderProbability}% ({probabilities.headline.totalVotes} published votes, {probabilities.headline.confidence} confidence, margin {probabilities.headline.margin}).
+              </Text>
+            ) : null}
+            {probabilities.entries.map((e, i) => (
+              <Text key={i} style={styles.para}>
+                {e.pollTitle} — {e.prompt}: {e.rows
+                  .filter((r) => r.count !== null)
+                  .sort((a, b) => (b.count as number) - (a.count as number))
+                  .map((r) => `${r.label} ${r.count} (${r.probability}%)`)
+                  .join(" · ")} — {e.totalVotes} published votes, {e.confidence} confidence.
               </Text>
             ))}
           </View>
@@ -229,8 +250,9 @@ function ReportDoc({
 export async function buildPdfReport(
   data: CombinedReportData,
   summary: { summary: string; source: "ai" | "fallback"; recommendations?: Recommendation[] },
-  outlook?: Outlook | null
+  outlook?: Outlook | null,
+  probabilities?: ProbabilityReport | null
 ): Promise<Buffer> {
-  const buf = await renderToBuffer(<ReportDoc data={data} summary={summary} outlook={outlook} />);
+  const buf = await renderToBuffer(<ReportDoc data={data} summary={summary} outlook={outlook} probabilities={probabilities} />);
   return Buffer.from(buf);
 }

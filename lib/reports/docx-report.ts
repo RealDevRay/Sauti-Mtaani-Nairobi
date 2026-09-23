@@ -1,6 +1,6 @@
 import { Document, Packer, Paragraph, Table, TableCell, TableRow, TextRun, HeadingLevel, WidthType } from "docx";
 import type { CombinedReportData } from "./report-data";
-import type { Outlook, Recommendation } from "./outlook";
+import type { Outlook, Recommendation, ProbabilityReport, ProbabilityEntry } from "./outlook";
 
 /**
  * .docx buffer builder (docx package, pure JS — Netlify-safe).
@@ -34,10 +34,31 @@ function cell(text: string, bold = false): TableCell {
   });
 }
 
+/** Probability table for one question: option, votes, share, probability. */
+function probabilityTable(entry: ProbabilityEntry): Table {
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+      new TableRow({ children: [cell("Option", true), cell("Votes", true), cell("Share", true), cell("Probability", true)] }),
+      ...entry.rows.map((r) =>
+        new TableRow({
+          children: [
+            cell(r.label),
+            cell(fmtCount(r.count)),
+            cell(`${r.share}%`),
+            cell(`${r.probability}%`),
+          ],
+        })
+      ),
+    ],
+  });
+}
+
 export async function buildDocxReport(
   data: CombinedReportData,
   summary: { summary: string; source: "ai" | "fallback"; recommendations?: Recommendation[] },
-  outlook?: Outlook | null
+  outlook?: Outlook | null,
+  probabilities?: ProbabilityReport | null
 ): Promise<Buffer> {
   const date = data.generatedAt.slice(0, 10);
   const children: (Paragraph | Table)[] = [
@@ -75,15 +96,40 @@ export async function buildDocxReport(
         (p) => new Paragraph({ children: [new TextRun(`${p.pollTitle}: ${p.score === null ? "insufficient data" : `${p.score}/100`} (${p.responses} responses)`)] })
       )
     );
-  }
-  const recs = summary.recommendations ?? [];
+  }  const recs = summary.recommendations ?? [];
   if (recs.length > 0) {
     children.push(
-      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Recommendations — where to improve, maintain, watch")] }),
+      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Recommendations — where to improve, maintain, watch")]}),
       ...recs.map(
         (r) => new Paragraph({ children: [new TextRun({ text: `[${r.action.toUpperCase()}] ${r.area} — ${r.reason}`, size: 20 })] })
       )
     );
+  }
+  if (probabilities && probabilities.entries.length > 0) {
+    children.push(
+      new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Probability scores")]}),
+      new Paragraph({ children: [new TextRun({ text: probabilities.note, italics: true, size: 20 })] })
+    );
+    if (probabilities.headline) {
+      const h = probabilities.headline;
+      children.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: `Headline race: "${h.prompt}" — ${h.leader ?? "no leader yet"} at ${h.leaderProbability}% (${h.totalVotes} published votes, ${h.confidence} confidence, margin ${h.margin}).`,
+              bold: true,
+              size: 20,
+            }),
+          ],
+        })
+      );
+    }
+    for (const entry of probabilities.entries) {
+      children.push(
+        new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(`${entry.pollTitle} — ${entry.prompt} (${entry.totalVotes} published votes, ${entry.confidence} confidence)`)] }),
+        probabilityTable(entry)
+      );
+    }
   }
   for (const poll of data.polls) {
     children.push(
