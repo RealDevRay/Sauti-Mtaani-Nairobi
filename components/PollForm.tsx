@@ -33,11 +33,27 @@ function receiptKey(pollId: string) {
   return `smn_receipt_${pollId}`;
 }
 
-export function PollForm({ poll, canonicalSlug }: { poll: Poll; canonicalSlug?: string }) {
+export interface RemainingPollSummary {
+  id: string;
+  slug: string;
+  title: string;
+  titleSw?: string;
+}
+
+export function PollForm({
+  poll,
+  canonicalSlug,
+  remainingPolls = [],
+}: {
+  poll: Poll;
+  canonicalSlug?: string;
+  remainingPolls?: RemainingPollSummary[];
+}) {
   const router = useRouter();
   const [lang] = useLang();
   const slugRef = canonicalSlug ?? pollSlug(poll.id, poll.title);
   const [already, setAlready] = useState(false);
+  const [nextPoll, setNextPoll] = useState<RemainingPollSummary | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
@@ -60,7 +76,11 @@ export function PollForm({ poll, canonicalSlug }: { poll: Poll; canonicalSlug?: 
     }
     try {
       if (localStorage.getItem(receiptKey(poll.id))) setAlready(true);
-    } catch { /* ignore */ }
+      const next = remainingPolls.find((p) => !localStorage.getItem(receiptKey(p.id))) ?? null;
+      setNextPoll(next);
+    } catch {
+      setNextPoll(remainingPolls[0] ?? null);
+    }
     // IndexedDB mirror check (best effort)
     try {
       const req = indexedDB.open("smn", 1);
@@ -188,14 +208,65 @@ export function PollForm({ poll, canonicalSlug }: { poll: Poll; canonicalSlug?: 
 
   if (already) {
     return (
-      <div className="card" role="status">
-        <h1 className="text-xl font-bold text-nairobi-deep dark:text-warm-sand">
-          {t(lang, "poll.alreadyTitle")}
-        </h1>
-        <p className="mt-2">{t(lang, "poll.alreadyBody")}</p>
-        <Link href={`/results/${slugRef}`} className="btn-primary mt-4">
-          {t(lang, "poll.alreadyLink")}
-        </Link>
+      <div className="card space-y-4" role="status">
+        <div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            ✓ {t(lang, "pollcard.done")}
+          </span>
+          <h1 className="mt-2 text-xl font-bold text-nairobi-deep dark:text-warm-sand">
+            {t(lang, "poll.alreadyTitle")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-stone">{t(lang, "poll.alreadyBody")}</p>
+        </div>
+
+        {nextPoll && (
+          <div className="rounded-xl border border-stone-200 bg-warm-sand/50 p-4 text-left dark:border-white/10 dark:bg-white/5 sm:p-5">
+            <span className="rounded-full bg-civic-orange/15 px-2.5 py-0.5 text-xs font-bold text-civic-orange">
+              {t(lang, "thanks.nextPollBadge")}
+            </span>
+            <p className="mt-1 text-base font-bold text-nairobi-deep dark:text-warm-sand">
+              {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
+            </p>
+            <p className="mt-0.5 text-xs text-muted-stone">
+              {lang === "sw"
+                ? "Bado hujashiriki kura hii. Endelea kutoa maoni yako."
+                : "You haven't participated in this poll yet. Make your voice heard."}
+            </p>
+          </div>
+        )}
+
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          {nextPoll && (
+            <Link
+              href={`/polls/${nextPoll.slug}`}
+              className="btn-primary flex items-center justify-center gap-2"
+            >
+              <span>{t(lang, "thanks.nextPoll")}</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
+                <path
+                  fillRule="evenodd"
+                  d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
+          )}
+          <Link
+            href={`/results/${slugRef}`}
+            className={nextPoll ? "btn-secondary text-center" : "btn-primary text-center"}
+          >
+            {t(lang, "poll.alreadyLink")}
+          </Link>
+        </div>
+
+        <div>
+          <Link
+            href="/polls"
+            className="text-xs font-semibold text-muted-stone underline hover:text-nairobi-deep dark:hover:text-warm-sand"
+          >
+            {t(lang, "thanks.browseAll")}
+          </Link>
+        </div>
       </div>
     );
   }

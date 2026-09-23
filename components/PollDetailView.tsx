@@ -10,7 +10,22 @@ import { PollShareButton } from "@/components/PollShareButton";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
-export function PollDetailView({ poll, canonicalSlug }: { poll: Poll; canonicalSlug?: string }) {
+export interface RemainingPollSummary {
+  id: string;
+  slug: string;
+  title: string;
+  titleSw?: string;
+}
+
+export function PollDetailView({
+  poll,
+  canonicalSlug,
+  remainingPolls = [],
+}: {
+  poll: Poll;
+  canonicalSlug?: string;
+  remainingPolls?: RemainingPollSummary[];
+}) {
   const [lang] = useLang();
   const router = useRouter();
   const [checking, setChecking] = useState(true);
@@ -68,7 +83,7 @@ export function PollDetailView({ poll, canonicalSlug }: { poll: Poll; canonicalS
         <h1 className="mt-2 text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
         <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
       </div>
-      <PollForm poll={poll} canonicalSlug={slugRef} />
+      <PollForm poll={poll} canonicalSlug={slugRef} remainingPolls={remainingPolls} />
     </div>
   );
 }

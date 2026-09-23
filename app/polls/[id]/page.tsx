@@ -26,5 +26,25 @@ export default async function PollDetail({ params }: { params: { id: string } })
     redirect(`/polls/${canonical}`);
   }
 
-  return <PollDetailView poll={poll} canonicalSlug={canonical} />;
+  const currentIndex = polls.findIndex((p) => p.id === poll.id);
+  const remainingPolls =
+    currentIndex >= 0
+      ? polls
+          .slice(currentIndex + 1)
+          .filter((p) => p.status === "live")
+          .map((p) => ({
+            id: p.id,
+            slug: canonicalPollSlug(p, polls),
+            title: p.title,
+            titleSw: p.titleSw,
+          }))
+      : [];
+
+  return (
+    <PollDetailView
+      poll={poll}
+      canonicalSlug={canonical}
+      remainingPolls={remainingPolls}
+    />
+  );
 }
