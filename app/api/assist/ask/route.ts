@@ -19,8 +19,9 @@ export async function POST(req: Request) {
     );
   }
 
-  // Trusted network address — Netlify server/function boundary ONLY, same
-  // rule as app/api/submissions/route.ts. X-Forwarded-For is never read.
+  // Trusted network address — platform edge boundary ONLY, same
+  // rule as app/api/submissions/route.ts (see lib/network.ts for
+  // Vercel/Netlify handling). X-Forwarded-For is never read.
   const normalizedIp = extractTrustedClientIp(headers(), process.env);
 
   const result = await askAssistant({
@@ -31,7 +32,10 @@ export async function POST(req: Request) {
 
   if (!result.ok) {
     const status = result.code === "rate_limited" ? 429 : result.code === "invalid" ? 400 : 503;
-    return NextResponse.json({ ok: false, code: result.code, message: result.message }, { status });
+    return NextResponse.json(
+      { ok: false, code: result.code, message: result.message, debug: result.debug ?? null },
+      { status }
+    );
   }
-  return NextResponse.json({ ok: true, answer: result.answer, inScope: result.inScope });
+  return NextResponse.json({ ok: true, answer: result.answer, inScope: result.inScope, source: result.source });
 }

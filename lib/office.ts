@@ -18,3 +18,18 @@ export const OFFICE_MAP_URL =
 export function officeWhatsAppLink(text: string): string {
   return `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
+
+/**
+ * Courteous open-ended WhatsApp greeting, bilingual.
+ * Restores the "Hello Office…" courtesy while staying open-ended (trailing
+ * space) so the resident completes their own question in WhatsApp.
+ */
+export const OFFICE_WHATSAPP_GREETING_EN =
+  "Hello Office of the Woman Rep Nairobi County, I have a question about ";
+
+export const OFFICE_WHATSAPP_GREETING_SW =
+  "Habari Ofisi ya Mwakilishi wa Wanawake Kaunti ya Nairobi, nina swali kuhusu ";
+
+export function officeWhatsAppGreeting(lang: "en" | "sw"): string {
+  return lang === "sw" ? OFFICE_WHATSAPP_GREETING_SW : OFFICE_WHATSAPP_GREETING_EN;
+}

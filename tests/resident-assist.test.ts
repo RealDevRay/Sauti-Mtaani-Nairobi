@@ -3,7 +3,10 @@ import {
   buildAssistPrompt,
   answerResidentQuestion,
   assistMessage,
+  offlineAssistAnswer,
 } from "../lib/ai/resident-assist";
+import { askAssistant } from "../lib/assist-service";
+import { officeWhatsAppGreeting } from "../lib/office";
 import { RESIDENT_ASSIST_MODEL, SUMMARY_MODEL } from "../lib/ai/models";
 
 /** Install a fetch mock for the duration of `fn`, restoring afterwards. */
@@ -170,6 +173,46 @@ describe("resident assistant (\"Ask Sauti Mtaani\")", () => {
     ] as const;
     for (const r of reasons) {
       expect(assistMessage(r, "en")).not.toBe(assistMessage(r, "sw"));
+    }
+  });
+
+  it("WhatsApp greeting is courteous in both languages, open-ended for the resident", () => {
+    expect(officeWhatsAppGreeting("en")).toBe(
+      "Hello Office of the Woman Rep Nairobi County, I have a question about "
+    );
+    expect(officeWhatsAppGreeting("sw")).toBe(
+      "Habari Ofisi ya Mwakilishi wa Wanawake Kaunti ya Nairobi, nina swali kuhusu "
+    );
+  });
+
+  it("offline FAQ answers the exact quick-question presets with no env configured", async () => {
+    expect(offlineAssistAnswer("How do I apply for a bursary?", "en")).toMatch(/ngaaf\.go\.ke/);
+    expect(offlineAssistAnswer("How do I apply for a group grant?", "en")).toMatch(/uwezo\.go\.ke/i);
+    expect(offlineAssistAnswer("How do I confirm my approval?", "en")).toMatch(/SMS/);
+    expect(offlineAssistAnswer("Ninaombaje bursari?", "sw")).toMatch(/ngaaf\.go\.ke/);
+    expect(offlineAssistAnswer("Ninaombaje ruzuku ya kikundi?", "sw")).toMatch(/uwezo\.go\.ke/i);
+    expect(offlineAssistAnswer("Nitajuaje ombi langu limekubaliwa?", "sw")).toMatch(/SMS/);
+    expect(offlineAssistAnswer("What is the capital of France?", "en")).toBeNull();
+  });
+
+  it("askAssistant answers bursary presets offline without Groq/Supabase env", async () => {
+    const savedGroq = process.env.GROQ_API_KEY;
+    const savedSalt = process.env.IP_HASH_SALT;
+    const savedUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.IP_HASH_SALT;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    try {
+      const en = await askAssistant({ question: "How do I apply for a bursary?", lang: "en", normalizedIp: null });
+      expect(en.ok).toBe(true);
+      if (en.ok) expect(en.answer).toMatch(/ngaaf\.go\.ke/);
+      const sw = await askAssistant({ question: "Ninaombaje bursari?", lang: "sw", normalizedIp: null });
+      expect(sw.ok).toBe(true);
+      if (sw.ok) expect(sw.answer).toMatch(/ngaaf\.go\.ke/);
+    } finally {
+      if (savedGroq !== undefined) process.env.GROQ_API_KEY = savedGroq;
+      if (savedSalt !== undefined) process.env.IP_HASH_SALT = savedSalt;
+      if (savedUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = savedUrl;
     }
   });
 });

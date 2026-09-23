@@ -12,7 +12,9 @@ export function OfficeHelp() {
   const [lang] = useLang();
   const sw = lang === "sw";
   const wa = officeWhatsAppLink(
-    sw ? "Habari, nina swali kuhusu bursari/ruzuku ya NGAAF." : "Hello, I have a question about an NGAAF bursary/grant."
+    sw
+      ? "Habari Ofisi ya Mwakilishi wa Wanawake Kaunti ya Nairobi, nina swali kuhusu bursari/ruzuku ya NGAAF."
+      : "Hello Office of the Woman Rep Nairobi County, I have a question about an NGAAF bursary/grant."
   );
 
   const programmes = sw

@@ -48,6 +48,81 @@ const modelOutputSchema = z.object({
   inScope: z.boolean().optional().default(true),
 });
 
+/**
+ * Offline FAQ fallback — static answers drawn from the same public facts the
+ * model is grounded on. Used when Groq is not configured, over budget, or
+ * unreachable, so core questions (bursary / group grant / approval status —
+ * the exact "Ask Sauti Mtaani" quick-question presets) always get a helpful
+ * answer instead of "temporarily unavailable". Fully deterministic, no PII,
+ * no network, no DB. Returns null when the question matches no known intent
+ * (caller then falls through to the AI / unavailable path as before).
+ */
+export function offlineAssistAnswer(question: string, lang: AssistLang): string | null {
+  const q = (question ?? "").toLowerCase();
+
+  const has = (...terms: string[]) => terms.some((term) => q.includes(term));
+
+  // Approval / status — checked first so "confirm my approval" wins over
+  // generic bursary/grant wording.
+  if (
+    has(
+      "approv",
+      "confirm",
+      "status",
+      "sms",
+      "kubali",
+      "idhin",
+      "hali ya ombi",
+      "nitajuaje",
+      "limekubaliwa",
+      "imekubaliwa"
+    )
+  ) {
+    return lang === "sw"
+      ? "Idhini hujulishwa kwa SMS kwenye nambari iliyoandikwa kwenye fomu. Hali ya ombi binafsi haiangaliiwi kwenye jukwaa hili — WhatsApp ofisi +254 796 303 101 au tembelea ofisi ya Komarock (Calvary Covenant Center) na maelezo ya fomu yako."
+      : "Approvals are communicated by SMS to the number written on the form. Individual application status can't be checked on this platform — WhatsApp the office on +254 796 303 101 or visit the Komarock office (Calvary Covenant Center) with your form details.";
+  }
+
+  // Group grants / Uwezo.
+  if (has("group", "wee", "uwezo", "kikundi", "vikundi", "table banking", "wezesha", "ruzuku")) {
+    return lang === "sw"
+      ? "Kwa ruzuku za vikundi vya NGAAF (WEE, vijana, walemavu): chukua fomu ya kikundi kutoka ngaaf.go.ke au ofisini, jaza na nyaraka za kikundi, kisha rudisha ofisi ya Komarock — Calvary Covenant Center — kama fomu inavyoelekeza. Mfuko wa Uwezo ni tofauti: ona uwezo.go.ke na loans.uwezo.go.ke kupitia eCitizen. Jukwaa hili halipokei maombi."
+      : "For NGAAF group grants (WEE, youth, disability groups): get the group form from ngaaf.go.ke or the office, complete it with the group's documents, and return it to the Komarock office — Calvary Covenant Center — as the form directs. Uwezo Fund is separate: see uwezo.go.ke and loans.uwezo.go.ke via eCitizen. This platform never receives applications.";
+  }
+
+  // Bursaries / scholarships.
+  if (has("bursar", "bursari", "scholarship", "ufadhili", "masomo", "tvet", "orphan", "yatima", "school fees", "ada")) {
+    return lang === "sw"
+      ? "Kuomba bursari ya NGAAF (hatua za jumla): chukua fomu kutoka ngaaf.go.ke au ofisini, jaza na ambatanisha nyaraka zilizoandikwa kwenye fomu, kisha rudisha Ofisi ya Mwakilishi wa Wanawake, Komarock — Calvary Covenant Center, kama fomu inavyoelekeza. Jukwaa hili halipokei maombi. Idhini hujulishwa kwa SMS kwenye nambari iliyo kwenye fomu."
+      : "To apply for an NGAAF bursary (general steps): get the form from ngaaf.go.ke or the office, complete it with the documents listed on the form, and return it to the Woman Representative's office in Komarock — Calvary Covenant Center, as the form directs. This platform never receives applications. Approvals come by SMS to the number on the form.";
+  }
+
+  // Office location / contact.
+  if (
+    has(
+      "komarock",
+      "calvary",
+      "where",
+      "office",
+      "location",
+      "map",
+      "whatsapp",
+      "wapi",
+      "ofisi",
+      "ramani",
+      "mawasiliano",
+      "contact",
+      "address"
+    )
+  ) {
+    return lang === "sw"
+      ? "Ofisi ya Mwakilishi wa Wanawake iko Komarock — Calvary Covenant Center, Nairobi. WhatsApp: +254 796 303 101. Ramani: https://www.google.com/maps/search/?api=1&query=Calvary+Covenant+Center+Komarock+Nairobi"
+      : "The Woman Representative's office is in Komarock — Calvary Covenant Center, Nairobi. WhatsApp: +254 796 303 101. Map: https://www.google.com/maps/search/?api=1&query=Calvary+Covenant+Center+Komarock+Nairobi";
+  }
+
+  return null;
+}
+
 /** Facts the model is allowed to draw on — kept short and already-public. */
 function groundingFacts(lang: AssistLang): string {
   const office =

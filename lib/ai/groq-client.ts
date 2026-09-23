@@ -50,6 +50,8 @@ function timeoutMs(): number {
 /**
  * Send a JSON-mode chat completion and parse the model's JSON reply.
  * Always resolves — model failures are a degraded experience, never a 500.
+ * The precise failure reason is logged (status included) so a "key is set
+ * but it still fails" report is diagnosable from hosting function logs.
  */
 export async function groqChatJson<T = unknown>(req: GroqJsonRequest): Promise<GroqResult<T>> {
   const apiKey = process.env.GROQ_API_KEY;

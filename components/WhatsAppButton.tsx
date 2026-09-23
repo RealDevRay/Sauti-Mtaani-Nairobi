@@ -1,6 +1,6 @@
 "use client";
 import { useLang } from "@/lib/use-lang";
-import { officeWhatsAppLink } from "@/lib/office";
+import { officeWhatsAppGreeting, officeWhatsAppLink } from "@/lib/office";
 
 /**
  * Floating WhatsApp chat button rendered on every page (via app/layout.tsx).
@@ -11,8 +11,8 @@ import { officeWhatsAppLink } from "@/lib/office";
  */
 export function WhatsAppButton() {
   const [lang] = useLang();
-  // Open-ended greeting only — the resident completes the question themselves.
-  const text = lang === "sw" ? "Nina swali kuhusu " : "I have a question about ";
+  // Courteous + open-ended: greets the office, resident completes the question.
+  const text = officeWhatsAppGreeting(lang === "sw" ? "sw" : "en");
   const href = officeWhatsAppLink(text);
   const label = lang === "sw" ? "Ongea nasi WhatsApp" : "Chat with us on WhatsApp";
 
