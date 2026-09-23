@@ -36,7 +36,8 @@ export default async function SettingsPage() {
   } catch { /* preview */ }
 
   const visible = settings.length > 0 ? settings : [
-    { key: "small_cell_threshold", value: 10 },
+    { key: "small_cell_threshold", value: 1 },
+    { key: "staff_small_cell_threshold", value: 5 },
     { key: "rate_limit_max_per_hour", value: 10 },
     { key: "retention_months", value: 24 },
   ];

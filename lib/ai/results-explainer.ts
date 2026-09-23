@@ -31,7 +31,7 @@ const modelOutputSchema = z.object({
 });
 
 function fmtCount(n: number | null): string {
-  return n === null ? "hidden (fewer than 10)" : String(n);
+  return n === null ? "hidden for privacy" : String(n);
 }
 
 export function buildExplainerPrompt(input: ExplainerInput): { system: string; user: string } {

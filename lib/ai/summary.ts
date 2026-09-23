@@ -12,7 +12,7 @@ import { SUMMARY_MODEL } from "./models";
 
 export interface AggregateThemeCount {
   displayName: string;
-  /** null means "suppressed because fewer than 10" — passed through as such. */
+  /** null means "suppressed for privacy" — passed through as such. */
   n: number | null;
 }
 
@@ -32,7 +32,7 @@ export function buildSummaryPrompt(input: {
 
   const themeLines = input.themes.length
     ? input.themes
-        .map((t) => `- ${t.displayName}: ${t.n === null ? "hidden (fewer than 10)" : t.n}`)
+        .map((t) => `- ${t.displayName}: ${t.n === null ? "hidden for privacy" : t.n}`)
         .join("\n")
     : "- (no reviewed themes yet)";
 

@@ -155,6 +155,6 @@ describe("results explainer (aggregate-only)", () => {
     for (const f of ["voter", "ip_digest", "browser_digest", "first_name", "text_value"]) {
       expect(blob).not.toContain(f);
     }
-    expect(user).toContain("hidden (fewer than 10)");
+    expect(user).toContain("hidden for privacy");
   });
 });

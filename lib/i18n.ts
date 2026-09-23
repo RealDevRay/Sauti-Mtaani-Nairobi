@@ -110,12 +110,12 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
 
   // --- results ---
   "results.suppressedNote": {
-    en: "Some results are hidden to protect privacy — see Methodology.",
-    sw: "Baadhi ya matokeo yamefichwa kulinda faragha — ona Mbinu.",
+    en: "Counts update live as residents vote. Individual answers are never shown — see Methodology.",
+    sw: "Hesabu hubadilika moja kwa moja wakazi wanapopiga kura. Majibu ya mtu mmoja mmoja hayaonyeshwi — ona Mbinu.",
   },
   "results.suppressedInline": {
-    en: "hidden (fewer than 10)",
-    sw: "imefichwa (chini ya 10)",
+    en: "hidden for privacy",
+    sw: "imefichwa kwa faragha",
   },
 
   // --- homepage ---
@@ -143,8 +143,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "home.ngaafLink": { en: "Find the NGAAF poll", sw: "Tafuta kura ya NGAAF" },
   "home.privacyHeading": { en: "Your privacy", sw: "Faragha yako" },
   "home.privacyBody": {
-    en: "We collect the minimum needed: ward, age band, gender, optional first name and your answers. We never ask for surname, ID, phone, email, address or GPS. Repeat submissions are limited with one-way salted digests — never raw network addresses. Small groups (fewer than 10) are hidden in public results.",
-    sw: "Tunakusanya kiwango cha chini kinachohitajika: kata, kikundi cha umri, jinsia, jina la kwanza (si lazima) na majibu yako. Hatuombi kamwe jina la ukoo, kitambulisho, simu, barua pepe, anwani au GPS. Uwasilishaji wa marudio unadhibitiwa kwa alama za njia moja (salted digests) — kamwe si anwani halisi za mtandao. Vikundi vidogo (chini ya 10) vinafichwa kwenye matokeo ya hadharani.",
+    en: "We collect the minimum needed: ward, age band, gender, optional first name and your answers. We never ask for surname, ID, phone, email, address or GPS. Repeat submissions are limited with one-way salted digests — never raw network addresses. All aggregate counts are shown live; individual answers and identities are never published.",
+    sw: "Tunakusanya kiwango cha chini kinachohitajika: kata, kikundi cha umri, jinsia, jina la kwanza (si lazima) na majibu yako. Hatuombi kamwe jina la ukoo, kitambulisho, simu, barua pepe, anwani au GPS. Uwasilishaji wa marudio unadhibitiwa kwa alama za njia moja (salted digests) — kamwe si anwani halisi za mtandao. Hesabu zote za jumla zinaonyeshwa moja kwa moja; majibu ya mtu mmoja mmoja na utambulisho hauonyeshwi kamwe.",
   },
   "home.privacyNotice": { en: "Privacy Notice", sw: "Taarifa ya Faragha" },
   "home.methodology": { en: "Methodology", sw: "Mbinu" },
@@ -202,8 +202,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   },
   "privacy.resultsHeading": { en: "Results", sw: "Matokeo" },
   "privacy.resultsBody": {
-    en: "Groups smaller than 10 are hidden. Written answers are never published individually.",
-    sw: "Vikundi vidogo kuliko 10 vinafichwa. Majibu ya maandishi hayachapishwi kamwe moja moja.",
+    en: "All aggregate counts are shown. Written answers are never published individually.",
+    sw: "Hesabu zote za jumla zinaonyeshwa. Majibu ya maandishi hayachapishwi kamwe moja moja.",
   },
 
   // --- methodology page ---
@@ -225,8 +225,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   },
   "methodology.privacyHeading": { en: "Privacy:", sw: "Faragha:" },
   "methodology.privacyBody": {
-    en: "only salted digests are stored — never raw network addresses. Public results hide groups smaller than 10 and never show individual written answers (only staff-reviewed aggregate themes).",
-    sw: "ni alama za njia moja tu zinazohifadhiwa — kamwe si anwani halisi za mtandao. Matokeo ya hadharani yanaficha vikundi vidogo kuliko 10 na hayaonyeshi kamwe majibu ya maandishi ya mtu mmoja mmoja (ni mada za jumla zilizopitiwa na wafanyakazi tu).",
+    en: "only salted digests are stored — never raw network addresses. Public results show aggregate counts only and never show individual written answers (only staff-reviewed aggregate themes).",
+    sw: "ni alama za njia moja tu zinazohifadhiwa — kamwe si anwani halisi za mtandao. Matokeo ya hadharani yanaonyesha hesabu za jumla tu na hayaonyeshi kamwe majibu ya maandishi ya mtu mmoja mmoja (ni mada za jumla zilizopitiwa na wafanyakazi tu).",
   },
 
   // --- resident AI assistant ("Ask Sauti Mtaani") ---
@@ -298,8 +298,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   // --- results pages ---
   "results.heading": { en: "Live results", sw: "Matokeo ya Sasa" },
   "results.privacyBody": {
-    en: "Privacy-safe aggregates only. Individual answers are never shown. Small groups (fewer than 10) are hidden.",
-    sw: "Muhtasari ulio salama kifaragha tu. Majibu ya mtu mmoja mmoja hayaonyeshwi kamwe. Vikundi vidogo (chini ya 10) vinafichwa.",
+    en: "Privacy-safe aggregates only. Individual answers are never shown.",
+    sw: "Muhtasari ulio salama kifaragha tu. Majibu ya mtu mmoja mmoja hayaonyeshwi kamwe.",
   },
   "results.acceptedResponses": { en: "Accepted responses: {n}", sw: "Majibu yaliyokubaliwa: {n}" },
   "results.acceptedResponsesUnknown": { en: "Accepted responses: —", sw: "Majibu yaliyokubaliwa: —" },
@@ -313,8 +313,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   // --- results charts ---
   "charts.loading": { en: "Loading charts…", sw: "Inapakia chati…" },
   "charts.notEnoughResponses": {
-    en: "Not enough responses yet to display (groups smaller than 10 are hidden).",
-    sw: "Hakuna majibu ya kutosha kuonyesha bado (vikundi vidogo kuliko 10 vinafichwa).",
+    en: "No responses to display yet.",
+    sw: "Hakuna majibu ya kuonyesha bado.",
   },
   "charts.writtenAnswersNote": {
     en: "Individual written answers are never published. Staff-reviewed aggregate themes:",
@@ -322,7 +322,7 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   },
   "charts.noThemesYet": { en: "No reviewed themes yet.", sw: "Hakuna mada zilizopitiwa bado." },
   "charts.ratingLabel": { en: "Rating {n}:", sw: "Kiwango {n}:" },
-  "charts.whoTookPart": { en: "Who took part (groups of 10+ only)", sw: "Waliohusika (vikundi vya 10+ tu)" },
+  "charts.whoTookPart": { en: "Who took part", sw: "Walioshiriki" },
   "charts.noBreakdownYet": { en: "No breakdown available yet.", sw: "Hakuna muhtasari unaopatikana bado." },
 
   // --- footer ---

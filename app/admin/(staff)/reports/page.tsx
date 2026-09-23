@@ -42,7 +42,7 @@ export default function ReportsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Reports"
-        description="One combined report across all polls. Aggregate counts only; cells with fewer than 10 responses are hidden. The summary is AI-drafted and must be reviewed before circulation. Every download is audit-logged."
+        description="One combined report across all polls. Aggregate counts only (names, written answers and identifiers are never included); small groups under the staff threshold are hidden. The summary is AI-drafted and must be reviewed before circulation. Every download is audit-logged."
       />
       <div className="card space-y-4">
         <div className="flex flex-wrap gap-3">

@@ -170,7 +170,7 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
           if (allSuppressed) return null;
           const label =
             dim === "constituency" ? "By constituency"
-            : dim === "ward" ? "By ward (10+ only)"
+            : dim === "ward" ? "By ward"
             : dim === "age_band" ? "By age"
             : "By gender";
           return (

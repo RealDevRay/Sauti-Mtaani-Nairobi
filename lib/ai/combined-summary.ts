@@ -13,8 +13,8 @@ import { buildRuleRecommendations } from "../reports/outlook";
  * but cannot fail — report generation must never break because Groq is down.
  */
 
-function fmtCount(n: number | null): string {
-  return n === null ? "hidden (fewer than 10)" : String(n);
+function fmtCount(n: number | null, threshold: number): string {
+  return n === null ? `hidden (fewer than ${threshold})` : String(n);
 }
 
 export function buildCombinedSummaryPrompt(data: CombinedReportData, outlook?: Outlook | null): {
@@ -33,16 +33,16 @@ export function buildCombinedSummaryPrompt(data: CombinedReportData, outlook?: O
   const pollLines = data.polls
     .map((p) => {
       const themeLines = p.themes.length
-        ? p.themes.map((t) => `  - ${t.displayName}: ${fmtCount(t.count)}`).join("\n")
+        ? p.themes.map((t) => `  - ${t.displayName}: ${fmtCount(t.count, data.suppressionThreshold)}`).join("\n")
         : "  - (no reviewed themes yet)";
       const choiceLines = p.questions.flatMap((q) =>
         q.choices.length
-          ? [`  Q: ${q.prompt}`, ...q.choices.map((c) => `    - ${c.label}: ${fmtCount(c.count)}`)]
+          ? [`  Q: ${q.prompt}`, ...q.choices.map((c) => `    - ${c.label}: ${fmtCount(c.count, data.suppressionThreshold)}`)]
           : []
       );
       const ratingLines = p.questions.flatMap((q) =>
         q.ratings.length
-          ? [`  Q: ${q.prompt}`, ...q.ratings.map((r) => `    - rating ${r.value}: ${fmtCount(r.count)}`)]
+          ? [`  Q: ${q.prompt}`, ...q.ratings.map((r) => `    - rating ${r.value}: ${fmtCount(r.count, data.suppressionThreshold)}`)]
           : []
       );
       return [
@@ -104,7 +104,7 @@ export function buildFallbackSummary(data: CombinedReportData): string {
       return [`${q.prompt} — average ${avg}/5, most common rating ${topR.value} (${topR.count})`];
     });
     const lines = [...choiceLeaders, ...ratingLeaders];
-    return `"${p.title}" (${p.acceptedCount} responses): ${lines.length ? lines.join("; ") : "results still too small to publish (fewer than 10 per option)"}.`;
+    return `"${p.title}" (${p.acceptedCount} responses): ${lines.length ? lines.join("; ") : `results still too small to publish (fewer than ${data.suppressionThreshold} per option)`}.`;
   });
   // Top three themes by count (unsuppressed only).
   const allThemes = polls.flatMap((p) =>

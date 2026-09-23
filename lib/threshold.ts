@@ -1,8 +1,8 @@
 import { createSupabaseServiceClient } from "./supabase-server";
 
-export const DEFAULT_PUBLIC_THRESHOLD = 10;
+export const DEFAULT_PUBLIC_THRESHOLD = 1;
 export const DEFAULT_STAFF_THRESHOLD = 5;
-const MIN_THRESHOLD = 3;
+const MIN_THRESHOLD = 1;
 const MAX_THRESHOLD = 50;
 
 function clamp(n: number, fallback: number): number {
@@ -26,11 +26,11 @@ async function readSetting(key: string): Promise<number | null> {
 /**
  * Small-cell thresholds, wired to app_settings instead of hardcoded.
  *
- * Two tiers keep the bargain explicit: the public tier stays strict (default
- * 10) while staff-only briefings/exports use a lower tier (default 5) so vital
- * internal reports still generate during pilots. Both are clamped to [3, 50] —
- * a misconfigured row can never silently disable suppression. Every staff-tier
- * surface must label its threshold; PDFs/DOCXs already print it.
+ * Two tiers: the public tier shows every aggregate count (threshold 1 — only
+ * true zeros read as 0), while staff-only briefings/exports suppress small
+ * cells (default 5). Identity, raw text and digests are never published in any
+ * tier. Both settings are clamped to [1, 50]. Every staff-tier surface must
+ * label its threshold; PDFs/DOCXs already print it.
  */
 export async function getPublicThreshold(): Promise<number> {
   const v = await readSetting("small_cell_threshold");

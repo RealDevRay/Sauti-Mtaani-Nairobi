@@ -273,7 +273,7 @@ group by question_id, rating_value;
 
 -- ============ default settings + consent seed ============
 insert into public.app_settings(key, value) values
-  ('small_cell_threshold', '10'),
+  ('small_cell_threshold', '1'),
   ('rate_limit_max_per_hour', '10'),
   ('rate_limit_window_minutes', '60'),
   ('alert_vote_count', '50'),
