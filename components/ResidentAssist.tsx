@@ -18,8 +18,13 @@ export function ResidentAssist() {
   const [status, setStatus] = useState<Status>("idle");
   const [answer, setAnswer] = useState("");
 
-  async function submit() {
-    const q = question.trim();
+  const suggestions =
+    lang === "sw"
+      ? ["Ninaombaje bursari?", "Ninaombaje ruzuku ya kikundi?", "Nitajuaje ombi langu limekubaliwa?"]
+      : ["How do I apply for a bursary?", "How do I apply for a group grant?", "How do I confirm my approval?"];
+
+  async function submit(preset?: string) {
+    const q = (preset ?? question).trim();
     if (!q) {
       setStatus("error");
       setAnswer(t(lang, "assist.emptyQuestion"));
@@ -58,6 +63,22 @@ export function ResidentAssist() {
     <section className="card border-l-4 border-l-civic-green">
       <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "assist.heading")}</h2>
       <p className="mt-2 text-sm leading-relaxed">{t(lang, "assist.intro")}</p>
+      <div className="mt-2 flex flex-wrap gap-2" aria-label={lang === "sw" ? "Maswali ya haraka" : "Quick questions"}>
+        {suggestions.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => {
+              setQuestion(s);
+              void submit(s);
+            }}
+            disabled={status === "loading"}
+            className="rounded-full border border-civic-green/40 px-3 py-1.5 text-xs font-semibold text-civic-green hover:bg-civic-green/10 disabled:opacity-50 dark:text-warm-sand"
+          >
+            {s}
+          </button>
+        ))}
+      </div>
       <form
         className="mt-3 flex flex-col gap-2 sm:flex-row"
         onSubmit={(e) => {

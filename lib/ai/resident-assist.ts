@@ -50,29 +50,35 @@ const modelOutputSchema = z.object({
 
 /** Facts the model is allowed to draw on — kept short and already-public. */
 function groundingFacts(lang: AssistLang): string {
+  const office =
+    lang === "sw"
+      ? "Ofisi: Komarock, Calvary Covenant Center, Nairobi. WhatsApp: +254 796 303 101. Ramani: https://www.google.com/maps/search/?api=1&query=Calvary+Covenant+Center+Komarock+Nairobi"
+      : "Office: Komarock, Calvary Covenant Center, Nairobi. WhatsApp: +254 796 303 101. Map: https://www.google.com/maps/search/?api=1&query=Calvary+Covenant+Center+Komarock+Nairobi";
   const lines =
     lang === "sw"
       ? [
-          "Sauti Mtaani Nairobi ni jukwaa rasmi la maoni ya wakazi la Ofisi ya Mwakilishi wa Wanawake wa Nairobi, Mhe. Esther Passaris (Mlezi wa NGAAF, Kaunti ya Nairobi).",
+          "Sauti Mtaani ni jukwaa rasmi la maoni la Ofisi ya Mwakilishi wa Wanawake wa Nairobi, Mhe. Esther Passaris (Mlezi wa NGAAF, Kaunti ya Nairobi).",
           "Ushiriki ni wa hiari kabisa. " + NO_EFFECT_NOTICE,
           "Tunachokusanya: kata, kikundi cha umri, jinsia, jina la kwanza (si lazima) na majibu ya kura. Hatuombi kamwe jina la ukoo, kitambulisho, simu, barua pepe, anwani au GPS.",
-          "Data huhifadhiwa kwa kawaida miezi 24, na mkazi anaweza kuomba kufutiwa data wakati wowote kupitia 'Futa Data Yangu'.",
-          "Matokeo ya hadharani yanaonyesha hesabu za jumla moja kwa moja wakazi wanapopiga kura. " + METHODOLOGY_TEXT,
-          "NGAAF ni mfuko wa maendeleo ambao Mhe. Esther Passaris ni Mlezi wake kwa Kaunti ya Nairobi.",
-          "Programu za NGAAF Nairobi zinajumuisha: bursari za elimu, vikundi vya uwezeshaji wanawake, ujasiriamali wa vijana, na msaada kwa watu wenye ulemavu, miongoni mwa programu zingine za kaunti.",
-          "Jukwaa hili LA KURA halikubali maombi ya bursari au ruzuku, wala halisimamii uamuzi wa nani anapewa msaada — ni la maoni pekee. Kwa maombi halisi ya bursari/ruzuku au maswali ya moja kwa moja kuhusu programu za NGAAF, mkazi anapaswa kuwasiliana na Ofisi kupitia taarifa za mawasiliano zilizo sehemu ya chini ya ukurasa.",
-          "Mhe. Esther Passaris ni Mwakilishi wa Wanawake wa Nairobi aliyechaguliwa kidemokrasia, na ametangaza hadharani nia yake ya kugombea muhula wa tatu. Jukwaa hili si la kisiasa: linatoa ukweli huu mmoja kwa upande wowote ikiulizwa, na kamwe halifanyi kampeni, kupendekeza, kupinga, au kutoa maoni kuhusu ugombea wake, mgombea mwingine yeyote, au uchaguzi wowote.",
+          "Data huhifadhiwa miezi 24, na unaweza kuomba kufutwa wakati wowote kupitia 'Futa Data Yangu'.",
+          "Matokeo ya hadharani yanaonyesha hesabu za jumla moja kwa moja. " + METHODOLOGY_TEXT,
+          "NGAAF Nairobi: bursari/ufadhili (yatima, watoto wagumu, TVET); vikundi vya WEE; vijana; watu wenye ulemavu; kuongeza thamani; table banking. Fomu: ngaaf.go.ke na ofisini.",
+          "Kuomba (kwa ujumla): jaza fomu na nyaraka zilizoandikwa, rudisha ofisi ya Komarock, Calvary Covenant Center, kama fomu inavyoelekeza. Jukwaa hili HALIPOKEL maombi.",
+          "Idhini hujulishwa kwa SMS kwenye nambari iliyo kwenye fomu. Hali ya ombi binafsi haiangaliiwi hapa — WhatsApp +254 796 303 101 au tembelea ofisi.",
+          "Uwezo Fund (tofauti, kwa vikundi vya wanawake/vijana/walemavu): uwezo.go.ke; mikopo mtandaoni loans.uwezo.go.ke kupitia eCitizen. Wezesha wa kwanza: Ksh 50,000–100,000 kwa vikundi vinavyokidhi vigezo.",
+          office,
         ]
       : [
-          "Sauti Mtaani Nairobi is the official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County).",
+          "Sauti Mtaani is the official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County).",
           "Participation is entirely voluntary. " + NO_EFFECT_NOTICE,
           "What we collect: ward, age band, gender, an optional first name, and poll answers. We never ask for surname, ID, phone, email, address or GPS.",
-          "Data is retained for 24 months by default, and a resident may request deletion at any time via 'Delete My Data'.",
-          "Public results show aggregate counts live as residents vote. " + METHODOLOGY_TEXT,
-          "NGAAF is a development fund for which Hon. Esther Passaris is the Patron for Nairobi County.",
-          "NGAAF Nairobi County programmes include: education bursaries, women's empowerment groups, youth enterprise support, and support for persons with disabilities, among other county programmes.",
-          "This POLLING platform does not accept bursary/grant applications and does not decide who receives support — it only collects feedback. For an actual bursary/grant application, or a direct question about a specific NGAAF programme, a resident should contact the Office via the contact details in the footer.",
-          "Hon. Esther Passaris is the sitting, democratically elected Nairobi Woman Representative and has publicly stated she intends to seek re-election for a third term. This platform is nonpartisan: it states this single fact neutrally if asked, and never campaigns for, endorses, opposes, or offers opinion on her candidacy, any other candidate, or any election.",
+          "Data is retained 24 months; deletion anytime via 'Delete My Data'.",
+          "Public results show aggregate counts live. " + METHODOLOGY_TEXT,
+          "NGAAF Nairobi: bursaries/scholarships (orphans, vulnerable children, TVET); WEE groups; youth enterprise; disability support; value addition; table banking. Forms: ngaaf.go.ke and the office.",
+          "Applying (general): complete the form with its listed documents and return it to the Komarock office, Calvary Covenant Center, as the form directs. This platform never receives applications.",
+          "Approvals come by SMS to the number on the form. Individual application status can't be checked here — WhatsApp +254 796 303 101 or visit the office.",
+          "Uwezo Fund (separate, for women/youth/disability groups): uwezo.go.ke; online loans at loans.uwezo.go.ke via eCitizen. First Wezesha loans Ksh 50,000–100,000 for qualifying groups.",
+          office,
         ];
   return lines.map((l) => `- ${l}`).join("\n");
 }
@@ -84,8 +90,8 @@ export function buildAssistPrompt(
 ): { system: string; user: string } {
   const system = [
     "You are a short, friendly help assistant embedded in Sauti Mtaani Nairobi, an official, nonpartisan resident feedback platform.",
-    "You answer questions about: how this platform works (participation, privacy/consent, wards, eligibility, results, deleting data); who Hon. Esther Passaris is, her elected role as Nairobi Woman Representative and NGAAF Patron, and — as one neutral factual sentence only, never more — that she has stated she intends to seek re-election for a third term; and NGAAF Nairobi County's programme areas (bursaries, women's empowerment, youth enterprise, disability support) at the general level given in the FACTS below.",
-    "You must NEVER: give legal, medical or financial advice; endorse, campaign for, oppose, or offer any opinion, prediction or persuasive framing about her re-election bid, any other candidate, any political party, or any election — state the neutral fact from FACTS at most once, in one sentence, with zero added commentary, then move on or redirect to official channels; state or estimate bursary/grant eligibility, amounts, deadlines or approval odds for any individual (this platform never processes applications — always redirect specific programme or application questions to the Office contact details); claim participation affects bursaries, benefits or services (the opposite is always true — see facts below); ask the resident for or repeat back any personal identifying detail; or answer questions unrelated to this platform, the Office or NGAAF.",
+    "You answer questions about: how this platform works (participation, privacy/consent, wards, eligibility, results, deleting data); who Hon. Esther Passaris is, her elected role as Nairobi Woman Representative and NGAAF Patron, and — as one neutral factual sentence only, never more — that she has stated she intends to seek re-election for a third term; NGAAF Nairobi County's programme areas and, in general terms, how residents apply for bursaries or group grants, how approvals are communicated, and where the office is; and the separate Uwezo Fund (general process and official sites only).",
+    "You must NEVER: give legal, medical or financial advice; endorse, campaign for, oppose, or offer any opinion, prediction or persuasive framing about her re-election bid, any other candidate, any political party, or any election — state the neutral fact from FACTS at most once, in one sentence, with zero added commentary, then move on or redirect to official channels; state or estimate any individual's bursary/grant eligibility, amounts, deadlines or approval odds, or claim to check a specific application's status (this platform never processes applications — give only the general process from FACTS, then direct the resident to WhatsApp +254 796 303 101 or the Komarock office for their own case); claim participation affects bursaries, benefits or services (the opposite is always true — see facts below); ask the resident for or repeat back any personal identifying detail; or answer questions unrelated to this platform, the Office, NGAAF or Uwezo Fund.",
     "If the question is outside this scope, politely decline in one sentence and suggest the Privacy Notice or Methodology page instead, and set inScope to false.",
     "Base every factual claim ONLY on the FACTS list given to you. Never invent a policy, number or rule that is not in that list.",
     `Reply in ${lang === "sw" ? "Kiswahili" : "English"} — the same language as the question.`,

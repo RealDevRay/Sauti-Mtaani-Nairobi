@@ -51,6 +51,19 @@ describe("resident assistant (\"Ask Sauti Mtaani\")", () => {
     expect(system).toContain("nonpartisan");
   });
 
+  it("grounds bursary/grant/office answers in verified facts, still identity-free", () => {
+    for (const lang of ["en", "sw"] as const) {
+      const { user } = buildAssistPrompt("How do I apply for a bursary?", lang);
+      expect(user).toContain("ngaaf.go.ke");
+      expect(user).toContain("uwezo.go.ke");
+      expect(user).toContain("+254 796 303 101");
+      expect(user).toContain("Komarock");
+      const payload = user.toLowerCase();
+      for (const forbidden of ["voter", "ward_slug", "age_band", "ip_digest", "browser_digest", "poll_submissions"]) {
+        expect(payload).not.toContain(forbidden);
+      }
+    }
+  });
   it("instructs the model to answer in the resident's language", () => {
     const en = buildAssistPrompt("How do I take part?", "en");
     const sw = buildAssistPrompt("Nawezaje kushiriki?", "sw");

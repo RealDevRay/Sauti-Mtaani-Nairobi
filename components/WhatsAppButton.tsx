@@ -1,7 +1,6 @@
 "use client";
 import { useLang } from "@/lib/use-lang";
-
-const OFFICE_WHATSAPP = "254796303101";
+import { officeWhatsAppLink } from "@/lib/office";
 
 /**
  * Floating WhatsApp chat button rendered on every page (via app/layout.tsx).
@@ -16,7 +15,7 @@ export function WhatsAppButton() {
     lang === "sw"
       ? "Habari Ofisi ya Mwakilishi wa Wanawake Nairobi, nina swali kuhusu Sauti Mtaani."
       : "Hello Office of the Nairobi Woman Representative, I have a question about Sauti Mtaani.";
-  const href = `https://wa.me/${OFFICE_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  const href = officeWhatsAppLink(text);
   const label = lang === "sw" ? "Ongea nasi WhatsApp" : "Chat with us on WhatsApp";
 
   return (
