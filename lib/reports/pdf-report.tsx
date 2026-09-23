@@ -28,10 +28,22 @@ const styles = StyleSheet.create({
   h1: { fontSize: 15, color: BRAND.deep, marginTop: 16, marginBottom: 6 },
   h2: { fontSize: 12, color: BRAND.orange, marginTop: 10, marginBottom: 4 },
   para: { marginBottom: 6, lineHeight: 1.4 },
-  row: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ddd", paddingVertical: 3 },
-  cellLabel: { flex: 3 },
+  row: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ddd", paddingVertical: 3, alignItems: "center" },
+  cellLabel: { flex: 3, paddingRight: 6 },
   cellCount: { flex: 1, textAlign: "right" },
-  headerRow: { flexDirection: "row", paddingVertical: 3, backgroundColor: BRAND.sand },
+  cellBarHeader: { flex: 2 },
+  headerRow: { flexDirection: "row", paddingVertical: 3, backgroundColor: BRAND.sand, alignItems: "center" },
+  // Horizontal bar charts (share/probability visualisation).
+  barTrack: { flex: 2, height: 8, backgroundColor: "#ECE7DD", borderRadius: 4, overflow: "hidden", marginHorizontal: 6 },
+  barFill: { height: 8, backgroundColor: BRAND.orange },
+  barFillSoft: { height: 8, backgroundColor: BRAND.pink },
+  scoreRow: { flexDirection: "row", paddingVertical: 3, alignItems: "center" },
+  // KPI summary cards at the top of the report.
+  kpiRow: { flexDirection: "row", marginTop: 10, marginBottom: 12 },
+  kpi: { flex: 1, backgroundColor: BRAND.sand, borderRadius: 6, padding: 10, marginRight: 8 },
+  kpiValue: { fontSize: 20, color: BRAND.deep, fontWeight: 700 },
+  kpiLabel: { fontSize: 7, color: BRAND.stone, marginTop: 2 },
+  probCard: { marginBottom: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: "#ddd" },
   footnote: { fontSize: 8, color: BRAND.stone, marginTop: 12 },
   badge: { color: BRAND.pink, fontSize: 9 },
 });
@@ -56,6 +68,12 @@ function leaderLine(
   return `Leading: ${top.label} — ${top.count} (${pct(top.count, total)})`;
 }
 
+/** Bar width style for a share of `total`; suppressed cells draw nothing. */
+function shareWidth(count: number | null, total: number): { width: string } | { width: number } {
+  if (count === null || total <= 0 || count <= 0) return { width: 0 };
+  return { width: `${Math.min(100, Math.round((count / total) * 100))}%` };
+}
+
 function ReportDoc({
   data,
   summary,
@@ -74,6 +92,20 @@ function ReportDoc({
         <Text style={styles.title}>Sauti Mtaani Nairobi — Combined Report</Text>
         <Text style={styles.subtitle}>Office of the Nairobi Woman Representative · {date}</Text>
         <Text style={styles.method}>{data.methodology}</Text>
+        <View style={styles.kpiRow}>
+          <View style={styles.kpi}>
+            <Text style={styles.kpiValue}>{data.totals.polls}</Text>
+            <Text style={styles.kpiLabel}>POLLS INCLUDED</Text>
+          </View>
+          <View style={styles.kpi}>
+            <Text style={styles.kpiValue}>{data.totals.acceptedResponses}</Text>
+            <Text style={styles.kpiLabel}>ACCEPTED RESPONSES</Text>
+          </View>
+          <View style={styles.kpi}>
+            <Text style={styles.kpiValue}>{outlook && outlook.index !== null ? `${outlook.index}` : "—"}</Text>
+            <Text style={styles.kpiLabel}>SENTIMENT INDEX{outlook && outlook.index !== null ? ` · ${outlook.band.toUpperCase()}` : ""}</Text>
+          </View>
+        </View>
         <Text style={styles.h1}>Executive summary</Text>
         <Text style={styles.para}>
           {summary.source === "ai"
@@ -92,14 +124,26 @@ function ReportDoc({
         {outlook ? (
           <View>
             <Text style={styles.h1}>Performance outlook</Text>
-            <Text style={styles.para}>
-              Resident sentiment index: {outlook.index === null ? "insufficient publishable data" : `${outlook.index}/100 (${outlook.band})`}
-            </Text>
-            <Text style={styles.para}>{outlook.method}</Text>
+            {outlook.index !== null ? (
+              <View style={styles.scoreRow}>
+                <Text style={styles.cellLabel}>Resident sentiment index ({outlook.band})</Text>
+                <View style={styles.barTrack}>
+                  <View style={[styles.barFill, { width: `${outlook.index}%` }]} />
+                </View>
+                <Text style={styles.cellCount}>{outlook.index}/100</Text>
+              </View>
+            ) : (
+              <Text style={styles.para}>Resident sentiment index: insufficient publishable data</Text>
+            )}
+            <Text style={styles.method}>{outlook.method}</Text>
             {outlook.perPoll.map((p, i) => (
-              <Text key={i} style={styles.para}>
-                {p.pollTitle}: {p.score === null ? "insufficient data" : `${p.score}/100`} ({p.responses} responses)
-              </Text>
+              <View key={i} style={styles.scoreRow}>
+                <Text style={styles.cellLabel}>{p.pollTitle}</Text>
+                <View style={styles.barTrack}>
+                  <View style={[styles.barFill, p.score !== null && p.score > 0 ? { width: `${p.score}%` } : { width: 0 }]} />
+                </View>
+                <Text style={styles.cellCount}>{p.score === null ? "insufficient data" : `${p.score}/100`}</Text>
+              </View>
             ))}
           </View>
         ) : null}
@@ -123,13 +167,27 @@ function ReportDoc({
               </Text>
             ) : null}
             {probabilities.entries.map((e, i) => (
-              <Text key={i} style={styles.para}>
-                {e.pollTitle} — {e.prompt}: {e.rows
+              <View key={i} style={styles.probCard}>
+                <Text style={styles.h2}>
+                  {e.pollTitle} — {e.prompt}
+                </Text>
+                <Text style={styles.method}>
+                  {e.totalVotes} published votes · {e.confidence} confidence
+                  {e.leader ? ` · leader: ${e.leader} (${e.leaderProbability}%)` : ""}
+                </Text>
+                {e.rows
                   .filter((r) => r.count !== null)
                   .sort((a, b) => (b.count as number) - (a.count as number))
-                  .map((r) => `${r.label} ${r.count} (${r.probability}%)`)
-                  .join(" · ")} — {e.totalVotes} published votes, {e.confidence} confidence.
-              </Text>
+                  .map((r, j) => (
+                    <View key={j} style={styles.scoreRow}>
+                      <Text style={styles.cellLabel}>{r.label}</Text>
+                      <View style={styles.barTrack}>
+                        <View style={[styles.barFillSoft, { width: `${r.probability}%` }]} />
+                      </View>
+                      <Text style={styles.cellCount}>{r.count} · {r.probability}%</Text>
+                    </View>
+                  ))}
+              </View>
             ))}
           </View>
         ) : null}
@@ -148,12 +206,16 @@ function ReportDoc({
                 <View>
                   <View style={styles.headerRow}>
                     <Text style={styles.cellLabel}>Option</Text>
+                    <Text style={styles.cellBarHeader}>Share of responses</Text>
                     <Text style={styles.cellCount}>Count</Text>
                     <Text style={styles.cellCount}>Share</Text>
                   </View>
                   {q.choices.map((c, i) => (
                     <View key={i} style={styles.row}>
                       <Text style={styles.cellLabel}>{c.label}</Text>
+                      <View style={styles.barTrack}>
+                        <View style={[styles.barFill, shareWidth(c.count, poll.acceptedCount)]} />
+                      </View>
                       <Text style={styles.cellCount}>{fmt(c.count)}</Text>
                       <Text style={styles.cellCount}>{pct(c.count, poll.acceptedCount)}</Text>
                     </View>
@@ -167,12 +229,16 @@ function ReportDoc({
                 <View>
                   <View style={styles.headerRow}>
                     <Text style={styles.cellLabel}>Rating</Text>
+                    <Text style={styles.cellBarHeader}>Share of responses</Text>
                     <Text style={styles.cellCount}>Count</Text>
                     <Text style={styles.cellCount}>Share</Text>
                   </View>
                   {q.ratings.map((r) => (
                     <View key={r.value} style={styles.row}>
                       <Text style={styles.cellLabel}>{String(r.value)}</Text>
+                      <View style={styles.barTrack}>
+                        <View style={[styles.barFill, shareWidth(r.count, poll.acceptedCount)]} />
+                      </View>
                       <Text style={styles.cellCount}>{fmt(r.count)}</Text>
                       <Text style={styles.cellCount}>{pct(r.count, poll.acceptedCount)}</Text>
                     </View>

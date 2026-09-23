@@ -7,7 +7,8 @@
     "node": "22.x"
   },
   "overrides": {
-    "is-core-module": "2.16.1"
+    "is-core-module": "2.16.1",
+    "@react-pdf/hyphenate": "file:vendor/@react-pdf/hyphenate"
   },
   "scripts": {
     "dev": "next dev",

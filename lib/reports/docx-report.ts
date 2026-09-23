@@ -34,6 +34,65 @@ function cell(text: string, bold = false): TableCell {
   });
 }
 
+/**
+ * Horizontal bar as a 1-row nested table: the filled fraction is an orange
+ * cell sized to the percentage, the remainder a transparent cell. Word renders
+ * this as a clean bar chart without any image dependency.
+ */
+function barRow(label: string, percent: number, value: string): TableRow {
+  const p = Math.max(0, Math.min(100, Math.round(percent)));
+  return new TableRow({
+    children: [
+      new TableCell({
+        width: { size: 30, type: WidthType.PERCENTAGE },
+        children: [new Paragraph({ children: [new TextRun({ text: label, size: 20 })] })],
+      }),
+      new TableCell({
+        width: { size: 40, type: WidthType.PERCENTAGE },
+        children: [
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            borders: noBorders,
+            rows: [
+              new TableRow({
+                children: [
+                  new TableCell({
+                    width: { size: p, type: WidthType.PERCENTAGE },
+                    shading: p > 0 ? { fill: "EA580C" } : undefined,
+                    children: [new Paragraph({ children: [new TextRun({ text: " ", size: 8 })] })],
+                  }),
+                  new TableCell({
+                    width: { size: 100 - p, type: WidthType.PERCENTAGE },
+                    shading: { fill: "F5F0E8" },
+                    children: [new Paragraph({ children: [new TextRun({ text: " ", size: 8 })] })],
+                  }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      }),
+      new TableCell({
+        width: { size: 30, type: WidthType.PERCENTAGE },
+        children: [new Paragraph({ children: [new TextRun({ text: value, size: 20 })] })],
+      }),
+    ],
+  });
+}
+
+const noBorders = {
+  top: { style: "none" as const, size: 0, color: "FFFFFF" },
+  bottom: { style: "none" as const, size: 0, color: "FFFFFF" },
+  left: { style: "none" as const, size: 0, color: "FFFFFF" },
+  right: { style: "none" as const, size: 0, color: "FFFFFF" },
+  insideHorizontal: { style: "none" as const, size: 0, color: "FFFFFF" },
+  insideVertical: { style: "none" as const, size: 0, color: "FFFFFF" },
+};
+
+function barTable(rows: TableRow[]): Table {
+  return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noBorders, rows });
+}
+
 /** Probability table for one question: option, votes, share, probability. */
 function probabilityTable(entry: ProbabilityEntry): Table {
   return new Table({
@@ -92,8 +151,10 @@ export async function buildDocxReport(
         ],
       }),
       new Paragraph({ children: [new TextRun({ text: outlook.method, italics: true, size: 20 })] }),
-      ...outlook.perPoll.map(
-        (p) => new Paragraph({ children: [new TextRun(`${p.pollTitle}: ${p.score === null ? "insufficient data" : `${p.score}/100`} (${p.responses} responses)`)] })
+      barTable(
+        outlook.perPoll.map(
+          (p) => barRow(p.pollTitle, p.score ?? 0, p.score === null ? "insufficient data" : `${p.score}/100 (${p.responses})`)
+        )
       )
     );
   }  const recs = summary.recommendations ?? [];
@@ -127,7 +188,12 @@ export async function buildDocxReport(
     for (const entry of probabilities.entries) {
       children.push(
         new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(`${entry.pollTitle} — ${entry.prompt} (${entry.totalVotes} published votes, ${entry.confidence} confidence)`)] }),
-        probabilityTable(entry)
+        barTable(
+          [...entry.rows]
+            .filter((r) => r.count !== null)
+            .sort((a, b) => (b.count as number) - (a.count as number))
+            .map((r) => barRow(r.label, r.probability, `${r.count} votes · ${r.probability}%`))
+        )
       );
     }
   }
@@ -140,26 +206,32 @@ export async function buildDocxReport(
       children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(q.prompt)] }));
       if (q.choices.length > 0) {
         children.push(
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            rows: [
-              new TableRow({ children: [cell("Option", true), cell("Count", true), cell("Share", true)] }),
-              ...q.choices.map((c) => new TableRow({ children: [cell(c.label), cell(fmtCount(c.count)), cell(pct(c.count, poll.acceptedCount))] })),
-            ],
-          })
+          barTable([
+            barRow("Option", 0, "Count · Share"),
+            ...q.choices.map(
+              (c) => barRow(
+                c.label,
+                typeof c.count === "number" && poll.acceptedCount > 0 ? (c.count / poll.acceptedCount) * 100 : 0,
+                `${fmtCount(c.count)} · ${pct(c.count, poll.acceptedCount)}`
+              )
+            ),
+          ])
         );
         const lead = leaderText(q.choices, poll.acceptedCount);
         if (lead) children.push(new Paragraph({ children: [new TextRun({ text: lead, bold: true, size: 20 })] }));
       }
       if (q.ratings.length > 0) {
         children.push(
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            rows: [
-              new TableRow({ children: [cell("Rating", true), cell("Count", true), cell("Share", true)] }),
-              ...q.ratings.map((r) => new TableRow({ children: [cell(String(r.value)), cell(fmtCount(r.count)), cell(pct(r.count, poll.acceptedCount))] })),
-            ],
-          })
+          barTable([
+            barRow("Rating", 0, "Count · Share"),
+            ...q.ratings.map(
+              (r) => barRow(
+                String(r.value),
+                typeof r.count === "number" && poll.acceptedCount > 0 ? (r.count / poll.acceptedCount) * 100 : 0,
+                `${fmtCount(r.count)} · ${pct(r.count, poll.acceptedCount)}`
+              )
+            ),
+          ])
         );
         const lead = leaderText(
           q.ratings.map((r) => ({ label: `Rating ${r.value}`, count: r.count })),

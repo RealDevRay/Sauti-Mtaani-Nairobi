@@ -1,0 +1,13 @@
+{
+  "name": "@react-pdf/hyphenate",
+  "version": "0.1.0-cjs-shim.1",
+  "description": "CJS-compatible no-op hyphenation shim. The published @react-pdf/hyphenate 0.1.0 is ESM-only (its exports map has no require condition), which crashes any CJS require of '@react-pdf/hyphenate/en-us' — the exact import @react-pdf/textkit performs. This shim exports the same 'syllables' API with every word as a single unbreakable unit (i.e. no hyphenation points), which is safe for PDF text layout and identical in effect to passing a hyphenationCallback that returns [word].",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./en-us": "./lib/en-us.js"
+  },
+  "files": [
+    "lib"
+  ]
+}
