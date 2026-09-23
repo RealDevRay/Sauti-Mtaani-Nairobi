@@ -119,39 +119,43 @@ export function WardCombobox({
         </div>
       ) : null}
 
-      <label htmlFor={inputId} className="label">
-        {t(lang, "ward.label")} *
-      </label>
+      {!selected && (
+        <>
+          <label htmlFor={inputId} className="label">
+            {t(lang, "ward.label")} *
+          </label>
 
-      <input
-        ref={inputRef}
-        id={inputId}
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={open && flat[active] ? `${uid}-opt-${flat[active].slug}` : undefined}
-        aria-invalid={invalid}
-        aria-describedby={[`${uid}-hint`, describedById].filter(Boolean).join(" ") || undefined}
-        autoComplete="off"
-        className={`input ${invalid ? "border-red-400" : ""}`}
-        placeholder={t(lang, "ward.placeholder")}
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => {
-          // Delay so a click on an option registers before the list closes.
-          setTimeout(() => setOpen(false), 150);
-        }}
-        onKeyDown={onKeyDown}
-      />
+          <input
+            ref={inputRef}
+            id={inputId}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={open && flat[active] ? `${uid}-opt-${flat[active].slug}` : undefined}
+            aria-invalid={invalid}
+            aria-describedby={[`${uid}-hint`, describedById].filter(Boolean).join(" ") || undefined}
+            autoComplete="off"
+            className={`input ${invalid ? "border-red-400" : ""}`}
+            placeholder={t(lang, "ward.placeholder")}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            onBlur={() => {
+              // Delay so a click on an option registers before the list closes.
+              setTimeout(() => setOpen(false), 150);
+            }}
+            onKeyDown={onKeyDown}
+          />
 
-      <p id={`${uid}-hint`} className="text-xs text-muted-stone">
-        {t(lang, "ward.hint")}
-      </p>
+          <p id={`${uid}-hint`} className="text-xs text-muted-stone">
+            {t(lang, "ward.hint")}
+          </p>
+        </>
+      )}
 
       <p aria-live="polite" className="sr-only">
         {open ? t(lang, "ward.results", { n: flat.length }) : ""}
