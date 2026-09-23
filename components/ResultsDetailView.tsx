@@ -21,6 +21,13 @@ function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): str
     : `Live · ${Math.floor(s / 60)}m ago`;
 }
 
+export interface RemainingPollSummary {
+  id: string;
+  slug: string;
+  title: string;
+  titleSw?: string;
+}
+
 export function ResultsDetailView({
   poll,
   agg,
@@ -28,6 +35,7 @@ export function ResultsDetailView({
   live = false,
   updatedAt = null,
   refreshFailed = false,
+  remainingPolls = [],
 }: {
   poll: Poll;
   agg: PollAggregate | null;
@@ -35,16 +43,23 @@ export function ResultsDetailView({
   live?: boolean;
   updatedAt?: number | null;
   refreshFailed?: boolean;
+  remainingPolls?: RemainingPollSummary[];
 }) {
   const [lang] = useLang();
   // Your participation, remembered on revisit: the receipt is written only on
   // server-confirmed success (or a duplicate block), never speculatively.
   const [voted, setVoted] = useState(false);
+  const [nextPoll, setNextPoll] = useState<RemainingPollSummary | null>(null);
+
   useEffect(() => {
     try {
       setVoted(Boolean(localStorage.getItem(`smn_receipt_${poll.id}`)));
-    } catch { /* ignore */ }
-  }, [poll.id]);
+      const next = remainingPolls.find((p) => !localStorage.getItem(`smn_receipt_${p.id}`)) ?? null;
+      setNextPoll(next);
+    } catch {
+      setNextPoll(remainingPolls[0] ?? null);
+    }
+  }, [poll.id, remainingPolls]);
   // Ticks the "Xs ago" label without refetching.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -78,6 +93,24 @@ export function ResultsDetailView({
           </span>
         )}
       </div>
+      {voted && nextPoll && (
+        <div className="flex flex-col gap-2 rounded-xl border border-civic-orange/30 bg-civic-orange/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-civic-orange">
+              {t(lang, "thanks.nextPollBadge")}
+            </p>
+            <p className="font-semibold text-nairobi-deep dark:text-warm-sand">
+              {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
+            </p>
+          </div>
+          <Link
+            href={`/polls/${nextPoll.slug}`}
+            className="btn-primary self-start whitespace-nowrap text-sm sm:self-auto"
+          >
+            {t(lang, "thanks.nextPoll")} →
+          </Link>
+        </div>
+      )}
       <p className="text-sm text-muted-stone">
         {agg
           ? t(lang, "results.acceptedResponses", { n: agg.acceptedCount })

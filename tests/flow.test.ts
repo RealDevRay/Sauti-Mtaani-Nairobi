@@ -48,3 +48,31 @@ describe("answer draft continuity", () => {
     expect(loadDraft("poll-x")).toBeNull();
   });
 });
+
+describe("chronological poll sequence", () => {
+  it("first poll in sequence is always the 2027 Nairobi Woman Rep Survey", async () => {
+    const { listPolls } = await import("../lib/polls");
+    const { canonicalPollSlug } = await import("../lib/poll-slug");
+    const polls = await listPolls();
+    expect(polls.length).toBeGreaterThan(0);
+    expect(polls[0].id).toBe("55555555-5555-4555-8555-555555555555");
+    expect(canonicalPollSlug(polls[0], polls)).toBe("nairobi-woman-representative-2027-survey");
+  });
+
+  it("calculates next poll in sequence correctly", async () => {
+    const { listPolls } = await import("../lib/polls");
+    const { canonicalPollSlug } = await import("../lib/poll-slug");
+    const polls = await listPolls();
+    const firstPoll = polls[0];
+    const currentIndex = polls.findIndex((p) => p.id === firstPoll.id);
+    expect(currentIndex).toBe(0);
+
+    const remainingPolls = polls.slice(currentIndex + 1).filter((p) => p.status === "live");
+    expect(remainingPolls.length).toBeGreaterThan(0);
+    const nextPoll = remainingPolls[0];
+    expect(nextPoll.id).not.toBe(firstPoll.id);
+    const nextSlug = canonicalPollSlug(nextPoll, polls);
+    expect(nextSlug).toBeTruthy();
+    expect(nextSlug).not.toBe("nairobi-woman-representative-2027-survey");
+  });
+});

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Poll } from "@/lib/polls";
 import { pollSlug } from "@/lib/poll-slug";
@@ -192,9 +193,9 @@ export function PollForm({ poll, canonicalSlug }: { poll: Poll; canonicalSlug?: 
           {t(lang, "poll.alreadyTitle")}
         </h1>
         <p className="mt-2">{t(lang, "poll.alreadyBody")}</p>
-        <a href={`/results/${poll.id}`} className="btn-primary mt-4">
+        <Link href={`/results/${slugRef}`} className="btn-primary mt-4">
           {t(lang, "poll.alreadyLink")}
-        </a>
+        </Link>
       </div>
     );
   }

@@ -293,6 +293,14 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     sw: "Sauti yako sasa ni sehemu ya rekodi ya Nairobi. Matokeo hubadilika moja kwa moja wakazi zaidi wanaposhiriki.",
   },
   "thanks.viewResults": { en: "See live results", sw: "Ona matokeo ya sasa" },
+  "thanks.nextPoll": { en: "Proceed to next poll", sw: "Endelea na kura inayofuata" },
+  "thanks.nextPollBadge": { en: "Next poll in sequence", sw: "Kura inayofuata kwa mfuatano" },
+  "thanks.allDonePrompt": {
+    en: "You have participated in all open polls. Thank you for making Nairobi heard!",
+    sw: "Umeshiriki katika kura zote zilizo wazi. Asante kwa kutoa mchango wako kwa Nairobi!",
+  },
+  "thanks.allResults": { en: "View all poll results", sw: "Ona matokeo ya kura zote" },
+  "thanks.browseAll": { en: "Or browse all polls", sw: "Au tazama kura zote" },
   "thanks.morePolls": { en: "Take another poll", sw: "Shiriki kura nyingine" },
   "results.beFirst": {
     en: "No responses yet — be the first to take part.",

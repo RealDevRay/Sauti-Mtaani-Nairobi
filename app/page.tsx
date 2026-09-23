@@ -21,7 +21,7 @@ export default function Home() {
           {noEffectNotice(lang)}
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <Link href="/polls" className="btn-primary">
+          <Link href="/polls/nairobi-woman-representative-2027-survey" className="btn-primary">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
               <path
                 fillRule="evenodd"

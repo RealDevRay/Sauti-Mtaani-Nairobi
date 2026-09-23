@@ -11,14 +11,23 @@ const REFRESH_MS = 30000;
  * only) so counts move without a manual refresh. Stale data stays on screen on
  * failure — a live page must never blank itself because one poll failed.
  */
+export interface RemainingPollSummary {
+  id: string;
+  slug: string;
+  title: string;
+  titleSw?: string;
+}
+
 export function LiveResultsView({
   poll,
   initialAgg,
   threshold,
+  remainingPolls = [],
 }: {
   poll: Poll;
   initialAgg: PollAggregate | null;
   threshold: number;
+  remainingPolls?: RemainingPollSummary[];
 }) {
   const [agg, setAgg] = useState<PollAggregate | null>(initialAgg);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
@@ -56,6 +65,7 @@ export function LiveResultsView({
       live
       updatedAt={updatedAt}
       refreshFailed={failed}
+      remainingPolls={remainingPolls}
     />
   );
 }

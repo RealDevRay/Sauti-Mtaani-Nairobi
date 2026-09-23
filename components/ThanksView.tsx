@@ -4,19 +4,41 @@ import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
+export interface RemainingPollSummary {
+  id: string;
+  slug: string;
+  title: string;
+  titleSw?: string;
+}
+
 /** Visible done state after a server-confirmed submission. */
-export function ThanksView({ pollId, pollSlug }: { pollId: string; pollSlug?: string }) {
+export function ThanksView({
+  pollId,
+  pollSlug,
+  remainingPolls = [],
+}: {
+  pollId: string;
+  pollSlug?: string;
+  remainingPolls?: RemainingPollSummary[];
+}) {
   const [lang] = useLang();
   // The thanks URL is guessable — only celebrate when this browser actually
   // holds the participation receipt; otherwise route back to the poll.
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
+  const [nextPoll, setNextPoll] = useState<RemainingPollSummary | null>(null);
+
   useEffect(() => {
     try {
       setConfirmed(Boolean(localStorage.getItem(`smn_receipt_${pollId}`)));
+      // Next chronological poll that has not yet been answered in this browser
+      const next = remainingPolls.find((p) => !localStorage.getItem(`smn_receipt_${p.id}`)) ?? null;
+      setNextPoll(next);
     } catch {
       setConfirmed(true);
+      setNextPoll(remainingPolls[0] ?? null);
     }
-  }, [pollId]);
+  }, [pollId, remainingPolls]);
+
   if (confirmed === null) {
     return (
       <div className="card text-center" role="status">
@@ -41,17 +63,74 @@ export function ThanksView({ pollId, pollSlug }: { pollId: string; pollSlug?: st
   }
   return (
     <div className="card text-center" role="status">
-      <p className="text-4xl" aria-hidden="true">✓</p>
-      <h1 className="mt-2 text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-8 w-8">
+          <path
+            fillRule="evenodd"
+            d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+            clipRule="evenodd"
+          />
+        </svg>
+      </div>
+      <h1 className="mt-4 text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">
         {t(lang, "thanks.heading")}
       </h1>
       <p className="mt-2 text-sm text-muted-stone">{t(lang, "thanks.body")}</p>
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <Link href={`/results/${pollSlug ?? pollId}`} className="btn-primary">
-          {t(lang, "thanks.viewResults")}
-        </Link>
-        <Link href="/polls" className="btn-secondary">
-          {t(lang, "thanks.morePolls")}
+
+      {nextPoll ? (
+        <div className="mt-6 rounded-xl border border-stone-200 bg-warm-sand/50 p-5 text-left dark:border-white/10 dark:bg-white/5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-civic-orange/15 px-2.5 py-0.5 text-xs font-bold text-civic-orange">
+              {t(lang, "thanks.nextPollBadge")}
+            </span>
+          </div>
+          <h2 className="mt-2 text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+            {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
+          </h2>
+          <p className="mt-1 text-xs text-muted-stone">
+            {lang === "sw"
+              ? "Ushiriki wako umethibitishwa. Unaweza kuendelea moja kwa moja na kura inayofuata au kutazama matokeo ya sasa ya kura uliyomaliza."
+              : "Your participation is confirmed. You can proceed directly to the next poll or view live results of the poll you just completed."}
+          </p>
+
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href={`/polls/${nextPoll.slug}`} className="btn-primary text-center">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
+                <path
+                  fillRule="evenodd"
+                  d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              {t(lang, "thanks.nextPoll")}
+            </Link>
+            <Link href={`/results/${pollSlug ?? pollId}`} className="btn-secondary text-center">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
+                <path d="M15.5 2A1.5 1.5 0 0014 3.5v13a1.5 1.5 0 001.5 1.5h1a1.5 1.5 0 001.5-1.5v-13A1.5 1.5 0 0016.5 2h-1zM9.5 6A1.5 1.5 0 008 7.5v9A1.5 1.5 0 009.5 18h1a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0010.5 6h-1zM3.5 10A1.5 1.5 0 002 11.5v5A1.5 1.5 0 003.5 18h1A1.5 1.5 0 006 16.5v-5A1.5 1.5 0 004.5 10h-1z" />
+              </svg>
+              {t(lang, "thanks.viewResults")}
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6 rounded-xl border border-stone-200 bg-warm-sand/50 p-5 text-center dark:border-white/10 dark:bg-white/5 sm:p-6">
+          <p className="text-sm font-semibold text-nairobi-deep dark:text-warm-sand">
+            {t(lang, "thanks.allDonePrompt")}
+          </p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Link href={`/results/${pollSlug ?? pollId}`} className="btn-primary text-center">
+              {t(lang, "thanks.viewResults")}
+            </Link>
+            <Link href="/results" className="btn-secondary text-center">
+              {t(lang, "thanks.allResults")}
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-5">
+        <Link href="/polls" className="text-xs font-semibold text-muted-stone underline hover:text-nairobi-deep dark:hover:text-warm-sand">
+          {t(lang, "thanks.browseAll")}
         </Link>
       </div>
     </div>

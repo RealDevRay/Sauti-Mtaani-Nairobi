@@ -16,15 +16,18 @@ export function PollDetailView({ poll, canonicalSlug }: { poll: Poll; canonicalS
   const [checking, setChecking] = useState(true);
   const slugRef = canonicalSlug ?? pollSlug(poll.id, poll.title);
 
-  // Consent always comes first: unregistered residents (no voter id and no
-  // consent flag) go to /consent with this poll as ?next= before they ever see
-  // the questions. Registered voters render immediately.
+  // Consent and registration always come first: unregistered residents (no voter
+  // id) go to /consent (or /register if already consented) with this poll as
+  // ?next= before they ever see the questions. Registered voters render immediately.
   useEffect(() => {
     try {
       const voter = localStorage.getItem("smn_voter");
-      const consent = localStorage.getItem("smn_consent_v1");
-      if (!voter && !consent) {
-        router.replace(`/consent?next=${encodeURIComponent(`/polls/${slugRef}`)}`);
+      if (!voter) {
+        const consent = localStorage.getItem("smn_consent_v1");
+        const target = consent
+          ? `/register?next=${encodeURIComponent(`/polls/${slugRef}`)}`
+          : `/consent?next=${encodeURIComponent(`/polls/${slugRef}`)}`;
+        router.replace(target);
         return;
       }
     } catch { /* storage unavailable — fall through to the poll */ }

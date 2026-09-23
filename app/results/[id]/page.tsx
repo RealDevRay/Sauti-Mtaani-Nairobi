@@ -28,9 +28,28 @@ export default async function PollResults({ params }: { params: { id: string } }
   } catch {
     agg = null;
   }
+  const currentIndex = polls.findIndex((p) => p.id === poll.id);
+  const remainingPolls =
+    currentIndex >= 0
+      ? polls
+          .slice(currentIndex + 1)
+          .filter((p) => p.status === "live")
+          .map((p) => ({
+            id: p.id,
+            slug: canonicalPollSlug(p, polls),
+            title: p.title,
+            titleSw: p.titleSw,
+          }))
+      : [];
+
   return (
     <div className="space-y-5">
-      <LiveResultsView poll={poll} initialAgg={agg} threshold={threshold} />
+      <LiveResultsView
+        poll={poll}
+        initialAgg={agg}
+        threshold={threshold}
+        remainingPolls={remainingPolls}
+      />
       <MethodologyBlock />
     </div>
   );

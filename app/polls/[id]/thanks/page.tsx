@@ -19,5 +19,25 @@ export default async function Thanks({ params }: { params: { id: string } }) {
     redirect(`/polls/${canonical}/thanks`);
   }
 
-  return <ThanksView pollId={poll.id} pollSlug={canonical} />;
+  const currentIndex = polls.findIndex((p) => p.id === poll.id);
+  const remainingPolls =
+    currentIndex >= 0
+      ? polls
+          .slice(currentIndex + 1)
+          .filter((p) => p.status === "live")
+          .map((p) => ({
+            id: p.id,
+            slug: canonicalPollSlug(p, polls),
+            title: p.title,
+            titleSw: p.titleSw,
+          }))
+      : [];
+
+  return (
+    <ThanksView
+      pollId={poll.id}
+      pollSlug={canonical}
+      remainingPolls={remainingPolls}
+    />
+  );
 }
