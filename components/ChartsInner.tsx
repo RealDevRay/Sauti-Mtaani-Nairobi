@@ -20,7 +20,7 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
       {poll.questions.map((q) => {
         const prompt = questionPrompt(q, lang);
         if (q.type === "single_choice" || q.type === "multi_choice") {
-          const data = q.options.map((o, i) => {
+          const ballotData = q.options.map((o, i) => {
             const found = aggregate.choiceCounts.find(
               (c) => c.questionId === q.id && c.optionId === o.id
             );
@@ -35,6 +35,18 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
               color: PALETTE[i % PALETTE.length],
             };
           });
+          // Results rank by live votes, not ballot order — ties keep the ballot
+          // order, suppressed rows sort last. The bar chart, tally list and
+          // "Leading:" line therefore reorder themselves as tallies move, while
+          // each option keeps its own colour (assigned from the ballot index).
+          const data = ballotData
+            .map((d, i) => ({ d, i }))
+            .sort((a, b) => {
+              const av = typeof a.d.value === "number" ? a.d.value : -1;
+              const bv = typeof b.d.value === "number" ? b.d.value : -1;
+              return bv - av || a.i - b.i;
+            })
+            .map((x) => x.d);
           const suppressed = data.filter((d) => d.value === null).length;
           const visible = data.filter((d): d is typeof d & { value: number } => typeof d.value === "number");
           const leader = visible.length ? visible.reduce((a, b) => (b.value > a.value ? b : a)) : null;

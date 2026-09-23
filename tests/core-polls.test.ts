@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { corePollRows, SEED_POLLS } from "../lib/polls";
-import { candidateImageSrc, candidateInitials, candidateImageLabels } from "../lib/candidate-images";
+import { candidateImageSrc, candidateImageSources, candidateInitials, candidateImageLabels } from "../lib/candidate-images";
 import { t } from "../lib/i18n";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -105,9 +105,14 @@ describe("core poll provisioning rows", () => {
     const poll = SEED_POLLS.find((p) => p.id === RANKING_POLL_ID);
     const labels = poll?.questions[0].options.map((o) => o.label) ?? [];
     for (const label of labels) {
-      const src = candidateImageSrc(label);
-      expect(src, label).not.toBeNull();
-      expect(src, label).toMatch(/^\/candidates\/[a-z0-9-]+\.webp$/);
+      const sources = candidateImageSources(label);
+      expect(sources.length, label).toBeGreaterThanOrEqual(1);
+      // URL-safe (the office's filenames contain spaces, so they are encoded).
+      for (const src of sources) {
+        expect(src, label).toMatch(/^\/candidates\/.+\.webp$/);
+        expect(src, label).not.toContain(" ");
+      }
+      expect(candidateImageSrc(label), label).toBe(sources[0]);
     }
     expect(candidateImageLabels()).toHaveLength(labels.length);
     // Initials come from the name half only ("Esther Passaris — ODM" -> EP).

@@ -6,19 +6,19 @@ import { optionLabel } from "@/lib/poll-lang";
 import type { Poll } from "@/lib/polls";
 import type { PollAggregate } from "@/lib/aggregates";
 import { t } from "@/lib/i18n";
-import { candidateImageSrc, candidateInitials } from "@/lib/candidate-images";
+import { rankCandidates, formatShare } from "@/lib/candidate-rank";
+import { candidateImageSources, candidateInitials } from "@/lib/candidate-images";
 
 /**
- * Round candidate thumbnail, with an initials fallback.
- *
- * The image is optional: `onError` fires when the `.webp` has not been dropped
- * into `public/candidates/` yet (or the filename is wrong), and we degrade to
- * an initials badge rather than showing a broken image. This lets the ranking
- * ship before any photograph does.
+ * Candidate thumbnail with a fallback chain: each registered filename is tried
+ * in turn (so both "Esther Passaris.webp" and "esther-passaris-odm.webp" work),
+ * and once all are exhausted — including when no file has been dropped in yet —
+ * we render initials. A missing photo is never an error.
  */
-function CandidateThumb({ label, src }: { label: string; src: string | null }) {
-  const [broken, setBroken] = useState(false);
-  if (src && !broken) {
+function CandidateThumb({ label, sources }: { label: string; sources: string[] }) {
+  const [index, setIndex] = useState(0);
+  const src = sources[index];
+  if (src) {
     return (
       <Image
         src={src}
@@ -26,7 +26,7 @@ function CandidateThumb({ label, src }: { label: string; src: string | null }) {
         width={40}
         height={40}
         loading="lazy"
-        onError={() => setBroken(true)}
+        onError={() => setIndex((i) => i + 1)}
         className="h-10 w-10 shrink-0 rounded-full bg-stone-100 object-cover ring-1 ring-stone-200 dark:bg-white/10 dark:ring-white/10"
       />
     );
@@ -62,8 +62,11 @@ export function LiveRanking({
   const [lang] = useLang();
   const question = poll.questions.find((q) => q.type === "single_choice") ?? poll.questions[0];
   if (!question) return null;
-  const rows = question.options
-    .map((o) => {
+  // Ranked by live votes (ties keep the office-requested ballot order).
+  // Re-derived on every render, and the page refetches the tally every 30s —
+  // so order, bar and percentage all move as soon as a new vote lands.
+  const rows = rankCandidates(
+    question.options.map((o) => {
       const found = agg.choiceCounts.find(
         (c) => c.questionId === question.id && c.optionId === o.id
       );
@@ -71,10 +74,8 @@ export function LiveRanking({
       const votes = found ? (found.suppressed ?? 0) : 0;
       return { label: optionLabel(o, lang), votes };
     })
-    .sort((a, b) => b.votes - a.votes);
+  );
   const total = agg.acceptedCount;
-  const leaderVotes = rows.length > 0 ? rows[0].votes : 0;
-  const pct = (n: number): string => (total > 0 ? `${((n / total) * 100).toFixed(1)}%` : "—");
 
   return (
     <div className="space-y-4">
@@ -112,24 +113,24 @@ export function LiveRanking({
             <span aria-hidden="true" className="w-6 shrink-0 text-center text-lg font-extrabold text-stone-300">
               {i + 1}
             </span>
-            <CandidateThumb label={r.label} src={candidateImageSrc(r.label)} />
+            <CandidateThumb label={r.label} sources={candidateImageSources(r.label)} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-nairobi-deep dark:text-warm-sand">{r.label}</p>
               <div
                 className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10"
                 role="img"
-                aria-label={`${r.label}: ${r.votes} votes, ${pct(r.votes)}`}
+                aria-label={`${r.label}: ${r.votes} votes, ${formatShare(r.share)}`}
               >
                 <div
                   className="h-full rounded-full bg-office-orange transition-[width]"
-                  style={{ width: `${leaderVotes > 0 ? Math.max(2, Math.round((r.votes / leaderVotes) * 100)) : 0}%` }}
+                  style={{ width: `${r.barPct}%` }}
                 />
               </div>
               <p className="mt-1 text-xs text-muted-stone">
                 {r.votes} {r.votes === 1 ? (lang === "sw" ? "kura" : "vote") : lang === "sw" ? "kura" : "votes"}
               </p>
             </div>
-            <span className="shrink-0 text-sm font-extrabold text-office-orange">{pct(r.votes)}</span>
+            <span className="shrink-0 text-sm font-extrabold text-office-orange">{formatShare(r.share)}</span>
           </li>
         ))}
       </ol>

@@ -1,42 +1,48 @@
 /**
  * Candidate thumbnails for the "Nairobi Woman Representative 2027 Survey"
- * ballot, keyed by the exact option label stored in the database
- * (see `RAW_SEED_POLLS`, `supabase/seed.sql` and `lib/candidate-images.ts`).
+ * ballot, keyed by the exact option label stored in the database.
  *
- * DROP FILES HERE: public/candidates/<file>.webp — served at /candidates/<file>.webp.
- * Filenames are fixed (see public/candidates/README.md). A missing file is not
- * an error: the leaderboard falls back to an initials avatar until you add it,
- * so this feature ships before the photographs do.
+ * DROP FILES HERE: public/candidates/*.webp — served at /candidates/<file>.webp.
+ * Two filename conventions are accepted per candidate, tried in order, so the
+ * images render whichever way you name them:
+ *   1. friendly name            — "Esther Passaris.webp"   (files as dropped)
+ *   2. slug including the party  — "esther-passaris-odm.webp"
+ * A missing file is never an error: LiveRanking walks this list on `onError`
+ * and falls back to an initials avatar, so the ranking ships before the photos do.
  *
- * Sizing guidance for the drop-in files: square WebP, 256×256 (min 128×128),
- * cropped to a face/shoulders portrait, ideally <=60 KB. They render as a
- * 40×40 round thumbnail with `object-cover`, so a square crop always fits.
+ * Images: square WebP — the office set is 320×320 (anywhere from 128 to 512 is
+ * fine), rendered as a 40×40 round thumbnail with `object-cover`, ≤60 KB each.
  */
 
-const FILE_BY_LABEL: Record<string, string> = {
-  "Esther Passaris — ODM": "esther-passaris-odm.webp",
-  "Faith Nguthu — UDA": "faith-nguthu-uda.webp",
-  "Millicent Omanga — DCP": "millicent-omanga-dcp.webp",
-  "Karen Nyamu — UDA": "karen-nyamu-uda.webp",
-  "Tabitha Mutinda — Wiper": "tabitha-mutinda-wiper.webp",
-  "Chibeka Matara — KANU": "chibeka-matara-kanu.webp",
-  "Crystal Asige — Linda Mwananchi": "crystal-asige-linda-mwananchi.webp",
+const FILES_BY_LABEL: Record<string, string[]> = {
+  "Esther Passaris — ODM": ["Esther Passaris.webp", "esther-passaris-odm.webp"],
+  "Faith Nguthu — UDA": ["Faith Nguthu.webp", "faith-nguthu-uda.webp"],
+  "Millicent Omanga — DCP": ["Millicent Omanga.webp", "millicent-omanga-dcp.webp"],
+  "Karen Nyamu — UDA": ["Karen Nyamu.webp", "karen-nyamu-uda.webp"],
+  "Tabitha Mutinda — Wiper": ["Tabitha Mutinda.webp", "tabitha-mutinda-wiper.webp"],
+  "Chibeka Matara — KANU": ["Chibeka Matara.webp", "chibeka-matara-kanu.webp"],
+  "Crystal Asige — Linda Mwananchi": ["Crystal Asige.webp", "crystal-asige-linda-mwananchi.webp"],
 };
 
-/** Absolute public path of a candidate's thumbnail, or null when unregistered. */
-export function candidateImageSrc(label: string): string | null {
-  const file = FILE_BY_LABEL[label];
-  return file ? `/candidates/${file}` : null;
+/** URLs to try in order (percent-encoded — the friendly names contain spaces). */
+export function candidateImageSources(label: string): string[] {
+  const files = FILES_BY_LABEL[label];
+  return files ? files.map((f) => `/candidates/${encodeURI(f)}`) : [];
 }
 
-/** Every label that has a registered filename — used by the drift test. */
+/** First URL to try, or null when this label has no registered file. */
+export function candidateImageSrc(label: string): string | null {
+  return candidateImageSources(label)[0] ?? null;
+}
+
+/** Every label with a registered filename — used by the drift test. */
 export function candidateImageLabels(): string[] {
-  return Object.keys(FILE_BY_LABEL);
+  return Object.keys(FILES_BY_LABEL);
 }
 
 /**
  * Initials from the name half of a label ("Esther Passaris — ODM" -> "EP").
- * Used as the fallback thumbnail when the file has not been dropped in yet.
+ * Used as the fallback thumbnail when no file has been dropped in yet.
  */
 export function candidateInitials(label: string): string {
   const name = label.split("—")[0] ?? label;
