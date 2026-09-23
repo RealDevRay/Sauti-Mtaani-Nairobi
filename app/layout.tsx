@@ -3,6 +3,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SlideshowBackground } from "@/components/SlideshowBackground";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 const SITE_TITLE = "Sauti Mtaani Nairobi — Your voice. Your ward. Your Nairobi.";
 const SITE_DESCRIPTION =
@@ -50,6 +51,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        {/* Official office WhatsApp chat, floating on every page. */}
+        <WhatsAppButton />
       </body>
     </html>
   );
