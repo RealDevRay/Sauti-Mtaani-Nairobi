@@ -13,7 +13,9 @@ import {
 } from "@/lib/poll-form-logic";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
+import { candidateImageSources } from "@/lib/candidate-images";
 import { LanguageToggle } from "./LanguageToggle";
+import { CandidateThumb } from "./CandidateThumb";
 import { Spinner } from "./Spinner";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/flow";
 
@@ -263,6 +265,11 @@ export function PollForm({ poll }: { poll: Poll }) {
             >
               {q.options.map((o) => {
                 const checked = (draft.choices[q.id] ?? []).includes(o.id);
+                // Registered candidates get their photo on the ballot; options
+                // without a registered file (every other poll) stay text-only.
+                // Looked up by the canonical DB label so the photo never
+                // depends on the display language.
+                const thumbSources = candidateImageSources(o.label);
                 return (
                   <label
                     key={o.id}
@@ -293,6 +300,9 @@ export function PollForm({ poll }: { poll: Poll }) {
                       }}
                       className="h-5 w-5 accent-[#EA580C]"
                     />
+                    {thumbSources.length > 0 && (
+                      <CandidateThumb label={o.label} sources={thumbSources} />
+                    )}
                     {optionLabel(o, lang)}
                   </label>
                 );
