@@ -65,18 +65,25 @@ export async function buildCombinedReportData(threshold?: number, include?: stri
   const all = await listPolls();
   const filter = include && include.length > 0 ? new Set(include) : null;
   const polls = filter ? all.filter((p) => filter.has(p.id)) : all;
+  // Aggregates are independent per poll, so fetch them concurrently — the
+  // combined report previously serialized one slow round-trip chain per poll
+  // (5 polls ≈ 18s on a distant Supabase region), which alone can exceed the
+  // serverless function time limit and surface as an opaque HTTP 500.
+  const aggregates = await Promise.all(
+    polls.map(async (poll) => {
+      try {
+        return { poll, agg: await getPublicAggregate(poll.id, t) };
+      } catch {
+        // One poll with an unreadable aggregate must not kill the whole
+        // briefing document (previously a single throw -> HTTP 500 for both
+        // PDF and DOCX). Skip it; totals below reflect included polls only.
+        return { poll, agg: null };
+      }
+    })
+  );
   const sections: ReportPollSection[] = [];
   let acceptedResponses = 0;
-  for (const poll of polls) {
-    let agg = null;
-    try {
-      agg = await getPublicAggregate(poll.id, t);
-    } catch {
-      // One poll with an unreadable aggregate must not kill the whole
-      // briefing document (previously a single throw -> HTTP 500 for both
-      // PDF and DOCX). Skip it; totals below reflect included polls only.
-      continue;
-    }
+  for (const { poll, agg } of aggregates) {
     // A draft poll legitimately has no aggregate — skip rather than throw.
     if (!agg) continue;
     acceptedResponses += agg.acceptedCount;

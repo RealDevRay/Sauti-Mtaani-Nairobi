@@ -9,6 +9,7 @@ import { ResultsExplainer } from "@/components/ResultsExplainer";
 import { LiveRanking } from "@/components/LiveRanking";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
+import { pollHref } from "@/lib/poll-slug";
 
 function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): string {
   if (updatedAt === null) return lang === "sw" ? "Moja kwa moja" : "Live";
@@ -85,7 +86,7 @@ export function ResultsDetailView({
       {agg && agg.acceptedCount === 0 && (
         <div className="card text-sm">
           <p className="font-semibold">{t(lang, "results.beFirst")}</p>
-          <Link href={`/polls/${poll.id}`} className="btn-primary mt-3">
+          <Link href={pollHref(poll)} className="btn-primary mt-3">
             {t(lang, "results.takePart")}
           </Link>
         </div>

@@ -5,6 +5,7 @@ import { pollDescription, pollTitle } from "@/lib/poll-lang";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
+import { pollHref } from "@/lib/poll-slug";
 
 export function PollCard({ poll }: { poll: Poll }) {
   const [lang] = useLang();
@@ -50,7 +51,7 @@ export function PollCard({ poll }: { poll: Poll }) {
         )}
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <Link href={`/polls/${poll.id}`} className="btn-primary">
+        <Link href={pollHref(poll)} className="btn-primary">
           {t(lang, "pollcard.takePart")}
         </Link>
         <Link href={`/results/${poll.id}`} className="btn-secondary">

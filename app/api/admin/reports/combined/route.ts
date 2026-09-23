@@ -12,6 +12,11 @@ import { logError } from "@/lib/observability";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Report generation assembles aggregates for every poll, then renders a PDF —
+// the default serverless limit is too tight on distant DB regions (the data
+// stage alone took ~18s serialized; parallelized it is ~2s, but the whole
+// document still needs headroom). Vercel clamps this to the plan maximum.
+export const maxDuration = 60;
 
 const formatSchema = z.enum(["pdf", "docx"]);
 // Optional ?polls=<uuid>,<uuid> — generate for a selection instead of all polls.
