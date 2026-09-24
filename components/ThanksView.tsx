@@ -78,23 +78,23 @@ export function ThanksView({
       <p className="mt-2 text-sm text-muted-stone">{t(lang, "thanks.body")}</p>
 
       {nextPoll ? (
-        <div className="mt-6 rounded-xl border border-stone-200 bg-warm-sand/50 p-5 text-left dark:border-white/10 dark:bg-white/5 sm:p-6">
+        <div className="mt-6 rounded-xl border-2 border-civic-orange/30 bg-gradient-to-br from-civic-orange/5 via-warm-sand/40 to-transparent p-5 text-left shadow-sm dark:border-civic-orange/40 dark:bg-white/5 sm:p-6">
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-civic-orange/15 px-2.5 py-0.5 text-xs font-bold text-civic-orange">
-              {t(lang, "thanks.nextPollBadge")}
+            <span className="rounded-full bg-civic-orange px-3 py-0.5 text-xs font-bold text-white shadow-sm">
+              {lang === "sw" ? "Hatua ya 2: Masuala ya Kaunti" : "Civic Follow-Through · Step 2"}
             </span>
           </div>
-          <h2 className="mt-2 text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+          <h2 className="mt-2.5 text-lg font-bold text-nairobi-deep dark:text-warm-sand">
             {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
           </h2>
-          <p className="mt-1 text-xs text-muted-stone">
+          <p className="mt-1 text-xs leading-relaxed text-muted-stone">
             {lang === "sw"
-              ? "Ushiriki wako umethibitishwa. Unaweza kuendelea moja kwa moja na kura inayofuata au kutazama matokeo ya sasa ya kura uliyomaliza."
-              : "Your participation is confirmed. You can proceed directly to the next poll or view live results of the poll you just completed."}
+              ? "Umekamilisha kura ya uwakilishi! Sasa toa maoni yako kuhusu vipaumbele vya maendeleo, huduma za jamii na mipango ya NGAAF katika wodi yako."
+              : "Your leadership preference is locked in! Now help shape county priorities, community projects, and public bursaries in your ward."}
           </p>
 
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link href={`/polls/${nextPoll.slug}`} className="btn-primary text-center">
+            <Link href={`/polls/${nextPoll.slug}`} className="btn-primary flex-1 justify-center py-3 text-center">
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
                 <path
                   fillRule="evenodd"
@@ -102,9 +102,9 @@ export function ThanksView({
                   clipRule="evenodd"
                 />
               </svg>
-              {t(lang, "thanks.nextPoll")}
+              {lang === "sw" ? `Endelea: ${nextPoll.titleSw ?? nextPoll.title}` : `Answer Next: ${nextPoll.title}`}
             </Link>
-            <Link href={`/results/${pollSlug ?? pollId}`} className="btn-secondary text-center">
+            <Link href={`/results/${pollSlug ?? pollId}`} className="btn-secondary justify-center py-3 text-center">
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
                 <path d="M15.5 2A1.5 1.5 0 0014 3.5v13a1.5 1.5 0 001.5 1.5h1a1.5 1.5 0 001.5-1.5v-13A1.5 1.5 0 0016.5 2h-1zM9.5 6A1.5 1.5 0 008 7.5v9A1.5 1.5 0 009.5 18h1a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0010.5 6h-1zM3.5 10A1.5 1.5 0 002 11.5v5A1.5 1.5 0 003.5 18h1A1.5 1.5 0 006 16.5v-5A1.5 1.5 0 004.5 10h-1z" />
               </svg>
