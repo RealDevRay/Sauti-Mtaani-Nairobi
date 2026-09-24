@@ -37,21 +37,20 @@ const BRAND = {
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 24,
-    paddingBottom: 24,
-    paddingLeft: 28,
-    paddingRight: 28,
+    paddingTop: 20,
+    paddingBottom: 20,
+    paddingLeft: 24,
+    paddingRight: 24,
     fontFamily: "Helvetica",
-    fontSize: 9,
+    fontSize: 8.5,
     color: BRAND.charcoal,
-    lineHeight: 1.35,
   },
   // Header Banner
   headerBanner: {
     backgroundColor: BRAND.deep,
     borderRadius: 6,
-    padding: 12,
-    marginBottom: 3,
+    padding: 10,
+    marginBottom: 4,
   },
   headerTopRow: {
     flexDirection: "row",
@@ -60,37 +59,49 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   bannerTag: {
-    fontSize: 7.2,
+    fontSize: 7,
     fontFamily: "Helvetica-Bold",
     color: BRAND.brandOrange,
     letterSpacing: 0.8,
   },
   bannerDate: {
-    fontSize: 7.8,
+    fontSize: 7.5,
     color: "#CBD5E1",
   },
   bannerTitle: {
-    fontSize: 19,
+    fontSize: 17,
     fontFamily: "Helvetica-Bold",
     color: BRAND.white,
-    marginBottom: 2,
     letterSpacing: -0.2,
+    lineHeight: 1.25,
   },
   bannerSubtitle: {
-    fontSize: 9.2,
+    fontSize: 8.8,
     fontFamily: "Helvetica-Bold",
     color: "#E2E8F0",
-    marginBottom: 2,
+    lineHeight: 1.3,
   },
   bannerAuthority: {
-    fontSize: 7.8,
+    fontSize: 7.5,
     color: "#94A3B8",
+    lineHeight: 1.25,
   },
   accentStripe: {
     height: 3,
     backgroundColor: BRAND.orange,
     borderRadius: 1.5,
-    marginBottom: 8,
+    marginBottom: 6,
+  },
+  frontRunnerBadge: {
+    backgroundColor: BRAND.emerald,
+    color: BRAND.white,
+    fontSize: 6.5,
+    fontFamily: "Helvetica-Bold",
+    paddingHorizontal: 4,
+    paddingVertical: 1.5,
+    borderRadius: 2.5,
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
   },
   // KPI Dashboard Cards
   kpiRow: {
@@ -516,13 +527,19 @@ function ReportDoc({
             <Text style={styles.bannerTag}>OFFICIAL BRIEFING DOCUMENT · STATISTICAL INTELLIGENCE</Text>
             <Text style={styles.bannerDate}>REF: SMN-{date}</Text>
           </View>
-          <Text style={styles.bannerTitle}>Sauti Mtaani Nairobi Report</Text>
-          <Text style={styles.bannerSubtitle}>
-            Executive Statistical Intelligence &amp; Resident Opinion Assessment
-          </Text>
-          <Text style={styles.bannerAuthority}>
-            Office of the Nairobi Woman Representative · Hon. Esther Passaris, OGW (NGAAF Patron, Nairobi County)
-          </Text>
+          <View style={{ marginTop: 2, marginBottom: 3 }}>
+            <Text style={styles.bannerTitle}>Sauti Mtaani Nairobi Report</Text>
+          </View>
+          <View style={{ marginBottom: 3 }}>
+            <Text style={styles.bannerSubtitle}>
+              Executive Statistical Intelligence &amp; Resident Opinion Assessment
+            </Text>
+          </View>
+          <View>
+            <Text style={styles.bannerAuthority}>
+              Office of the Nairobi Woman Representative · Hon. Esther Passaris, OGW (NGAAF Patron, Nairobi County)
+            </Text>
+          </View>
         </View>
         <View style={styles.accentStripe} />
 
@@ -585,10 +602,13 @@ function ReportDoc({
             {headline ? (
               <View style={styles.leaderBanner}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.leaderText}>
-                    🏆 Headline Front-Runner: {headline.leader ?? "Tossup"} — {headline.leaderProbability}% Prob
-                  </Text>
-                  <Text style={{ fontSize: 6.8, color: "#065F46", marginTop: 1 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 2 }}>
+                    <Text style={styles.frontRunnerBadge}>HEADLINE FRONT-RUNNER</Text>
+                    <Text style={styles.leaderText}>
+                      {headline.leader ?? "Tossup"} — {headline.leaderProbability}% Win Prob
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 6.8, color: "#065F46" }}>
                     Margin: +{headline.margin} vote{headline.margin === 1 ? "" : "s"} over runner-up · {headline.totalVotes} published votes ({headline.confidence} sample confidence)
                   </Text>
                 </View>
@@ -602,25 +622,28 @@ function ReportDoc({
               </View>
             ) : null}
 
-            {probabilities.entries.slice(0, 1).map((entry, idx) => (
-              <View key={idx} style={styles.probCard}>
-                <View style={styles.probHeader}>
-                  <Text style={styles.probTitle}>{entry.pollTitle} — {entry.prompt}</Text>
-                  <Text style={styles.probMeta}>
-                    N={entry.totalVotes} votes · Confidence: {entry.confidence.toUpperCase()}
-                  </Text>
-                </View>
+            {probabilities.entries.slice(0, 1).map((entry, idx) => {
+              const visibleRows = entry.rows
+                .filter((r) => r.count !== null)
+                .sort((a, b) => (b.count as number) - (a.count as number))
+                .slice(0, 2);
 
-                {entry.rows
-                  .filter((r) => r.count !== null)
-                  .sort((a, b) => (b.count as number) - (a.count as number))
-                  .map((r, rIdx) => {
+              return (
+                <View key={idx} style={styles.probCard}>
+                  <View style={styles.probHeader}>
+                    <Text style={styles.probTitle}>{entry.pollTitle} — Top Contenders</Text>
+                    <Text style={styles.probMeta}>
+                      N={entry.totalVotes} votes · Confidence: {entry.confidence.toUpperCase()}
+                    </Text>
+                  </View>
+
+                  {visibleRows.map((r, rIdx) => {
                     const isLeader = entry.leader === r.label;
                     return (
                       <View key={rIdx} style={styles.chartRow}>
                         <View style={styles.chartLabelCol}>
                           <Text style={[styles.chartOptionLabel, isLeader ? { color: BRAND.emerald, fontFamily: "Helvetica-Bold" } : {}]}>
-                            {isLeader ? "★ " : ""}{r.label}
+                            {r.label}
                           </Text>
                           {r.ci95 ? (
                             <Text style={styles.chartOptionCi}>
@@ -650,8 +673,12 @@ function ReportDoc({
                       </View>
                     );
                   })}
-              </View>
-            ))}
+                  <Text style={{ fontSize: 6.2, color: BRAND.stone, marginTop: 2, fontStyle: "italic" }}>
+                    * Full candidate field evaluated in detailed poll section on Page 2.
+                  </Text>
+                </View>
+              );
+            })}
           </View>
         ) : null}
 
@@ -724,8 +751,8 @@ function ReportDoc({
                         const isTop = count > 0 && q.choices.every((other) => (typeof other.count === "number" ? other.count <= count : true));
                         return (
                           <View key={i} style={styles.chartRow}>
-                            <Text style={[styles.chartOptionLabel, { width: "42%" }, isTop ? { color: BRAND.emerald } : {}]}>
-                              {isTop && q.choices.length > 1 ? "★ " : ""}{c.label}
+                            <Text style={[styles.chartOptionLabel, { width: "42%" }, isTop ? { color: BRAND.emerald, fontFamily: "Helvetica-Bold" } : {}]}>
+                              {isTop && q.choices.length > 1 ? "• " : ""}{c.label}
                             </Text>
                             <View style={[styles.barTrack, { width: "36%" }]}>
                               <View
@@ -763,7 +790,7 @@ function ReportDoc({
                         return (
                           <View key={r.value} style={styles.chartRow}>
                             <Text style={[styles.chartOptionLabel, { width: "42%" }]}>
-                              {"★".repeat(r.value)}{"☆".repeat(5 - r.value)} ({r.value}/5)
+                              Rating Level {r.value} of 5 ({r.value}/5)
                             </Text>
                             <View style={[styles.barTrack, { width: "36%" }]}>
                               <View
