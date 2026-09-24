@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { ResidentAssist } from "@/components/ResidentAssist";
 import { OfficeHelp } from "@/components/OfficeHelp";
+import { PollTicker } from "@/components/PollTicker";
 
 const STEP_KEYS = ["home.step1", "home.step2", "home.step3", "home.step4"] as const;
 
@@ -12,6 +13,7 @@ export default function Home() {
   const [lang] = useLang();
   return (
     <div className="space-y-6">
+      <PollTicker />
       <section className="card">
         <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
           Your voice. Your ward. Your Nairobi.

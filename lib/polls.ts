@@ -165,6 +165,95 @@ const POLL_SW: Record<string, PollSwEntry> = {
       },
     },
   },
+  "66666666-6666-4666-8666-666666666666": {
+    title: "Uwezeshaji wa Kiuchumi wa NGAAF: Ni Nini Kinafaa Zaidi kwa Vikundi vya Nairobi?",
+    description: "Eleza ofisi ni aina gani ya msaada wa kiuchumi inayojenga ajira na biashara endelevu.",
+    intro: "Mfuko wa Hatua Maalum (NGAAF) Kaunti ya Nairobi hutoa vifaa na ruzuku kwa vikundi vya wanawake na vijana. Maoni yako yataongoza bajeti na ununuzi ujao.",
+    questions: {
+      "f0000000-0000-4000-8000-000000000001": {
+        prompt: "Ni aina gani ya msaada wa NGAAF inayotoa manufaa ya muda mrefu zaidi kwa kikundi chako?",
+        options: {
+          "f0000000-0000-4000-8000-000000001001": "Vifaa vya kibiashara (upishi, ushonaji, salon, kuosha magari)",
+          "f0000000-0000-4000-8000-000000001002": "Mtaji wa fedha taslimu na kuongeza table-banking",
+          "f0000000-0000-4000-8000-000000001003": "Mafunzo ya kidijitali, fedha na tenda za serikali (AGPO)",
+          "f0000000-0000-4000-8000-000000001004": "Kuanzisha vituo vya kuongeza thamani ya bidhaa za vikundi",
+        },
+      },
+      "f0000000-0000-4000-8000-000000000002": {
+        prompt: "Ni kikwazo kipi kikubwa zaidi kikundi chako kinachokutana nacho kikiomba msaada wa NGAAF?",
+        options: {
+          "f0000000-0000-4000-8000-000000002001": "Masharti ya usajili wa kikundi na akaunti ya benki",
+          "f0000000-0000-4000-8000-000000002002": "Kukosa taarifa wakati fursa zinapofunguliwa",
+          "f0000000-0000-4000-8000-000000002003": "Ujazaji mgumu wa fomu na kuandika mapendekezo",
+          "f0000000-0000-4000-8000-000000002004": "Kuchelewa kwa ugawaji wa fedha au vifaa",
+        },
+      },
+    },
+  },
+  "77777777-7777-4777-8777-777777777777": {
+    title: "Ugawaji wa Taulo za Usafi (Pads) Katika Shule za Umma Nairobi",
+    description: "Je, taulo za usafi za serikali zinawafikia wasichana katika shule za kata yako mara kwa mara?",
+    intro: "Kutokomeza umaskini wa hedhi na kuhakikisha wanafunzi wa kike hawakosi masomo ni jukumu kuu la Mwakilishi wa Wanawake.",
+    questions: {
+      "70000000-0000-4000-8000-000000000001": {
+        prompt: "Wasichana katika shule za umma katika kata yako hupokea taulo za usafi za bure mara ngapi?",
+        options: {
+          "70000000-0000-4000-8000-000000001001": "Hupokea mara kwa mara kila muhula",
+          "70000000-0000-4000-8000-000000001002": "Hupokea mara chache na huisha haraka",
+          "70000000-0000-4000-8000-000000001003": "Hawaoni au hawajawahi kupokea",
+          "70000000-0000-4000-8000-000000001004": "Sina hakika / hakuna mwanafunzi wa kike nyumbani",
+        },
+      },
+      "70000000-0000-4000-8000-000000000002": {
+        prompt: "Ofisi inapaswa kutilia mkazo nini ili kulinda heshima ya wasichana na kuwazuia kukosa shule?",
+        options: {
+          "70000000-0000-4000-8000-000000002001": "Ugawaji wa kila mwezi uliohakikishwa katika kila shule",
+          "70000000-0000-4000-8000-000000002002": "Kuboresha vyoo na maji safi (WASH) shuleni",
+          "70000000-0000-4000-8000-000000002003": "Ugawaji wa taulo zinazoweza kutumika tena (reusable pads)",
+          "70000000-0000-4000-8000-000000002004": "Elimu ya usafi wa hedhi kwa wasichana na wavulana",
+        },
+      },
+    },
+  },
+  "88888888-8888-4888-8888-888888888888": {
+    title: "Kupambana na Ukatili wa Kijinsia (GBV) Nairobi: Rasilimali za NGAAF Zipelekwe Wapi?",
+    description: "Kutoa mwongozo wa jinsi fedha za hatua maalum zinavyoweza kuwasaidia waathirika wa GBV na kutokomeza mauaji ya wanawake.",
+    intro: "Nairobi inahitaji hatua madhubuti za kukabiliana na ukatili wa kijinsia. Shiriki maoni kuhusu huduma zinazohitajika zaidi mtaani mwako.",
+    questions: {
+      "80000000-0000-4000-8000-000000000001": {
+        prompt: "Ni huduma gani ya dharura inayokosekana zaidi kwa waathirika wa GBV katika eneo bunge lako?",
+        options: {
+          "80000000-0000-4000-8000-000000001001": "Vituo salama vya kuwahifadhi waathirika (safe shelters)",
+          "80000000-0000-4000-8000-000000001002": "Mawakili wa bure na ufuatiliaji katika vituo vya polisi",
+          "80000000-0000-4000-8000-000000001003": "Ushauri nasaha wa kisaikolojia na afya ya akili",
+          "80000000-0000-4000-8000-000000001004": "Matibabu ya haraka na ukusanyaji wa ushahidi wa kimatibabu",
+        },
+      },
+      "80000000-0000-4000-8000-000000000002": {
+        prompt: "Una imani kiasi gani kwamba mwathirika wa GBV katika mtaa wako anaweza kupata haki ya haraka na ya siri?",
+      },
+    },
+  },
+  "99999999-9999-4999-8999-999999999999": {
+    title: "Vipaumbele Bungeni: Mhe. Passaris Anapaswa Kupigania Nini Bungeni?",
+    description: "Chagua masuala ya kitaifa na sheria ambazo Mwakilishi wa Wanawake anapaswa kusimamia Bungeni.",
+    intro: "Mbali na fedha za kaunti, Mhe. Esther Passaris anawakilisha wakazi wote wa Nairobi katika Bunge la Kitaifa kupitisha sheria na bajeti za nchi.",
+    questions: {
+      "90000000-0000-4000-8000-000000000001": {
+        prompt: "Ni vita gani ya kisera au kisheria Bungeni inayokuhusu zaidi kama mkazi wa Nairobi?",
+        options: {
+          "90000000-0000-4000-8000-000000001001": "Kuongeza mgawo wa NGAAF ulingane na NG-CDF kwa kila kata",
+          "90000000-0000-4000-8000-000000001002": "Sheria kali na mahakama maalum za kuharakisha kesi za GBV",
+          "90000000-0000-4000-8000-000000001003": "Kupunguza ushuru na ada kwa Mama Mboga na wafanyabiashara wadogo",
+          "90000000-0000-4000-8000-000000001004": "Bursari maalum za sekondari na vyuo kwa watoto wenye ulemavu na mayatima",
+          "90000000-0000-4000-8000-000000001005": "Gesi ya kupikia na nishati safi ya bei nafuu kwa mitaa ya mabanda",
+        },
+      },
+      "90000000-0000-4000-8000-000000000002": {
+        prompt: "Ni mswada gani mwingine au suala la kitaifa ambalo Mhe. Passaris anapaswa kulipigania Bungeni?",
+      },
+    },
+  },
 };
 
 /** Merge Kiswahili translations (when known) into a poll fetched from any source. */
@@ -285,6 +374,161 @@ const RAW_SEED_POLLS: Poll[] = [
         options: ["Water","Roads & drainage","Jobs & economy","Healthcare","Education & bursaries","Security","Sanitation","Cost of living","Youth opportunities","Other"].map((label, i) => ({ id: `d0000000-0000-4000-8000-0000000010${String(i+1).padStart(2,"0")}`, label, displayOrder: i })),
       },
       { id: "d0000000-0000-4000-8000-000000000002", type: "emoji_scale", prompt: "Overall, are things in your ward heading in the right direction?", isRequired: true, displayOrder: 1, maxChoices: null, allowOther: false, options: [] },
+    ],
+  },
+  {
+    id: "66666666-6666-4666-8666-666666666666",
+    title: "NGAAF Economic Empowerment: What Works Best for Nairobi Groups?",
+    description: "Tell the Office what form of group support creates sustainable jobs and micro-enterprises.",
+    intro: "NGAAF Nairobi County provides equipment toolkits and seed grants to registered women, youth, and PWD groups. Your feedback directly guides upcoming procurement and allocation.",
+    status: "live",
+    isPerennial: false,
+    ngaaf: true,
+    questions: [
+      {
+        id: "f0000000-0000-4000-8000-000000000001",
+        type: "single_choice",
+        prompt: "Which form of NGAAF support provides the most long-term benefit to your group?",
+        isRequired: true,
+        displayOrder: 0,
+        maxChoices: null,
+        allowOther: false,
+        options: [
+          { id: "f0000000-0000-4000-8000-000000001001", label: "Commercial equipment & toolkits (catering, sewing, salon, car wash)", displayOrder: 0 },
+          { id: "f0000000-0000-4000-8000-000000001002", label: "Direct cash seed capital & table-banking top-up", displayOrder: 1 },
+          { id: "f0000000-0000-4000-8000-000000001003", label: "Digital skills, financial literacy & tendering training (AGPO)", displayOrder: 2 },
+          { id: "f0000000-0000-4000-8000-000000001004", label: "Business incubation & cooperative value-addition spaces", displayOrder: 3 },
+        ],
+      },
+      {
+        id: "f0000000-0000-4000-8000-000000000002",
+        type: "single_choice",
+        prompt: "What is the biggest hurdle your group faces when applying for NGAAF empowerment?",
+        isRequired: true,
+        displayOrder: 1,
+        maxChoices: null,
+        allowOther: false,
+        options: [
+          { id: "f0000000-0000-4000-8000-000000002001", label: "Group registration & bank account requirements", displayOrder: 0 },
+          { id: "f0000000-0000-4000-8000-000000002002", label: "Lack of information on when application windows open", displayOrder: 1 },
+          { id: "f0000000-0000-4000-8000-000000002003", label: "Complex paperwork & proposal writing", displayOrder: 2 },
+          { id: "f0000000-0000-4000-8000-000000002004", label: "Delays in disbursement", displayOrder: 3 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "77777777-7777-4777-8777-777777777777",
+    title: "Menstrual Hygiene & Sanitary Towel Supply in Nairobi Schools",
+    description: "Are free government sanitary towels reaching girls in your ward's public schools consistently?",
+    intro: "Ending period poverty and keeping girls in school is a core priority of the Nairobi Woman Representative. Tell us how the distribution is performing in your community.",
+    status: "live",
+    isPerennial: false,
+    ngaaf: true,
+    questions: [
+      {
+        id: "70000000-0000-4000-8000-000000000001",
+        type: "single_choice",
+        prompt: "How consistently do girls in your ward's public schools receive free government/NGAAF sanitary towels?",
+        isRequired: true,
+        displayOrder: 0,
+        maxChoices: null,
+        allowOther: false,
+        options: [
+          { id: "70000000-0000-4000-8000-000000001001", label: "Received regularly throughout each term", displayOrder: 0 },
+          { id: "70000000-0000-4000-8000-000000001002", label: "Received occasionally, but runs out quickly", displayOrder: 1 },
+          { id: "70000000-0000-4000-8000-000000001003", label: "Rarely or never received", displayOrder: 2 },
+          { id: "70000000-0000-4000-8000-000000001004", label: "Not sure / no school-going girls in household", displayOrder: 3 },
+        ],
+      },
+      {
+        id: "70000000-0000-4000-8000-000000000002",
+        type: "multi_choice",
+        prompt: "What should the Office prioritise to improve girls' dignity and school retention?",
+        isRequired: true,
+        displayOrder: 1,
+        maxChoices: 2,
+        allowOther: false,
+        options: [
+          { id: "70000000-0000-4000-8000-000000002001", label: "Guaranteed monthly pad supplies in every public school", displayOrder: 0 },
+          { id: "70000000-0000-4000-8000-000000002002", label: "Washrooms and water/sanitation (WASH) upgrades in schools", displayOrder: 1 },
+          { id: "70000000-0000-4000-8000-000000002003", label: "Reusable, eco-friendly menstrual kit distribution", displayOrder: 2 },
+          { id: "70000000-0000-4000-8000-000000002004", label: "Menstrual hygiene education for both girls and boys", displayOrder: 3 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "88888888-8888-4888-8888-888888888888",
+    title: "Tackling GBV in Nairobi: Where Should NGAAF Resources Go?",
+    description: "Guide how affirmative action resources are used to protect survivors and combat sexual & gender-based violence.",
+    intro: "Nairobi faces severe challenges with gender-based violence. The Office allocates affirmative action funds for rescue, safe spaces, and survivor support. Have your say on the most critical needs.",
+    status: "live",
+    isPerennial: false,
+    ngaaf: true,
+    questions: [
+      {
+        id: "80000000-0000-4000-8000-000000000001",
+        type: "single_choice",
+        prompt: "What is the most critical missing support service for GBV survivors in your sub-county?",
+        isRequired: true,
+        displayOrder: 0,
+        maxChoices: null,
+        allowOther: false,
+        options: [
+          { id: "80000000-0000-4000-8000-000000001001", label: "Safe rescue shelters & emergency havens", displayOrder: 0 },
+          { id: "80000000-0000-4000-8000-000000001002", label: "Free legal representation & police desk follow-up", displayOrder: 1 },
+          { id: "80000000-0000-4000-8000-000000001003", label: "Trauma counseling & mental health rehabilitation", displayOrder: 2 },
+          { id: "80000000-0000-4000-8000-000000001004", label: "Immediate medical treatment & forensic evidence support", displayOrder: 3 },
+        ],
+      },
+      {
+        id: "80000000-0000-4000-8000-000000000002",
+        type: "star_rating",
+        prompt: "How confident are you that a GBV survivor in your neighborhood can get swift, confidential justice?",
+        isRequired: true,
+        displayOrder: 1,
+        maxChoices: null,
+        allowOther: false,
+        options: [],
+      },
+    ],
+  },
+  {
+    id: "99999999-9999-4999-8999-999999999999",
+    title: "National Assembly Priorities: What Should the Nairobi Woman Rep Champion?",
+    description: "Pick the legislative and policy battles you want Hon. Esther Passaris to fight for in Parliament.",
+    intro: "Beyond local county funds, the Nairobi Woman Representative sits in the National Assembly to debate bills, allocate national budgets, and represent Nairobi's 4.4 million residents.",
+    status: "live",
+    isPerennial: false,
+    ngaaf: false,
+    questions: [
+      {
+        id: "90000000-0000-4000-8000-000000000001",
+        type: "multi_choice",
+        prompt: "Which national policy/legislative fight matters most for Nairobi residents?",
+        isRequired: true,
+        displayOrder: 0,
+        maxChoices: 2,
+        allowOther: false,
+        options: [
+          { id: "90000000-0000-4000-8000-000000001001", label: "Increasing NGAAF allocation to match NG-CDF levels", displayOrder: 0 },
+          { id: "90000000-0000-4000-8000-000000001002", label: "Tougher penalties & specialized fast-track courts for GBV/femicide", displayOrder: 1 },
+          { id: "90000000-0000-4000-8000-000000001003", label: "Tax relief & fee protection for Mama Mboga, hawkers & micro-traders", displayOrder: 2 },
+          { id: "90000000-0000-4000-8000-000000001004", label: "Ring-fenced secondary & university scholarships for vulnerable students", displayOrder: 3 },
+          { id: "90000000-0000-4000-8000-000000001005", label: "Subsidized cooking gas & clean energy for informal settlement households", displayOrder: 4 },
+        ],
+      },
+      {
+        id: "90000000-0000-4000-8000-000000000002",
+        type: "open_text",
+        prompt: "What other bill or national issue should the Nairobi Woman Representative champion in Parliament?",
+        isRequired: false,
+        displayOrder: 1,
+        maxChoices: null,
+        allowOther: false,
+        options: [],
+      },
     ],
   },
 ];
@@ -462,7 +706,22 @@ export async function listPolls(): Promise<Poll[]> {
       return byDate(a, b);
     });
     return ordered.map((p) =>
-      withSw({ id: p.id, title: p.title, description: p.description, intro: p.intro, status: p.status as Poll["status"], isPerennial: p.is_perennial, ngaaf: typeof p.is_ngaaf === "boolean" ? p.is_ngaaf : p.id.startsWith("3333"), questions: qsByPoll.get(p.id) ?? [] })
+      withSw({
+        id: p.id,
+        title: p.title,
+        description: p.description,
+        intro: p.intro,
+        status: p.status as Poll["status"],
+        isPerennial: p.is_perennial,
+        ngaaf:
+          typeof p.is_ngaaf === "boolean"
+            ? p.is_ngaaf
+            : p.id.startsWith("3333") ||
+              p.id.startsWith("6666") ||
+              p.id.startsWith("7777") ||
+              p.id.startsWith("8888"),
+        questions: qsByPoll.get(p.id) ?? [],
+      })
     );
   } catch {
     return SEED_POLLS;
