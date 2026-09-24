@@ -1,10 +1,14 @@
+"use client";
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
 import { ShareButton } from "./ShareButton";
 import { TabNav } from "./TabNav";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 export function SiteHeader() {
+  const [lang] = useLang();
   return (
     <header className="bg-gradient-to-br from-nairobi-deep to-[#071A33] text-white shadow-md">
       <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
@@ -15,7 +19,7 @@ export function SiteHeader() {
               <span className="block text-2xl font-extrabold tracking-wide">SAUTI MTAANI</span>
               <span className="block text-lg font-bold tracking-[0.2em] text-brand-orange">NAIROBI</span>
               <span className="mt-1 block text-sm italic text-warm-sand">
-                Your voice. Your ward. Your Nairobi.
+                {t(lang, "header.tagline")}
               </span>
             </span>
           </Link>
@@ -25,13 +29,13 @@ export function SiteHeader() {
           </div>
         </div>
         <p className="mt-3 border-t border-white/20 pt-3 text-sm leading-relaxed text-warm-sand">
-          Office of the Nairobi Woman Representative
+          {t(lang, "header.office")}
           <br />
-          Hon. Esther Passaris
+          {t(lang, "header.passaris")}
           <br />
           <span className="inline-flex items-center gap-1">
             <span className="inline-block h-2 w-2 rounded-full bg-office-orange" aria-hidden="true" />
-            NGAAF Patron, Nairobi County
+            {t(lang, "header.ngaafPatron")}
           </span>
         </p>
         <div className="mt-3">

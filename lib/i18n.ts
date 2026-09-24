@@ -122,7 +122,33 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     sw: "imefichwa kwa faragha",
   },
 
+  // --- header ---
+  "header.tagline": {
+    en: "Your voice. Your ward. Your Nairobi.",
+    sw: "Sauti yako. Kata yako. Nairobi yako.",
+  },
+  "header.office": {
+    en: "Office of the Nairobi Woman Representative",
+    sw: "Ofisi ya Mwakilishi wa Wanawake Kaunti ya Nairobi",
+  },
+  "header.passaris": {
+    en: "Hon. Esther Passaris",
+    sw: "Mhe. Esther Passaris",
+  },
+  "header.ngaafPatron": {
+    en: "NGAAF Patron, Nairobi County",
+    sw: "Mlezi wa NGAAF, Kaunti ya Nairobi",
+  },
+
   // --- homepage ---
+  "home.heroOverline": {
+    en: "Official Civic Consultation · County of Nairobi",
+    sw: "Mashauriano Rasmi ya Wananchi · Kaunti ya Nairobi",
+  },
+  "home.heroTitle": {
+    en: "Your voice. Your ward. Your Nairobi.",
+    sw: "Sauti yako. Kata yako. Nairobi yako.",
+  },
   "home.heroBody": {
     en: "Sauti Mtaani Nairobi is the official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County). Share your priorities on representation, office responsiveness, NGAAF programmes and ward needs.",
     sw: "Sauti Mtaani Nairobi ni jukwaa rasmi la maoni ya wakazi la Ofisi ya Mwakilishi wa Wanawake wa Nairobi, Mhe. Esther Passaris (Mlezi wa NGAAF, Kaunti ya Nairobi). Shiriki vipaumbele vyako kuhusu uwakilishi, mwitikio wa ofisi, programu za NGAAF na mahitaji ya kata yako.",
@@ -139,6 +165,14 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "home.step4": {
     en: "See privacy-safe live results.",
     sw: "Ona matokeo ya sasa yaliyolindwa kifaragha.",
+  },
+  "home.ngaafFund": {
+    en: "National Government Affirmative Action Fund",
+    sw: "Mfuko wa Hatua Maalum wa Serikali ya Kitaifa (NGAAF)",
+  },
+  "home.ngaafCounty": {
+    en: "NGAAF Nairobi County",
+    sw: "NGAAF Kaunti ya Nairobi",
   },
   "home.ngaafBody": {
     en: "Hon. Esther Passaris is the NGAAF Patron for Nairobi County. One poll asks about awareness and experience of NGAAF-supported programmes.",

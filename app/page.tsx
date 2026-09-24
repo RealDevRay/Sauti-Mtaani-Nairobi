@@ -18,10 +18,10 @@ export default function Home() {
       <section className="card p-6 sm:p-8">
         <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-muted-stone dark:text-stone-400">
           <span className="h-1.5 w-1.5 rounded-full bg-civic-orange" aria-hidden="true" />
-          <span>Official Civic Consultation · County of Nairobi</span>
+          <span>{t(lang, "home.heroOverline")}</span>
         </div>
         <h1 className="font-serif text-3xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-4xl">
-          Your voice. Your ward. Your Nairobi.
+          {t(lang, "home.heroTitle")}
         </h1>
         <p className="mt-3 text-base leading-relaxed text-stone-700 dark:text-stone-300">
           {t(lang, "home.heroBody")}
@@ -68,10 +68,10 @@ export default function Home() {
         <div className="card flex flex-col justify-between">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-pink-50 px-2.5 py-0.5 text-[11px] font-bold text-pink-700 dark:bg-pink-950/40 dark:text-pink-300">
-              National Government Affirmative Action Fund
+              {t(lang, "home.ngaafFund")}
             </div>
             <h2 className="mt-2 font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
-              NGAAF Nairobi County
+              {t(lang, "home.ngaafCounty")}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
               {t(lang, "home.ngaafBody")}
