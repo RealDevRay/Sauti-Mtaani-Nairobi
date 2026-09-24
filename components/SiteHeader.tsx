@@ -47,11 +47,12 @@ export function SiteHeader() {
                   </svg>
                 ),
                 ariaLabel: "Home",
+                ariaLabelSw: "Nyumbani",
               },
-              { href: "/polls", label: "Polls" },
-              { href: "/results", label: "Live results" },
-              { href: "/methodology", label: "Methodology" },
-              { href: "/privacy", label: "Privacy" },
+              { href: "/polls", label: "Polls", labelSw: "Kura" },
+              { href: "/results", label: "Live results", labelSw: "Matokeo ya Moja kwa Moja" },
+              { href: "/methodology", label: "Methodology", labelSw: "Mbinu" },
+              { href: "/privacy", label: "Privacy", labelSw: "Faragha" },
             ]}
           />
         </div>

@@ -10,6 +10,7 @@ import { LiveRanking } from "@/components/LiveRanking";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { pollHref } from "@/lib/poll-slug";
+import { getPollSnippet } from "@/lib/poll-snippets";
 
 function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): string {
   if (updatedAt === null) return lang === "sw" ? "Moja kwa moja" : "Live";
@@ -174,6 +175,34 @@ export function ResultsDetailView({
               <li key={q.id}>{questionPrompt(q, lang)}</li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {nextPoll && (
+        <div className="mt-8 rounded-xl border-2 border-civic-orange/30 bg-gradient-to-br from-civic-orange/5 via-warm-sand/40 to-transparent p-5 text-left shadow-sm dark:border-civic-orange/40 dark:bg-white/5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-civic-orange px-3 py-0.5 text-xs font-bold text-white shadow-sm">
+              {getPollSnippet(nextPoll.id, lang).badge}
+            </span>
+          </div>
+          <h2 className="mt-2.5 text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+            {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted-stone font-medium">
+            {getPollSnippet(nextPoll.id, lang).snippet}
+          </p>
+          <div className="mt-5">
+            <Link href={`/polls/${nextPoll.slug}`} className="btn-primary inline-flex items-center gap-2">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
+                <path
+                  fillRule="evenodd"
+                  d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <span>{getPollSnippet(nextPoll.id, lang).action} →</span>
+            </Link>
+          </div>
         </div>
       )}
     </>

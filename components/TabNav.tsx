@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useLang } from "@/lib/use-lang";
+
 export interface TabItem {
   href: string;
   label?: string;
+  labelSw?: string;
   /** Optional icon, e.g. for Home button */
   icon?: React.ReactNode;
   /** Optional accessible label when tab is icon-only */
   ariaLabel?: string;
+  ariaLabelSw?: string;
   /** Optional count badge, e.g. pending review items. */
   badge?: number;
 }
@@ -35,6 +39,7 @@ export function TabNav({
   variant?: "light" | "inverted";
 }): JSX.Element {
   const pathname = usePathname();
+  const [lang] = useLang();
   const inverted = variant === "inverted";
   return (
     <nav
@@ -43,7 +48,11 @@ export function TabNav({
     >
       {items.map((item) => {
         const active = isActive(item.href, pathname);
-        const accessibleName = item.ariaLabel ?? item.label;
+        const displayLabel = lang === "sw" ? (item.labelSw ?? item.label) : item.label;
+        const accessibleName =
+          lang === "sw"
+            ? (item.ariaLabelSw ?? item.labelSw ?? item.ariaLabel ?? item.label)
+            : (item.ariaLabel ?? item.label);
         return (
           <Link
             key={item.href}
@@ -65,13 +74,13 @@ export function TabNav({
             {item.icon ? (
               <span className="inline-flex items-center gap-1.5">
                 {item.icon}
-                {item.label ? <span>{item.label}</span> : null}
+                {displayLabel ? <span>{displayLabel}</span> : null}
               </span>
             ) : (
-              item.label
+              displayLabel
             )}
             {item.ariaLabel && !item.label && (
-              <span className="sr-only">{item.ariaLabel}</span>
+              <span className="sr-only">{accessibleName}</span>
             )}
             {typeof item.badge === "number" && item.badge > 0 ? (
               <span className="ml-1.5 rounded-full bg-office-orange px-1.5 text-xs font-bold text-white">

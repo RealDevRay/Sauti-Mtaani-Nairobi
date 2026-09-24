@@ -26,7 +26,7 @@ export function PollCard({ poll }: { poll: Poll }) {
     >
       {isNgaaf && (
         <p className="mb-2 inline-block rounded-full bg-ngaaf-pink/10 px-3 py-1 text-xs font-bold text-ngaaf-pink">
-          NGAAF Nairobi County
+          {lang === "sw" ? "NGAAF Kaunti ya Nairobi" : "NGAAF Nairobi County"}
         </p>
       )}
       {poll.isPerennial && (

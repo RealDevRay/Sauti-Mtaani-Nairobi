@@ -20,18 +20,19 @@ export default async function Thanks({ params }: { params: { id: string } }) {
   }
 
   const currentIndex = polls.findIndex((p) => p.id === poll.id);
-  const remainingPolls =
+  const orderedRemaining =
     currentIndex >= 0
-      ? polls
-          .slice(currentIndex + 1)
-          .filter((p) => p.status === "live")
-          .map((p) => ({
-            id: p.id,
-            slug: canonicalPollSlug(p, polls),
-            title: p.title,
-            titleSw: p.titleSw,
-          }))
-      : [];
+      ? [...polls.slice(currentIndex + 1), ...polls.slice(0, currentIndex)]
+      : polls;
+
+  const remainingPolls = orderedRemaining
+    .filter((p) => p.status === "live")
+    .map((p) => ({
+      id: p.id,
+      slug: canonicalPollSlug(p, polls),
+      title: p.title,
+      titleSw: p.titleSw,
+    }));
 
   return (
     <ThanksView
