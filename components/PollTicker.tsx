@@ -37,7 +37,7 @@ const TICKER_ITEMS: TickerItem[] = [
     titleSw: "Uwezeshaji wa Kiuchumi: Vifaa dhidi ya Ruzuku",
     subtextEn: "Tell the Office what form of group support creates sustainable jobs",
     subtextSw: "Eleza ofisi msaada gani wa vikundi unajenga ajira endelevu",
-    href: "/polls/ngaaf-economic-empowerment-what-works-best-for-nairobi-groups",
+    href: "/polls/ngaaf-economic-empowerment-what-works-best-nairobi-groups",
   },
   {
     id: "period-poverty",
@@ -48,7 +48,7 @@ const TICKER_ITEMS: TickerItem[] = [
     titleSw: "Ugawaji wa Taulo za Usafi Shuleni Nairobi",
     subtextEn: "Are free government sanitary towels reaching girls in your ward's schools?",
     subtextSw: "Je, taulo za bure za serikali zinawafikia wasichana katika kata yako?",
-    href: "/polls/menstrual-hygiene-sanitary-towel-supply-in-nairobi-schools",
+    href: "/polls/menstrual-hygiene-sanitary-towel-supply-nairobi-schools",
   },
   {
     id: "gbv-support",
@@ -59,7 +59,7 @@ const TICKER_ITEMS: TickerItem[] = [
     titleSw: "Kupambana na GBV: Rasilimali Zipelekwe Wapi?",
     subtextEn: "Directing affirmative action kitty to safe shelters, counseling, and justice",
     subtextSw: "Kuelekeza fedha za hatua maalum kwa vituo salama, ushauri na haki",
-    href: "/polls/tackling-gbv-in-nairobi-where-should-ngaaf-resources-go",
+    href: "/polls/tackling-gbv-nairobi-where-should-ngaaf-resources-go",
   },
   {
     id: "parliamentary-advocacy",
@@ -70,7 +70,7 @@ const TICKER_ITEMS: TickerItem[] = [
     titleSw: "Vipaumbele vya Bunge kwa Kaunti ya Nairobi",
     subtextEn: "What legislative bills should Mhe. Passaris champion in Parliament?",
     subtextSw: "Ni miswada gani Mhe. Passaris anapaswa kuipigania Bungeni?",
-    href: "/polls/national-assembly-priorities-what-should-the-nairobi-woman-rep-champion",
+    href: "/polls/national-assembly-priorities-what-should-nairobi-woman-rep-champ",
   },
 ];
 
