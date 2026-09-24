@@ -78,25 +78,32 @@ export function PollForm({
       setRestored(true);
     }
     try {
-      if (localStorage.getItem(receiptKey(poll.id))) setAlready(true);
+      if (hasReceipt === false) {
+        localStorage.removeItem(receiptKey(poll.id));
+        setAlready(false);
+      } else if (localStorage.getItem(receiptKey(poll.id))) {
+        setAlready(true);
+      }
       const next = remainingPolls.find((p) => !localStorage.getItem(receiptKey(p.id))) ?? null;
       setNextPoll(next);
     } catch {
       setNextPoll(remainingPolls[0] ?? null);
     }
     // IndexedDB mirror check (best effort)
-    try {
-      const req = indexedDB.open("smn", 1);
-      req.onsuccess = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains("receipts")) return;
-        const tx = db.transaction("receipts", "readonly");
-        const get = tx.objectStore("receipts").get(receiptKey(poll.id));
-        get.onsuccess = () => {
-          if (get.result) setAlready(true);
+    if (hasReceipt !== false) {
+      try {
+        const req = indexedDB.open("smn", 1);
+        req.onsuccess = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("receipts")) return;
+          const tx = db.transaction("receipts", "readonly");
+          const get = tx.objectStore("receipts").get(receiptKey(poll.id));
+          get.onsuccess = () => {
+            if (get.result) setAlready(true);
+          };
         };
-      };
-    } catch { /* ignore */ }
+      } catch { /* ignore */ }
+    }
   }, [poll.id]);
 
   const questions = useMemo(() => orderedQuestions(poll.questions), [poll.questions]);

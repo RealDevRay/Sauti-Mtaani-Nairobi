@@ -100,7 +100,7 @@ export async function submitPollAtomic(
   // Ask-assistant (assist_query), so an unfiltered count let FAQ questions eat
   // the voting budget. Block/duplicate rows are outcomes, not attempts, and
   // counting them let each rejection extend its own block.
-  const maxPerHour = Number(process.env.ANTI_ABUSE_MAX_PER_HOUR ?? 10);
+  const maxPerHour = Number(process.env.ANTI_ABUSE_MAX_PER_HOUR ?? 500);
   const windowStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count: recentAttempts } = await sb
     .from("security_events")
@@ -124,19 +124,13 @@ export async function submitPollAtomic(
     return { ok: false, code: "rate_limited", message: "Too many attempts. Please try again later." };
   }
 
-  // --- Duplicate checks (authoritative: DB digests, not client receipt) ---
+  // --- Duplicate checks (authoritative: DB voter ID, not coarse browser signal) ---
   const { data: ipRows } = await sb
     .from("poll_submissions")
     .select("browser_digest, voter_id")
     .eq("poll_id", pollId)
     .eq("ip_digest", ipD)
     .limit(50);
-  const { data: brRows } = await sb
-    .from("poll_submissions")
-    .select("id")
-    .eq("poll_id", pollId)
-    .eq("browser_digest", brD)
-    .limit(1);
   const { data: voterRows } = await sb
     .from("poll_submissions")
     .select("id")
@@ -145,15 +139,12 @@ export async function submitPollAtomic(
     .limit(1);
 
   const ipMatch = ((ipRows as unknown[] | null) ?? []).length > 0;
-  const browserMatch =
-    ((brRows as unknown[] | null) ?? []).length > 0 ||
-    ((voterRows as unknown[] | null) ?? []).length > 0;
-  // Also treat same voter re-post as browserMatch (voter UUID is the stable id).
+  const voterMatch = ((voterRows as unknown[] | null) ?? []).length > 0;
 
   const decision = decideDuplicate({
-    browserReceiptExists: ctx.receiptExists,
+    browserReceiptExists: ctx.receiptExists && voterMatch,
     ipMatch,
-    browserMatch,
+    browserMatch: voterMatch,
   });
 
   if (decision === "block") {
@@ -162,7 +153,7 @@ export async function submitPollAtomic(
       event_type: "duplicate_blocked",
       ip_digest: ipD,
       browser_digest: brD,
-      details: { ipMatch, browserMatch, receipt: ctx.receiptExists },
+      details: { ipMatch, browserMatch: voterMatch, receipt: ctx.receiptExists },
     });
     return {
       ok: false,
@@ -233,8 +224,8 @@ export async function submitPollAtomic(
     }
   }
 
-  // --- Atomic insert: submission + answers. UNIQUE(poll_id, voter_id) and
-  // UNIQUE(poll_id, browser_digest) make concurrent duplicates race-safe.
+  // --- Atomic insert: submission + answers. UNIQUE(poll_id, voter_id) makes
+  // concurrent duplicates race-safe.
   // Constituency is derived from ward_slug at read time (see getPublicAggregate),
   // never denormalized here, so the mapping cannot drift. ---
   const { data: inserted, error: insErr } = await sb

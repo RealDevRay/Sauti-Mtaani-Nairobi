@@ -42,7 +42,24 @@ export default async function PollDetail({ params }: { params: { id: string } })
       : [];
 
   const cookieStore = cookies();
-  const hasReceipt = Boolean(cookieStore.get(`smn_receipt_${poll.id}`)?.value);
+  const rawReceipt = Boolean(cookieStore.get(`smn_receipt_${poll.id}`)?.value);
+  const voterUuid = cookieStore.get("smn_voter")?.value;
+  let hasReceipt = rawReceipt;
+  if (rawReceipt && voterUuid && /^[0-9a-f-]{36}$/i.test(voterUuid)) {
+    try {
+      const { createSupabaseServiceClient } = await import("@/lib/supabase-server");
+      const sb = await createSupabaseServiceClient();
+      const { data: sub } = await sb
+        .from("poll_submissions")
+        .select("id")
+        .eq("poll_id", poll.id)
+        .eq("voter_id", voterUuid)
+        .limit(1);
+      hasReceipt = ((sub as unknown[] | null) ?? []).length > 0;
+    } catch {
+      hasReceipt = rawReceipt;
+    }
+  }
 
   return (
     <PollDetailView
