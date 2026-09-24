@@ -9,8 +9,9 @@ import { ResultsExplainer } from "@/components/ResultsExplainer";
 import { LiveRanking } from "@/components/LiveRanking";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
-import { pollHref } from "@/lib/poll-slug";
+import { pollHref, pollSlug } from "@/lib/poll-slug";
 import { getPollSnippet } from "@/lib/poll-snippets";
+import { PollShareButton } from "./PollShareButton";
 
 function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): string {
   if (updatedAt === null) return lang === "sw" ? "Moja kwa moja" : "Live";
@@ -79,9 +80,12 @@ export function ResultsDetailView({
 
   return (
     <>
-      <Link href="/results" className="text-xs font-semibold uppercase tracking-wider text-muted-stone hover:text-nairobi-deep dark:hover:text-warm-sand">
-        ← {t(lang, "results.backToAll")}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/results" className="text-xs font-semibold uppercase tracking-wider text-muted-stone hover:text-nairobi-deep dark:hover:text-warm-sand">
+          ← {t(lang, "results.backToAll")}
+        </Link>
+        <PollShareButton title={pollTitle(poll, lang)} slug={pollSlug(poll.id, poll.title)} />
+      </div>
       <div className="flex flex-wrap items-center gap-2.5">
         <h1 className="font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
           {pollTitle(poll, lang)}

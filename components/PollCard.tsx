@@ -5,7 +5,8 @@ import { pollDescription, pollTitle } from "@/lib/poll-lang";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
-import { pollHref, resultsHref } from "@/lib/poll-slug";
+import { pollHref, resultsHref, pollSlug } from "@/lib/poll-slug";
+import { PollShareButton } from "./PollShareButton";
 
 export function PollCard({ poll }: { poll: Poll }) {
   const [lang] = useLang();
@@ -52,13 +53,16 @@ export function PollCard({ poll }: { poll: Poll }) {
           { n: poll.questions.length, status: t(lang, statusKey) }
         )}
       </p>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <Link href={pollHref(poll)} className="btn-primary">
-          {t(lang, "pollcard.takePart")}
-        </Link>
-        <Link href={resultsHref(poll)} className="btn-secondary">
-          {t(lang, "pollcard.liveResults")}
-        </Link>
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link href={pollHref(poll)} className="btn-primary">
+            {t(lang, "pollcard.takePart")}
+          </Link>
+          <Link href={resultsHref(poll)} className="btn-secondary">
+            {t(lang, "pollcard.liveResults")}
+          </Link>
+        </div>
+        <PollShareButton title={pollTitle(poll, lang)} slug={pollSlug(poll.id, poll.title)} variant="compact" />
       </div>
       {!done && (
         <p className="mt-2 text-xs text-muted-stone">
