@@ -72,7 +72,7 @@ export default async function OpengraphImage({ params }: { params: { id: string 
             {title}
           </div>
           <div style={{ fontSize: 28, color: "#94A3B8" }}>
-            Live verified data across Nairobi's 17 Constituencies and 85 Wards
+            {"Live verified data across Nairobi's 17 Constituencies and 85 Wards"}
           </div>
         </div>
 

@@ -28,6 +28,9 @@ export function LiveRanking({
   live?: boolean;
 }) {
   const [lang] = useLang();
+  const [geoTab, setGeoTab] = useState<"constituency" | "ward">("constituency");
+  const [geoExpanded, setGeoExpanded] = useState(false);
+
   const question = poll.questions.find((q) => q.type === "single_choice") ?? poll.questions[0];
   if (!question) return null;
   // Ranked by live votes (ties keep the office-requested ballot order).
@@ -49,8 +52,6 @@ export function LiveRanking({
     })
   ).map((r) => ({ ...r, key: idByLabel.get(r.label) ?? r.label }));
   const total = agg.acceptedCount;
-  const [geoTab, setGeoTab] = useState<"constituency" | "ward">("constituency");
-  const [geoExpanded, setGeoExpanded] = useState(false);
 
   const activeConstituencies = agg.demographicBreakdown
     .filter((d) => d.dimension === "constituency" && typeof d.n === "number" && d.n > 0)

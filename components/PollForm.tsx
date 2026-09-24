@@ -104,7 +104,7 @@ export function PollForm({
         };
       } catch { /* ignore */ }
     }
-  }, [poll.id]);
+  }, [poll.id, hasReceipt, remainingPolls]);
 
   const questions = useMemo(() => orderedQuestions(poll.questions), [poll.questions]);
   const progress = useMemo(() => pollProgress(questions, draft), [questions, draft]);
