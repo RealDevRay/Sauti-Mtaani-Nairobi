@@ -4,6 +4,8 @@ import { getPublicAggregate } from "@/lib/aggregates";
 import { getPoll } from "@/lib/polls";
 import { getPublicThreshold } from "@/lib/threshold";
 
+export const revalidate = 5;
+
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   // UUID-checked like every other route: a malformed id is a clean 400,
   // never a Supabase-shaped error.
