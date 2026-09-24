@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getPoll, listPolls } from "@/lib/polls";
 import { resolvePollRef } from "@/lib/poll-slug";
+import { getPublicAggregate } from "@/lib/aggregates";
 
 export const alt = "Sauti Mtaani Nairobi — Official Resident Survey";
 export const size = { width: 1200, height: 630 };
@@ -8,13 +9,35 @@ export const contentType = "image/png";
 
 export default async function OpengraphImage({ params }: { params: { id: string } }) {
   let title = "Official Resident Survey";
+  let leaderName = "";
+  let leaderPct = 0;
+  let totalVotes = 0;
+
   try {
     const polls = await listPolls();
     const resolved = resolvePollRef(params.id, polls);
     const poll = resolved ? (polls.find((p) => p.id === resolved) ?? (await getPoll(resolved))) : null;
-    if (poll) title = poll.title;
+    if (poll) {
+      title = poll.title;
+      const agg = await getPublicAggregate(poll.id, 1);
+      if (agg && agg.acceptedCount > 0) {
+        totalVotes = agg.acceptedCount;
+        const q = poll.questions.find((quest) => quest.type === "single_choice") ?? poll.questions[0];
+        if (q && q.options.length > 0) {
+          const counts = agg.choiceCounts.filter((c) => c.questionId === q.id);
+          counts.sort((a, b) => b.n - a.n);
+          if (counts[0] && counts[0].n > 0) {
+            const opt = q.options.find((o) => o.id === counts[0].optionId);
+            if (opt) {
+              leaderName = opt.label;
+              leaderPct = Math.round((counts[0].n / totalVotes) * 100);
+            }
+          }
+        }
+      }
+    }
   } catch {
-    /* fallback to default title */
+    /* fallback to default */
   }
 
   return new ImageResponse(
@@ -26,7 +49,7 @@ export default async function OpengraphImage({ params }: { params: { id: string 
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "64px",
+          padding: "54px 64px",
           background: "#0A2342",
           color: "#F5F0E8",
           fontFamily: "sans-serif",
@@ -57,13 +80,13 @@ export default async function OpengraphImage({ params }: { params: { id: string 
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px", margin: "24px 0" }}>
-          <div style={{ fontSize: 24, fontWeight: 700, color: "#FB923C", textTransform: "uppercase", letterSpacing: 2 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "14px", margin: "12px 0" }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: "#FB923C", textTransform: "uppercase", letterSpacing: 2 }}>
             Resident Opinion Survey
           </div>
           <div
             style={{
-              fontSize: title.length > 50 ? 52 : 62,
+              fontSize: title.length > 45 ? 44 : 54,
               fontWeight: 800,
               lineHeight: 1.15,
               color: "#FFFFFF",
@@ -71,9 +94,35 @@ export default async function OpengraphImage({ params }: { params: { id: string 
           >
             {title}
           </div>
-          <div style={{ fontSize: 28, color: "#94A3B8" }}>
-            Have your say · 1 vote per browser · 17 Constituencies · 85 Wards
-          </div>
+
+          {leaderName ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "14px",
+                padding: "16px 24px",
+                borderRadius: "14px",
+                background: "rgba(255, 255, 255, 0.08)",
+                border: "2px solid #10B981",
+                marginTop: "6px",
+              }}
+            >
+              <span style={{ fontSize: 32 }}>🏆</span>
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <span style={{ fontSize: 18, color: "#34D399", fontWeight: 700, textTransform: "uppercase" }}>
+                  Current Poll Leader
+                </span>
+                <span style={{ fontSize: 30, fontWeight: 800, color: "#FFFFFF" }}>
+                  {leaderName} ({leaderPct}% · {totalVotes} total votes)
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div style={{ fontSize: 26, color: "#94A3B8" }}>
+              Have your say · 1 vote per browser · 17 Constituencies · 85 Wards
+            </div>
+          )}
         </div>
 
         <div
@@ -81,11 +130,11 @@ export default async function OpengraphImage({ params }: { params: { id: string 
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            paddingTop: "24px",
+            paddingTop: "20px",
             borderTop: "1px solid rgba(255, 255, 255, 0.15)",
           }}
         >
-          <div style={{ fontSize: 22, color: "#E2E8F0" }}>
+          <div style={{ fontSize: 20, color: "#E2E8F0" }}>
             Office of the Nairobi Woman Representative · Hon. Esther Passaris
           </div>
           <div style={{ fontSize: 20, color: "#EA580C", fontWeight: 700 }}>
