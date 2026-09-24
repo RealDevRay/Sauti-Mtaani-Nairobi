@@ -61,6 +61,10 @@ export interface ProbabilityRow {
   share: number;
   /** Laplace-smoothed probability of a random vote landing here, 0-100. */
   probability: number;
+  /** 95% Confidence Interval [min%, max%] via Wilson score method */
+  ci95?: [number, number];
+  /** Margin of error (±%) at 95% confidence level */
+  marginOfError?: number;
 }
 
 export interface ProbabilityEntry {
@@ -76,6 +80,10 @@ export interface ProbabilityEntry {
   /** Leader minus runner-up, in raw votes. */
   margin: number;
   confidence: "low" | "moderate" | "high";
+  /** Statistical assessment of lead robustness */
+  leadSignificance?: "statistically_significant" | "competitive_lean" | "provisional_tossup";
+  /** Margin of error on leader share (±%) */
+  leaderMoe?: number;
   rows: ProbabilityRow[];
 }
 
@@ -100,8 +108,27 @@ export function laplaceProbability(count: number, total: number, options: number
   return Math.round(((count + 1) / denom) * 100);
 }
 
+/**
+ * Wilson score interval with 95% confidence level (z = 1.96).
+ * Statistically robust for small n and proportions near 0 or 1.
+ */
+export function wilsonConfidenceInterval(count: number, total: number): { min: number; max: number; moe: number } {
+  if (total <= 0 || count < 0) return { min: 0, max: 0, moe: 0 };
+  const z = 1.96;
+  const z2 = z * z;
+  const p = Math.min(1, Math.max(0, count / total));
+  const denom = 1 + z2 / total;
+  const center = (p + z2 / (2 * total)) / denom;
+  const spread = (z * Math.sqrt((p * (1 - p)) / total + z2 / (4 * total * total))) / denom;
+  const min = Math.max(0, Math.round((center - spread) * 1000) / 10);
+  const max = Math.min(100, Math.round((center + spread) * 1000) / 10);
+  const moe = Math.round(spread * 1000) / 10;
+  return { min, max, moe };
+}
+
 const PROBABILITY_NOTE =
   "Probability = share of published votes, Laplace-smoothed ((votes+1)/(total+options)) so small samples never read as certainty. " +
+  "Confidence intervals are calculated at 95% confidence level (Wilson score). " +
   "Confidence bands on published vote count: low < 10, moderate < 40, high ≥ 40. " +
   "Self-selected online sample — these are probabilities within this sample, not election predictions.";
 
@@ -118,23 +145,49 @@ export function buildProbabilities(data: CombinedReportData): ProbabilityReport 
       const total = visible.reduce((s, c) => s + c.count, 0);
       if (total < data.suppressionThreshold || total <= 0) continue;
       const ranked = [...visible].sort((a, b) => b.count - a.count);
-      const margin = ranked.length > 1 ? ranked[0].count - ranked[1].count : ranked[0].count;
+      const topCount = ranked[0].count;
+      const runnerUpCount = ranked.length > 1 ? ranked[1].count : 0;
+      const margin = ranked.length > 1 ? topCount - runnerUpCount : topCount;
+      const leaderWilson = wilsonConfidenceInterval(topCount, total);
+
+      // Determine statistical significance of lead
+      let leadSignificance: ProbabilityEntry["leadSignificance"] = "provisional_tossup";
+      if (total >= 40 && topCount > runnerUpCount) {
+        // If runner-up's upper CI is below leader's lower CI, or lead exceeds margin of error
+        const runnerWilson = wilsonConfidenceInterval(runnerUpCount, total);
+        if (leaderWilson.min > runnerWilson.max) {
+          leadSignificance = "statistically_significant";
+        } else if (margin >= 3) {
+          leadSignificance = "competitive_lean";
+        }
+      } else if (margin >= 2) {
+        leadSignificance = "competitive_lean";
+      }
+
       entries.push({
         pollTitle: poll.title,
         pollId: poll.pollId,
         prompt: q.prompt,
         kind: q.type === "multi_choice" ? "multi_choice" : "single_choice",
         totalVotes: total,
-        leader: ranked[0].count > 0 ? ranked[0].label : null,
-        leaderProbability: laplaceProbability(ranked[0].count, total, visible.length),
+        leader: topCount > 0 ? ranked[0].label : null,
+        leaderProbability: laplaceProbability(topCount, total, visible.length),
         margin,
         confidence: confidenceFor(total),
-        rows: q.choices.map((c) => ({
-          label: c.label,
-          count: c.count,
-          share: Math.round(((typeof c.count === "number" ? c.count : 0) / total) * 100),
-          probability: laplaceProbability(typeof c.count === "number" ? c.count : 0, total, visible.length),
-        })),
+        leadSignificance,
+        leaderMoe: leaderWilson.moe,
+        rows: q.choices.map((c) => {
+          const val = typeof c.count === "number" ? c.count : 0;
+          const ci = wilsonConfidenceInterval(val, total);
+          return {
+            label: c.label,
+            count: c.count,
+            share: Math.round((val / total) * 100),
+            probability: laplaceProbability(val, total, visible.length),
+            ci95: [ci.min, ci.max],
+            marginOfError: ci.moe,
+          };
+        }),
       });
     }
   }

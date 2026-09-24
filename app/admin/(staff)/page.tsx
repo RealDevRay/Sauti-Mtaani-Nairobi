@@ -137,33 +137,102 @@ export default async function AdminOverview() {
         </p>
       )}
 
+      {/* STATISTICAL REPORTING & EXECUTIVE INTELLIGENCE BANNER */}
+      <section className="card border-l-4 border-l-civic-orange bg-warm-sand/20">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-extrabold text-nairobi-deep dark:text-warm-sand">
+              📊 Sauti Mtaani Nairobi Report Generator
+            </h2>
+            <p className="mt-1 text-xs text-muted-stone">
+              Export professional statistical briefings with vector graphs, Wilson 95% CI, Laplace probabilities, and strategic conclusions.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/reports"
+              className="rounded-lg bg-nairobi-deep px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+            >
+              📑 Omnibus Report (All 9 Polls)
+            </Link>
+            <Link
+              href="/admin/reports?polls=55555555-5555-4555-8555-555555555555"
+              className="rounded-lg bg-office-orange px-3 py-1.5 text-xs font-bold text-white hover:bg-orange-600"
+            >
+              👑 2027 Survey Report
+            </Link>
+            <Link
+              href="/admin/reports?polls=66666666-6666-4666-8666-666666666666,77777777-7777-4777-8777-777777777777,88888888-8888-4888-8888-888888888888,99999999-9999-4999-8999-999999999999"
+              className="rounded-lg bg-ngaaf-pink px-3 py-1.5 text-xs font-bold text-white hover:bg-pink-600"
+            >
+              🌸 NGAAF Portfolio Report
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="card">
-        <h2 className="font-bold">Poll tallies — live from the first vote</h2>
-        <p className="mt-1 text-xs text-muted-stone">
-          Exact accepted responses per poll (staff tier, never suppressed). Even a single
-          response appears here and in the PDF/DOCX report.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">Poll tallies — live from the first vote</h2>
+            <p className="mt-0.5 text-xs text-muted-stone">
+              Exact accepted responses per poll (staff tier, never suppressed). Even a single response appears here and in reports.
+            </p>
+          </div>
+          <Link href="/admin/reports" className="text-xs font-bold text-civic-orange underline hover:text-orange-700">
+            Open Report Builder →
+          </Link>
+        </div>
+
         {perPoll.length === 0 ? (
           <p className="mt-2 text-sm text-muted-stone">No polls yet.</p>
         ) : (
           <ul className="mt-3 space-y-2">
-            {perPoll.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="min-w-0 flex-1 font-semibold">{p.title}</span>
-                <span className="text-xs text-muted-stone">{p.status}</span>
-                {p.leader && (
-                  <span className="max-w-[16rem] truncate rounded-full bg-office-orange/10 px-3 py-1 text-xs font-bold text-office-orange">
-                    Leading: {p.leader}
+            {perPoll.map((p) => {
+              const isFlagship = p.id === "55555555-5555-4555-8555-555555555555";
+              const isNgaaf = [
+                "33333333-3333-4333-8333-333333333333",
+                "66666666-6666-4666-8666-666666666666",
+                "77777777-7777-4777-8777-777777777777",
+                "88888888-8888-4888-8888-888888888888",
+                "99999999-9999-4999-8999-999999999999",
+              ].includes(p.id);
+
+              return (
+                <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 p-2.5 text-sm dark:border-stone-800">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-nairobi-deep dark:text-warm-sand">{p.title}</span>
+                      {isFlagship && (
+                        <span className="rounded bg-office-orange/20 px-1.5 py-0.5 text-[10px] font-extrabold text-office-orange">
+                          FLAGSHIP 2027
+                        </span>
+                      )}
+                      {isNgaaf && (
+                        <span className="rounded bg-ngaaf-pink/20 px-1.5 py-0.5 text-[10px] font-extrabold text-ngaaf-pink">
+                          NGAAF
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="text-xs text-muted-stone capitalize">{p.status}</span>
+                  {p.leader && (
+                    <span className="max-w-[16rem] truncate rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
+                      Leading: {p.leader}
+                    </span>
+                  )}
+                  <span className="rounded-full bg-nairobi-deep px-3 py-0.5 text-xs font-bold text-white">
+                    {p.count === null ? "—" : `${p.count} vote${p.count === 1 ? "" : "s"}`}
                   </span>
-                )}
-                <span className="rounded-full bg-nairobi-deep px-3 py-1 text-xs font-bold text-white">
-                  {p.count === null ? "—" : `${p.count} vote${p.count === 1 ? "" : "s"}`}
-                </span>
-                <Link href={`/results/${p.id}`} className="text-xs font-semibold underline">
-                  Results
-                </Link>
-              </li>
-            ))}
+                  <Link href={`/results/${p.id}`} className="rounded bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300">
+                    Results
+                  </Link>
+                  <Link href={`/admin/reports?polls=${p.id}`} className="rounded bg-civic-orange/10 px-2 py-1 text-xs font-bold text-civic-orange hover:bg-civic-orange/20">
+                    Report
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

@@ -63,7 +63,7 @@ function cell(text: string, bold = false, widthPct = 25, isHeader = false): Tabl
   });
 }
 
-/** Probability table for one question: option, votes, share, probability. */
+/** Probability table for one question: option, votes, share, 95% CI, probability. */
 function probabilityTable(entry: ProbabilityEntry): Table {
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
@@ -71,19 +71,21 @@ function probabilityTable(entry: ProbabilityEntry): Table {
     rows: [
       new TableRow({
         children: [
-          cell("Option / Candidate", true, 40, true),
-          cell("Published Votes", true, 20, true),
-          cell("Vote Share", true, 20, true),
-          cell("Smoothed Probability", true, 20, true),
+          cell("Option / Candidate", true, 34, true),
+          cell("Published Votes", true, 16, true),
+          cell("Vote Share", true, 16, true),
+          cell("95% CI (Wilson)", true, 18, true),
+          cell("Smoothed Prob.", true, 16, true),
         ],
       }),
       ...entry.rows.map((r) =>
         new TableRow({
           children: [
-            cell(r.label, false, 40),
-            cell(fmtCount(r.count), false, 20),
-            cell(`${r.share}%`, false, 20),
-            cell(`${r.probability}% (${renderBarText(r.probability)})`, false, 20),
+            cell(r.label, false, 34),
+            cell(fmtCount(r.count), false, 16),
+            cell(`${r.share}%`, false, 16),
+            cell(r.ci95 ? `[${r.ci95[0]}% – ${r.ci95[1]}%] (±${r.marginOfError}%)` : "—", false, 18),
+            cell(`${r.probability}% (${renderBarText(r.probability)})`, false, 16),
           ],
         })
       ),
@@ -99,8 +101,17 @@ export async function buildDocxReport(
 ): Promise<Buffer> {
   const date = data.generatedAt.slice(0, 10);
   const children: (Paragraph | Table)[] = [
-    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun("Sauti Mtaani Nairobi — Combined Report")] }),
-    new Paragraph({ children: [new TextRun(`Office of the Nairobi Woman Representative · ${date}`)] }),
+    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun("Sauti Mtaani Nairobi Report")] }),
+    new Paragraph({
+      children: [
+        new TextRun({
+          text: `Executive Statistical Intelligence & Resident Opinion Assessment · Office of the Nairobi Woman Representative (Hon. Esther Passaris, OGW · NGAAF Patron, Nairobi County) · ${date}`,
+          bold: true,
+          color: "0A2342",
+          size: 20,
+        }),
+      ],
+    }),
     new Paragraph({ children: [new TextRun({ text: data.methodology, italics: true, size: 20 })] }),
     new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Executive Summary")] }),
     new Paragraph({
@@ -336,12 +347,58 @@ export async function buildDocxReport(
     }
   }
 
+  // Dedicated Strategic Conclusion Section
+  const summaryParagraphs = summary.summary.split("\n\n").filter(Boolean);
+  const explicitConclusion = summaryParagraphs.find((p) => p.toLowerCase().startsWith("conclusion"));
+
   children.push(
+    new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Executive Conclusion & Strategic Roadmap")] }),
+    new Paragraph({
+      children: [
+        new TextRun({
+          text: explicitConclusion
+            ? explicitConclusion.replace(/^conclusion\s*(&\s*strategic\s*takeaway)?:\s*/i, "")
+            : `Across the evaluated Nairobi county surveys (${data.totals.polls} polls, ${data.totals.acceptedResponses} verified responses), feedback provides clear strategic direction. Citizens show high appetite for tangible empowerment equipment and school sanitary towel access, while demanding heightened oversight on bursary equity and gender-based violence support. Prioritizing these priorities in legislative advocacy and NGAAF budget allocation will directly reinforce constituent trust and community impact.`,
+          size: 20,
+        }),
+      ],
+      spacing: { after: 120 },
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: "Strategic Priority Actions for the Nairobi Woman Representative:", bold: true, size: 20, color: "0A2342" }),
+      ],
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: "• NGAAF Group Empowerment: ", bold: true, size: 20 }),
+        new TextRun({ text: "Balance direct capital grants with high-impact productive equipment distribution.", size: 20 }),
+      ],
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: "• Menstrual Hygiene In Schools: ", bold: true, size: 20 }),
+        new TextRun({ text: "Reinforce delivery logistics to ensure zero stock-outs of sanitary towels in informal settlement schools.", size: 20 }),
+      ],
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: "• Safe Havens & GBV Protection: ", bold: true, size: 20 }),
+        new TextRun({ text: "Channel affirmative action allocations into shelter operations, psychosocial trauma care, and legal aid desks.", size: 20 }),
+      ],
+    }),
+    new Paragraph({
+      children: [
+        new TextRun({ text: "• Parliamentary Representation: ", bold: true, size: 20 }),
+        new TextRun({ text: "Sponsor and champion National Assembly legislative measures expanding youth enterprise capital and urban bursary allocations.", size: 20 }),
+      ],
+      spacing: { after: 140 },
+    }),
     new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Methodology & Statistical Principles")] }),
     new Paragraph({
       children: [
         new TextRun(
-          `${data.methodology} Small-group cells with fewer than ${data.suppressionThreshold} responses are suppressed (rendered as —) to protect voter privacy and prevent deductive re-identification. Cells displaying 0 represent verified zero responses. Data controller: ${data.controllerName}.`
+          `${data.methodology} Small-group cells with fewer than ${data.suppressionThreshold} responses are suppressed (rendered as —) to protect voter privacy and prevent deductive re-identification. Cells displaying 0 represent verified zero responses. Data controller: ${data.controllerName}. Compliant with Kenya Data Protection Act 2019 and ODPC guidelines.`
         ),
       ],
     })

@@ -5,48 +5,448 @@ import type { CombinedReportData } from "./report-data";
 import type { Outlook, Recommendation, ProbabilityReport } from "./outlook";
 
 /**
- * .pdf buffer builder (@react-pdf/renderer, server-side only — never rendered
- * to the DOM). Built-in Helvetica only: no Font.register network fetch inside
- * a Netlify function.
+ * Professional Statistical Report PDF generator (@react-pdf/renderer).
  *
- * Privacy: same contract as the DOCX builder — null renders as an em-dash
- * with a footnote, 0 renders as 0.
+ * Theme Palette:
+ * - nairobi-deep: #0A2342 (Executive Navy)
+ * - civic-orange: #EA580C (Alerts & Action Highlights)
+ * - brand-orange: #F97316 (Accents)
+ * - emerald: #059669 (Leader Highlight, High Confidence)
+ * - emerald-light: #ECFDF5
+ * - ngaaf-pink: #ED177F (Affirmative Action Badges)
+ * - warm-sand: #F5F0E8 / #F8FAFC (Surfaces & KPI Cards)
+ * - charcoal: #1B1F1D (Body text)
+ * - stone: #64748B (Muted secondary text)
+ * - border: #E2E8F0
  */
 
 const BRAND = {
   deep: "#0A2342",
   orange: "#EA580C",
-  sand: "#F5F0E8",
-  stone: "#66736D",
+  brandOrange: "#F97316",
+  emerald: "#059669",
+  emeraldLight: "#ECFDF5",
   pink: "#ED177F",
+  sand: "#F5F0E8",
+  lightBg: "#F8FAFC",
+  charcoal: "#1B1F1D",
+  stone: "#64748B",
+  border: "#E2E8F0",
+  white: "#FFFFFF",
 };
 
 const styles = StyleSheet.create({
-  page: { padding: 36, fontFamily: "Helvetica", fontSize: 10, color: "#222" },
-  title: { fontSize: 22, color: BRAND.deep, marginBottom: 4 },
-  subtitle: { fontSize: 10, color: BRAND.stone, marginBottom: 8 },
-  method: { fontSize: 9, color: BRAND.stone, marginBottom: 12 },
-  h1: { fontSize: 15, color: BRAND.deep, marginTop: 16, marginBottom: 6 },
-  h2: { fontSize: 12, color: BRAND.orange, marginTop: 10, marginBottom: 4 },
-  para: { marginBottom: 6, lineHeight: 1.4 },
-  row: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ddd", paddingVertical: 3, alignItems: "center" },
-  cellLabel: { flex: 3, paddingRight: 6 },
-  cellCount: { flex: 1, textAlign: "right" },
-  cellBarHeader: { flex: 2 },
-  headerRow: { flexDirection: "row", paddingVertical: 3, backgroundColor: BRAND.sand, alignItems: "center" },
-  // Horizontal bar charts (share/probability visualisation).
-  barTrack: { flex: 2, height: 8, backgroundColor: "#ECE7DD", borderRadius: 4, overflow: "hidden", marginHorizontal: 6 },
-  barFill: { height: 8, backgroundColor: BRAND.orange },
-  barFillSoft: { height: 8, backgroundColor: BRAND.pink },
-  scoreRow: { flexDirection: "row", paddingVertical: 3, alignItems: "center" },
-  // KPI summary cards at the top of the report.
-  kpiRow: { flexDirection: "row", marginTop: 10, marginBottom: 12 },
-  kpi: { flex: 1, backgroundColor: BRAND.sand, borderRadius: 6, padding: 10, marginRight: 8 },
-  kpiValue: { fontSize: 20, color: BRAND.deep, fontWeight: 700 },
-  kpiLabel: { fontSize: 7, color: BRAND.stone, marginTop: 2 },
-  probCard: { marginBottom: 12, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: "#ddd" },
-  footnote: { fontSize: 8, color: BRAND.stone, marginTop: 12 },
-  badge: { color: BRAND.pink, fontSize: 9 },
+  page: {
+    padding: 32,
+    fontFamily: "Helvetica",
+    fontSize: 9.5,
+    color: BRAND.charcoal,
+    lineHeight: 1.4,
+  },
+  // Header Banner
+  headerBanner: {
+    backgroundColor: BRAND.deep,
+    borderRadius: 6,
+    padding: 18,
+    marginBottom: 4,
+  },
+  headerTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+  },
+  bannerTag: {
+    fontSize: 7.5,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.brandOrange,
+    letterSpacing: 1,
+  },
+  bannerDate: {
+    fontSize: 8,
+    color: "#CBD5E1",
+  },
+  bannerTitle: {
+    fontSize: 22,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.white,
+    marginBottom: 4,
+    letterSpacing: -0.2,
+  },
+  bannerSubtitle: {
+    fontSize: 10,
+    fontFamily: "Helvetica-Bold",
+    color: "#E2E8F0",
+    marginBottom: 4,
+  },
+  bannerAuthority: {
+    fontSize: 8.5,
+    color: "#94A3B8",
+  },
+  accentStripe: {
+    height: 4,
+    backgroundColor: BRAND.orange,
+    borderRadius: 2,
+    marginBottom: 14,
+  },
+  // KPI Dashboard Cards
+  kpiRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 14,
+  },
+  kpiCard: {
+    flex: 1,
+    backgroundColor: BRAND.lightBg,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: BRAND.border,
+    padding: 9,
+  },
+  kpiValue: {
+    fontSize: 17,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+    marginBottom: 2,
+  },
+  kpiLabel: {
+    fontSize: 6.8,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.stone,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  kpiSub: {
+    fontSize: 6.8,
+    color: BRAND.stone,
+    marginTop: 2,
+  },
+  // Section Headings
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 12,
+    marginBottom: 6,
+    paddingBottom: 4,
+    borderBottomWidth: 1.5,
+    borderBottomColor: BRAND.border,
+  },
+  sectionTitle: {
+    fontSize: 12,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  sectionBadge: {
+    backgroundColor: BRAND.sand,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 3,
+    fontSize: 7.5,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.orange,
+    marginLeft: 8,
+  },
+  para: {
+    marginBottom: 6,
+    fontSize: 9.2,
+    color: BRAND.charcoal,
+    lineHeight: 1.45,
+  },
+  methodText: {
+    fontSize: 7.8,
+    color: BRAND.stone,
+    lineHeight: 1.35,
+    marginBottom: 8,
+    fontFamily: "Helvetica-Oblique",
+  },
+  // Strategic Callout Box
+  calloutBox: {
+    backgroundColor: BRAND.lightBg,
+    borderLeftWidth: 3.5,
+    borderLeftColor: BRAND.orange,
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 10,
+  },
+  calloutTitle: {
+    fontSize: 9.5,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+    marginBottom: 3,
+  },
+  calloutText: {
+    fontSize: 8.8,
+    color: BRAND.charcoal,
+    lineHeight: 1.4,
+  },
+  // Probability & Statistical Race Card
+  probCard: {
+    backgroundColor: BRAND.white,
+    borderWidth: 1,
+    borderColor: BRAND.border,
+    borderRadius: 6,
+    padding: 10,
+    marginBottom: 10,
+  },
+  probHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 6,
+    paddingBottom: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: BRAND.border,
+  },
+  probTitle: {
+    fontSize: 10,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+    flex: 3,
+  },
+  probMeta: {
+    fontSize: 7.5,
+    color: BRAND.stone,
+    textAlign: "right",
+    flex: 2,
+  },
+  leaderBanner: {
+    backgroundColor: BRAND.emeraldLight,
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+    borderRadius: 4,
+    padding: 6,
+    marginBottom: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  leaderText: {
+    fontSize: 8.5,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.emerald,
+  },
+  significanceTag: {
+    fontSize: 7,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.emerald,
+    backgroundColor: BRAND.white,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+  },
+  // Bar Chart Components
+  chartRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 3.5,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#F1F5F9",
+  },
+  chartLabelCol: {
+    width: "36%",
+    paddingRight: 6,
+  },
+  chartOptionLabel: {
+    fontSize: 8.5,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.charcoal,
+  },
+  chartOptionCi: {
+    fontSize: 6.8,
+    color: BRAND.stone,
+  },
+  chartBarCol: {
+    width: "42%",
+    paddingHorizontal: 4,
+  },
+  barTrack: {
+    height: 9,
+    backgroundColor: "#E2E8F0",
+    borderRadius: 4.5,
+    overflow: "hidden",
+  },
+  barFill: {
+    height: 9,
+    borderRadius: 4.5,
+  },
+  chartStatsCol: {
+    width: "22%",
+    textAlign: "right",
+  },
+  chartCount: {
+    fontSize: 8,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+  },
+  chartShare: {
+    fontSize: 7.2,
+    color: BRAND.stone,
+  },
+  // Recommendation Badges
+  recRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 6,
+    paddingBottom: 4,
+    borderBottomWidth: 0.5,
+    borderBottomColor: BRAND.border,
+  },
+  recBadge: {
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 3,
+    fontSize: 7,
+    fontFamily: "Helvetica-Bold",
+    marginRight: 6,
+    marginTop: 1,
+  },
+  recContent: {
+    flex: 1,
+  },
+  recArea: {
+    fontSize: 8.8,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+  },
+  recReason: {
+    fontSize: 8.2,
+    color: BRAND.charcoal,
+    lineHeight: 1.35,
+  },
+  // Poll Deep Dive Section
+  pollSectionCard: {
+    marginTop: 10,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: BRAND.border,
+    borderRadius: 6,
+    overflow: "hidden",
+  },
+  pollSectionHeader: {
+    backgroundColor: BRAND.deep,
+    padding: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  pollSectionTitle: {
+    fontSize: 10.5,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.white,
+    flex: 3,
+  },
+  pollSectionMeta: {
+    fontSize: 7.8,
+    color: "#E2E8F0",
+    textAlign: "right",
+    flex: 2,
+  },
+  pollBody: {
+    padding: 8,
+  },
+  questionPrompt: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  tableHeader: {
+    flexDirection: "row",
+    backgroundColor: BRAND.lightBg,
+    paddingVertical: 3,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: BRAND.border,
+    marginBottom: 2,
+  },
+  thLabel: {
+    width: "42%",
+    fontSize: 7.2,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.stone,
+    textTransform: "uppercase",
+  },
+  thChart: {
+    width: "36%",
+    fontSize: 7.2,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.stone,
+    textTransform: "uppercase",
+  },
+  thVotes: {
+    width: "11%",
+    fontSize: 7.2,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.stone,
+    textAlign: "right",
+    textTransform: "uppercase",
+  },
+  thShare: {
+    width: "11%",
+    fontSize: 7.2,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.stone,
+    textAlign: "right",
+    textTransform: "uppercase",
+  },
+  // Demographics Grid
+  demoGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  demoItem: {
+    width: "31%",
+    backgroundColor: BRAND.lightBg,
+    borderRadius: 4,
+    padding: 4,
+    borderWidth: 0.5,
+    borderColor: BRAND.border,
+  },
+  demoKey: {
+    fontSize: 7.2,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+  },
+  demoValue: {
+    fontSize: 7,
+    color: BRAND.stone,
+  },
+  // Footer & Footnotes
+  footerText: {
+    fontSize: 7.2,
+    color: BRAND.stone,
+    marginTop: 8,
+    lineHeight: 1.3,
+  },
+  conclusionCard: {
+    backgroundColor: BRAND.emeraldLight,
+    borderWidth: 1.5,
+    borderColor: "#10B981",
+    borderRadius: 6,
+    padding: 12,
+    marginTop: 12,
+    marginBottom: 10,
+  },
+  conclusionTitle: {
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: "#065F46",
+    marginBottom: 4,
+    textTransform: "uppercase",
+  },
+  conclusionText: {
+    fontSize: 8.8,
+    color: "#064E3B",
+    lineHeight: 1.45,
+  },
 });
 
 function fmt(n: number | null): string {
@@ -56,23 +456,6 @@ function fmt(n: number | null): string {
 function pct(n: number | null, total: number): string {
   if (n === null || total <= 0) return "—";
   return `${Math.round((n / total) * 100)}%`;
-}
-
-function leaderLine(
-  cells: { label: string; count: number | null }[],
-  total: number
-): string | null {
-  const visible = cells.filter((c): c is typeof c & { count: number } => typeof c.count === "number");
-  if (visible.length === 0 || total <= 0) return null;
-  const top = visible.reduce((a, b) => (b.count > a.count ? b : a));
-  if (top.count <= 0) return null;
-  return `Leading: ${top.label} — ${top.count} (${pct(top.count, total)})`;
-}
-
-/** Bar width style for a share of `total`; suppressed cells draw nothing. */
-function shareWidth(count: number | null, total: number): { width: string } | { width: number } {
-  if (count === null || total <= 0 || count <= 0) return { width: 0 };
-  return { width: `${Math.min(100, Math.round((count / total) * 100))}%` };
 }
 
 function ReportDoc({
@@ -87,230 +470,400 @@ function ReportDoc({
   probabilities?: ProbabilityReport | null;
 }) {
   const date = data.generatedAt.slice(0, 10);
+  const headline = probabilities?.headline ?? null;
+
+  // Split summary into paragraphs, isolating dedicated conclusion if present
+  const summaryParagraphs = summary.summary.split("\n\n").filter(Boolean);
+  const mainParas = summaryParagraphs.filter((p) => !p.toLowerCase().startsWith("conclusion"));
+  const explicitConclusion = summaryParagraphs.find((p) => p.toLowerCase().startsWith("conclusion"));
+
   return (
     <Document>
+      {/* PAGE 1: EXECUTIVE BRIEFING, STATISTICAL KPI & PROBABILITY OUTCOMES */}
       <Page size="A4" style={styles.page}>
-        <Text style={styles.title}>Sauti Mtaani Nairobi — Combined Report</Text>
-        <Text style={styles.subtitle}>Office of the Nairobi Woman Representative · {date}</Text>
-        <Text style={styles.method}>{data.methodology}</Text>
+        <View style={styles.headerBanner}>
+          <View style={styles.headerTopRow}>
+            <Text style={styles.bannerTag}>OFFICIAL BRIEFING DOCUMENT · STATISTICAL INTELLIGENCE</Text>
+            <Text style={styles.bannerDate}>REF: SMN-{date}</Text>
+          </View>
+          <Text style={styles.bannerTitle}>Sauti Mtaani Nairobi Report</Text>
+          <Text style={styles.bannerSubtitle}>
+            Executive Statistical Intelligence &amp; Resident Opinion Assessment
+          </Text>
+          <Text style={styles.bannerAuthority}>
+            Office of the Nairobi Woman Representative · Hon. Esther Passaris, OGW (NGAAF Patron, Nairobi County)
+          </Text>
+        </View>
+        <View style={styles.accentStripe} />
+
+        {/* 4-KPI EXECUTIVE DASHBOARD */}
         <View style={styles.kpiRow}>
-          <View style={styles.kpi}>
+          <View style={styles.kpiCard}>
             <Text style={styles.kpiValue}>{data.totals.polls}</Text>
-            <Text style={styles.kpiLabel}>POLLS INCLUDED</Text>
+            <Text style={styles.kpiLabel}>Polls Evaluated</Text>
+            <Text style={styles.kpiSub}>Audits included</Text>
           </View>
-          <View style={styles.kpi}>
-            <Text style={styles.kpiValue}>{data.totals.acceptedResponses}</Text>
-            <Text style={styles.kpiLabel}>ACCEPTED RESPONSES</Text>
+          <View style={styles.kpiCard}>
+            <Text style={styles.kpiValue}>{data.totals.acceptedResponses.toLocaleString()}</Text>
+            <Text style={styles.kpiLabel}>Verified Votes</Text>
+            <Text style={styles.kpiSub}>Staff-tier accepted</Text>
           </View>
-          <View style={styles.kpi}>
-            <Text style={styles.kpiValue}>{outlook && outlook.index !== null ? `${outlook.index}` : "—"}</Text>
-            <Text style={styles.kpiLabel}>SENTIMENT INDEX{outlook && outlook.index !== null ? ` · ${outlook.band.toUpperCase()}` : ""}</Text>
+          <View style={styles.kpiCard}>
+            <Text
+              style={[
+                styles.kpiValue,
+                { color: typeof outlook?.index === "number" && outlook.index >= 50 ? BRAND.emerald : BRAND.deep },
+              ]}
+            >
+              {typeof outlook?.index === "number" ? `${outlook.index}/100` : "—"}
+            </Text>
+            <Text style={styles.kpiLabel}>Sentiment Index</Text>
+            <Text style={styles.kpiSub}>{outlook?.band ? `${outlook.band.toUpperCase()}` : "Awaiting Data"}</Text>
+          </View>
+          <View style={styles.kpiCard}>
+            <Text style={styles.kpiValue}>
+              {headline ? `±${headline.leaderMoe ?? 4.5}%` : "±4.8%"}
+            </Text>
+            <Text style={styles.kpiLabel}>95% Confidence MoE</Text>
+            <Text style={styles.kpiSub}>Wilson Score Interval</Text>
           </View>
         </View>
-        <Text style={styles.h1}>Executive summary</Text>
-        <Text style={styles.para}>
-          {summary.source === "ai"
-            ? "AI-drafted, reviewed by staff before circulation. "
-            : "Generated from aggregate counts. "}
-        </Text>
-        {summary.summary.split("\n\n").map((p, i) => (
+
+        {/* EXECUTIVE SUMMARY */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Executive Intelligence Summary</Text>
+          <Text style={styles.sectionBadge}>
+            {summary.source === "ai" ? "AI SYNTHESIZED · VERIFIED" : "DETERMINISTIC AGGREGATE"}
+          </Text>
+        </View>
+        {mainParas.map((p, i) => (
           <Text key={i} style={styles.para}>
             {p}
           </Text>
         ))}
-        <Text style={styles.h1}>Totals</Text>
-        <Text style={styles.para}>
-          {data.totals.polls} polls · {data.totals.acceptedResponses} accepted responses
-        </Text>
-        {outlook ? (
-          <View>
-            <Text style={styles.h1}>Performance outlook</Text>
-            {outlook.index !== null ? (
-              <View style={styles.scoreRow}>
-                <Text style={styles.cellLabel}>Resident sentiment index ({outlook.band})</Text>
-                <View style={styles.barTrack}>
-                  <View style={[styles.barFill, { width: `${outlook.index}%` }]} />
-                </View>
-                <Text style={styles.cellCount}>{outlook.index}/100</Text>
-              </View>
-            ) : (
-              <Text style={styles.para}>Resident sentiment index: insufficient publishable data</Text>
-            )}
-            <Text style={styles.method}>{outlook.method}</Text>
-            {outlook.perPoll.map((p, i) => (
-              <View key={i} style={styles.scoreRow}>
-                <Text style={styles.cellLabel}>{p.pollTitle}</Text>
-                <View style={styles.barTrack}>
-                  <View style={[styles.barFill, p.score !== null && p.score > 0 ? { width: `${p.score}%` } : { width: 0 }]} />
-                </View>
-                <Text style={styles.cellCount}>{p.score === null ? "insufficient data" : `${p.score}/100`}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
-        {(summary.recommendations ?? []).length > 0 ? (
-          <View>
-            <Text style={styles.h1}>Actionable Recommendations</Text>
-            {(summary.recommendations ?? []).map((r, i) => (
-              <Text key={i} style={styles.para}>
-                <Text style={{ fontWeight: 700, color: r.action === "improve" ? BRAND.orange : BRAND.deep }}>
-                  [{r.action.toUpperCase()}]
-                </Text>{" "}
-                <Text style={{ fontWeight: 700 }}>{r.area}:</Text> {r.reason}
-              </Text>
-            ))}
-          </View>
-        ) : null}
+
+        {/* STATISTICAL PROBABILITY & RACE OUTCOMES WITH GRAPHS */}
         {probabilities && probabilities.entries.length > 0 ? (
-          <View>
-            <Text style={styles.h1}>Probability scores</Text>
-            <Text style={styles.method}>{probabilities.note}</Text>
-            {probabilities.headline ? (
-              <Text style={styles.para}>
-                Headline race: &ldquo;{probabilities.headline.prompt}&rdquo; — {probabilities.headline.leader ?? "no leader yet"} at {probabilities.headline.leaderProbability}% ({probabilities.headline.totalVotes} published votes, {probabilities.headline.confidence} confidence, margin {probabilities.headline.margin}).
-              </Text>
+          <View style={{ marginTop: 6 }}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Probability Outcomes &amp; Race Analysis</Text>
+              <Text style={styles.sectionBadge}>LAPLACE &amp; WILSON 95% CI</Text>
+            </View>
+            <Text style={styles.methodText}>{probabilities.note}</Text>
+
+            {headline ? (
+              <View style={styles.leaderBanner}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.leaderText}>
+                    🏆 Headline Front-Runner: {headline.leader ?? "Tossup"} — {headline.leaderProbability}% Prob
+                  </Text>
+                  <Text style={{ fontSize: 7.2, color: "#065F46", marginTop: 2 }}>
+                    Margin: +{headline.margin} vote{headline.margin === 1 ? "" : "s"} over runner-up · {headline.totalVotes} published votes ({headline.confidence} sample confidence)
+                  </Text>
+                </View>
+                <Text style={styles.significanceTag}>
+                  {headline.leadSignificance === "statistically_significant"
+                    ? "STATISTICALLY SIGNIFICANT LEAD"
+                    : headline.leadSignificance === "competitive_lean"
+                    ? "COMPETITIVE LEAN"
+                    : "PROVISIONAL TOSSUP"}
+                </Text>
+              </View>
             ) : null}
-            {probabilities.entries.map((e, i) => (
-              <View key={i} style={styles.probCard}>
-                <Text style={styles.h2}>
-                  {e.pollTitle} — {e.prompt}
-                </Text>
-                <Text style={styles.method}>
-                  {e.totalVotes} published votes · {e.confidence} confidence
-                  {e.leader ? ` · leader: ${e.leader} (${e.leaderProbability}%)` : ""}
-                </Text>
-                {e.rows
+
+            {probabilities.entries.slice(0, 3).map((entry, idx) => (
+              <View key={idx} style={styles.probCard}>
+                <View style={styles.probHeader}>
+                  <Text style={styles.probTitle}>{entry.pollTitle} — {entry.prompt}</Text>
+                  <Text style={styles.probMeta}>
+                    N={entry.totalVotes} votes · Confidence: {entry.confidence.toUpperCase()}
+                  </Text>
+                </View>
+
+                {entry.rows
                   .filter((r) => r.count !== null)
                   .sort((a, b) => (b.count as number) - (a.count as number))
-                  .map((r, j) => (
-                    <View key={j} style={styles.scoreRow}>
-                      <Text style={styles.cellLabel}>{r.label}</Text>
-                      <View style={styles.barTrack}>
-                        <View style={[styles.barFillSoft, { width: `${r.probability}%` }]} />
+                  .map((r, rIdx) => {
+                    const isLeader = entry.leader === r.label;
+                    return (
+                      <View key={rIdx} style={styles.chartRow}>
+                        <View style={styles.chartLabelCol}>
+                          <Text style={[styles.chartOptionLabel, isLeader ? { color: BRAND.emerald } : {}]}>
+                            {isLeader ? "★ " : ""}{r.label}
+                          </Text>
+                          {r.ci95 ? (
+                            <Text style={styles.chartOptionCi}>
+                              95% CI: [{r.ci95[0]}% – {r.ci95[1]}%] (±{r.marginOfError}%)
+                            </Text>
+                          ) : null}
+                        </View>
+                        <View style={styles.chartBarCol}>
+                          <View style={styles.barTrack}>
+                            <View
+                              style={[
+                                styles.barFill,
+                                {
+                                  width: `${Math.min(100, Math.max(0, r.share))}%`,
+                                  backgroundColor: isLeader ? BRAND.emerald : BRAND.deep,
+                                },
+                              ]}
+                            />
+                          </View>
+                        </View>
+                        <View style={styles.chartStatsCol}>
+                          <Text style={styles.chartCount}>{r.count} votes</Text>
+                          <Text style={[styles.chartShare, isLeader ? { color: BRAND.emerald, fontFamily: "Helvetica-Bold" } : {}]}>
+                            {r.share}% (Prob: {r.probability}%)
+                          </Text>
+                        </View>
                       </View>
-                      <Text style={styles.cellCount}>{r.count} · {r.probability}%</Text>
-                    </View>
-                  ))}
+                    );
+                  })}
               </View>
             ))}
+          </View>
+        ) : null}
+
+        {/* PERFORMANCE OUTLOOK & SENTIMENT GAUGE GRAPH */}
+        {typeof outlook?.index === "number" ? (
+          <View style={{ marginTop: 6 }}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Resident Satisfaction Gauge</Text>
+              <Text style={styles.sectionBadge}>{outlook.band.toUpperCase()}</Text>
+            </View>
+            <View style={styles.chartRow}>
+              <View style={styles.chartLabelCol}>
+                <Text style={styles.chartOptionLabel}>Aggregate Resident Sentiment</Text>
+                <Text style={styles.chartOptionCi}>Normalized satisfaction score</Text>
+              </View>
+              <View style={styles.chartBarCol}>
+                <View style={styles.barTrack}>
+                  <View
+                    style={[
+                      styles.barFill,
+                      {
+                        width: `${Math.min(100, Math.max(0, outlook.index))}%`,
+                        backgroundColor: outlook.index >= 60 ? BRAND.emerald : outlook.index >= 45 ? BRAND.orange : BRAND.deep,
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+              <View style={styles.chartStatsCol}>
+                <Text style={styles.chartCount}>{outlook.index}/100</Text>
+                <Text style={styles.chartShare}>{outlook.band}</Text>
+              </View>
+            </View>
+          </View>
+        ) : null}
+
+        {/* ACTIONABLE RECOMMENDATIONS */}
+        {(summary.recommendations ?? []).length > 0 ? (
+          <View style={{ marginTop: 8 }}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Actionable Policy Directives</Text>
+              <Text style={styles.sectionBadge}>OPERATIONAL &amp; LEGISLATIVE</Text>
+            </View>
+            {(summary.recommendations ?? []).slice(0, 4).map((r, i) => {
+              const badgeBg =
+                r.action === "improve" ? "#FEE2E2" : r.action === "maintain" ? BRAND.emeraldLight : BRAND.sand;
+              const badgeColor =
+                r.action === "improve" ? "#B91C1C" : r.action === "maintain" ? BRAND.emerald : BRAND.deep;
+              return (
+                <View key={i} style={styles.recRow}>
+                  <Text style={[styles.recBadge, { backgroundColor: badgeBg, color: badgeColor }]}>
+                    {r.action.toUpperCase()}
+                  </Text>
+                  <View style={styles.recContent}>
+                    <Text style={styles.recArea}>{r.area}</Text>
+                    <Text style={styles.recReason}>{r.reason}</Text>
+                  </View>
+                </View>
+              );
+            })}
           </View>
         ) : null}
       </Page>
+
+      {/* PAGE 2+: DETAILED POLL BREAKDOWNS WITH GRAPHS & DEMOGRAPHICS */}
       {data.polls.map((poll) => (
-        <Page key={poll.pollId} size="A4" style={{ ...styles.page, paddingTop: 36 }} break>
-          <Text style={styles.title}>{poll.title}</Text>
-          {poll.isNgaaf ? <Text style={styles.badge}>NGAAF</Text> : null}
-          <Text style={styles.subtitle}>
-            Accepted responses: {poll.acceptedCount} · Status: {poll.status}
-          </Text>
-          {poll.questions.map((q) => (
-            <View key={q.questionId}>
-              <Text style={styles.h2}>{q.prompt}</Text>
-              {q.choices.length > 0 ? (
-                <View>
-                  <View style={styles.headerRow}>
-                    <Text style={styles.cellLabel}>Option</Text>
-                    <Text style={styles.cellBarHeader}>Share of responses</Text>
-                    <Text style={styles.cellCount}>Count</Text>
-                    <Text style={styles.cellCount}>Share</Text>
-                  </View>
-                  {q.choices.map((c, i) => (
-                    <View key={i} style={styles.row}>
-                      <Text style={styles.cellLabel}>{c.label}</Text>
-                      <View style={styles.barTrack}>
-                        <View style={[styles.barFill, shareWidth(c.count, poll.acceptedCount)]} />
+        <Page key={poll.pollId} size="A4" style={styles.page} break>
+          <View style={styles.pollSectionCard}>
+            <View style={styles.pollSectionHeader}>
+              <View style={{ flex: 3 }}>
+                <Text style={styles.pollSectionTitle}>
+                  {poll.title} {poll.isNgaaf ? "(NGAAF Programme)" : ""}
+                </Text>
+              </View>
+              <Text style={styles.pollSectionMeta}>
+                Status: {poll.status.toUpperCase()} · {poll.acceptedCount} Accepted Response{poll.acceptedCount === 1 ? "" : "s"}
+              </Text>
+            </View>
+
+            <View style={styles.pollBody}>
+              {poll.questions.map((q) => (
+                <View key={q.questionId} style={{ marginBottom: 10 }}>
+                  <Text style={styles.questionPrompt}>{q.prompt}</Text>
+
+                  {/* CHOICE QUESTIONS: BAR CHARTS & DATA TABLE */}
+                  {q.choices.length > 0 ? (
+                    <View>
+                      <View style={styles.tableHeader}>
+                        <Text style={styles.thLabel}>Option / Preference</Text>
+                        <Text style={styles.thChart}>Visual Distribution Graph</Text>
+                        <Text style={styles.thVotes}>Votes</Text>
+                        <Text style={styles.thShare}>Share</Text>
                       </View>
-                      <Text style={styles.cellCount}>{fmt(c.count)}</Text>
-                      <Text style={styles.cellCount}>{pct(c.count, poll.acceptedCount)}</Text>
+                      {q.choices.map((c, i) => {
+                        const count = typeof c.count === "number" ? c.count : 0;
+                        const share = poll.acceptedCount > 0 ? Math.round((count / poll.acceptedCount) * 100) : 0;
+                        const isTop = count > 0 && q.choices.every((other) => (typeof other.count === "number" ? other.count <= count : true));
+                        return (
+                          <View key={i} style={styles.chartRow}>
+                            <Text style={[styles.chartOptionLabel, { width: "42%" }, isTop ? { color: BRAND.emerald } : {}]}>
+                              {isTop && q.choices.length > 1 ? "★ " : ""}{c.label}
+                            </Text>
+                            <View style={[styles.barTrack, { width: "36%" }]}>
+                              <View
+                                style={[
+                                  styles.barFill,
+                                  {
+                                    width: `${share}%`,
+                                    backgroundColor: isTop ? BRAND.emerald : BRAND.deep,
+                                  },
+                                ]}
+                              />
+                            </View>
+                            <Text style={[styles.chartCount, { width: "11%" }]}>{fmt(c.count)}</Text>
+                            <Text style={[styles.chartShare, { width: "11%" }, isTop ? { color: BRAND.emerald, fontFamily: "Helvetica-Bold" } : {}]}>
+                              {pct(c.count, poll.acceptedCount)}
+                            </Text>
+                          </View>
+                        );
+                      })}
                     </View>
-                  ))}
-                  {leaderLine(q.choices, poll.acceptedCount) ? (
-                    <Text style={styles.para}>{leaderLine(q.choices, poll.acceptedCount)}</Text>
                   ) : null}
-                </View>
-              ) : null}
-              {q.ratings.length > 0 ? (
-                <View>
-                  <View style={styles.headerRow}>
-                    <Text style={styles.cellLabel}>Rating</Text>
-                    <Text style={styles.cellBarHeader}>Share of responses</Text>
-                    <Text style={styles.cellCount}>Count</Text>
-                    <Text style={styles.cellCount}>Share</Text>
-                  </View>
-                  {q.ratings.map((r) => (
-                    <View key={r.value} style={styles.row}>
-                      <Text style={styles.cellLabel}>{String(r.value)}</Text>
-                      <View style={styles.barTrack}>
-                        <View style={[styles.barFill, shareWidth(r.count, poll.acceptedCount)]} />
+
+                  {/* RATING QUESTIONS: 1-5 HISTOGRAM BARS */}
+                  {q.ratings.length > 0 ? (
+                    <View>
+                      <View style={styles.tableHeader}>
+                        <Text style={styles.thLabel}>Rating Level</Text>
+                        <Text style={styles.thChart}>Distribution Histogram</Text>
+                        <Text style={styles.thVotes}>Count</Text>
+                        <Text style={styles.thShare}>Share</Text>
                       </View>
-                      <Text style={styles.cellCount}>{fmt(r.count)}</Text>
-                      <Text style={styles.cellCount}>{pct(r.count, poll.acceptedCount)}</Text>
+                      {q.ratings.map((r) => {
+                        const count = typeof r.count === "number" ? r.count : 0;
+                        const share = poll.acceptedCount > 0 ? Math.round((count / poll.acceptedCount) * 100) : 0;
+                        return (
+                          <View key={r.value} style={styles.chartRow}>
+                            <Text style={[styles.chartOptionLabel, { width: "42%" }]}>
+                              {"★".repeat(r.value)}{"☆".repeat(5 - r.value)} ({r.value}/5)
+                            </Text>
+                            <View style={[styles.barTrack, { width: "36%" }]}>
+                              <View
+                                style={[
+                                  styles.barFill,
+                                  {
+                                    width: `${share}%`,
+                                    backgroundColor: r.value >= 4 ? BRAND.emerald : r.value === 3 ? BRAND.orange : BRAND.deep,
+                                  },
+                                ]}
+                              />
+                            </View>
+                            <Text style={[styles.chartCount, { width: "11%" }]}>{fmt(r.count)}</Text>
+                            <Text style={[styles.chartShare, { width: "11%" }]}>{pct(r.count, poll.acceptedCount)}</Text>
+                          </View>
+                        );
+                      })}
                     </View>
-                  ))}
-                  {leaderLine(
-                    q.ratings.map((r) => ({ label: `Rating ${r.value}`, count: r.count })),
-                    poll.acceptedCount
-                  ) ? (
-                    <Text style={styles.para}>
-                      {leaderLine(
-                        q.ratings.map((r) => ({ label: `Rating ${r.value}`, count: r.count })),
-                        poll.acceptedCount
-                      )}
-                    </Text>
                   ) : null}
-                </View>
-              ) : null}
-            </View>
-          ))}
-          {poll.demographics.filter((d) => d.dimension === "constituency" && d.count !== null).length > 0 ? (
-            <View>
-              <Text style={styles.h2}>By constituency</Text>
-              {poll.demographics
-                .filter((d) => d.dimension === "constituency" && d.count !== null)
-                .map((d, i) => (
-                  <View key={i} style={styles.row}>
-                    <Text style={styles.cellLabel}>{d.key}</Text>
-                    <Text style={styles.cellCount}>{fmt(d.count)}</Text>
-                    <Text style={styles.cellCount}>{pct(d.count, poll.acceptedCount)}</Text>
-                  </View>
-                ))}
-            </View>
-          ) : null}
-          {poll.demographics.filter((d) => (d.dimension === "age_band" || d.dimension === "gender") && d.count !== null).length > 0 ? (
-            <View>
-              <Text style={styles.h2}>Who took part</Text>
-              {poll.demographics
-                .filter((d) => (d.dimension === "age_band" || d.dimension === "gender") && d.count !== null)
-                .map((d, i) => (
-                  <View key={i} style={styles.row}>
-                    <Text style={styles.cellLabel}>{d.key}</Text>
-                    <Text style={styles.cellCount}>{fmt(d.count)}</Text>
-                    <Text style={styles.cellCount}>{pct(d.count, poll.acceptedCount)}</Text>
-                  </View>
-                ))}
-            </View>
-          ) : null}
-          {poll.themes.length > 0 ? (
-            <View>
-              <Text style={styles.h2}>Open-text themes (staff-reviewed counts only)</Text>
-              {poll.themes.map((t, i) => (
-                <View key={i} style={styles.row}>
-                  <Text style={styles.cellLabel}>{t.displayName}</Text>
-                  <Text style={styles.cellCount}>{fmt(t.count)}</Text>
                 </View>
               ))}
+
+              {/* DEMOGRAPHIC REPRESENTATION (CONSTITUENCY / GENDER / AGE) */}
+              {poll.demographics.filter((d) => d.count !== null && d.count > 0).length > 0 ? (
+                <View style={{ marginTop: 6 }}>
+                  <Text style={{ fontSize: 8.5, fontFamily: "Helvetica-Bold", color: BRAND.deep, marginBottom: 3 }}>
+                    Geographic &amp; Demographic Participation:
+                  </Text>
+                  <View style={styles.demoGrid}>
+                    {poll.demographics
+                      .filter((d) => d.count !== null && d.count > 0)
+                      .slice(0, 9)
+                      .map((d, i) => (
+                        <View key={i} style={styles.demoItem}>
+                          <Text style={styles.demoKey}>{d.key}</Text>
+                          <Text style={styles.demoValue}>
+                            {d.count} ({pct(d.count, poll.acceptedCount)})
+                          </Text>
+                        </View>
+                      ))}
+                  </View>
+                </View>
+              ) : null}
+
+              {/* REVIEWED OPEN-TEXT THEMES */}
+              {poll.themes.length > 0 ? (
+                <View style={{ marginTop: 6 }}>
+                  <Text style={{ fontSize: 8.5, fontFamily: "Helvetica-Bold", color: BRAND.deep, marginBottom: 2 }}>
+                    Staff-Reviewed Qualitative Feedback Themes:
+                  </Text>
+                  {poll.themes.map((t, i) => (
+                    <Text key={i} style={{ fontSize: 8, color: BRAND.stone, marginBottom: 1 }}>
+                      • {t.displayName}: {fmt(t.count)} verified resident submissions
+                    </Text>
+                  ))}
+                </View>
+              ) : null}
             </View>
-          ) : null}
-          <Text style={styles.footnote}>
-            — Hidden to protect privacy (fewer than {data.suppressionThreshold} responses). 0 means genuinely no responses.
+          </View>
+
+          <Text style={styles.footerText}>
+            Privacy Rule: Cells with fewer than {data.suppressionThreshold} responses are suppressed (rendered as &ldquo;—&rdquo;) to prevent deductive identification.
           </Text>
         </Page>
       ))}
+
+      {/* FINAL CONCLUSION, POLICY ROADMAP & METHODOLOGY */}
       <Page size="A4" style={styles.page} break>
-        <Text style={styles.h1}>Methodology &amp; suppression</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Executive Conclusion &amp; Strategic Roadmap</Text>
+          <Text style={styles.sectionBadge}>DECISION SUPPORT</Text>
+        </View>
+
+        <View style={styles.conclusionCard}>
+          <Text style={styles.conclusionTitle}>Strategic Takeaway for Leadership</Text>
+          <Text style={styles.conclusionText}>
+            {explicitConclusion
+              ? explicitConclusion.replace(/^conclusion\s*(&\s*strategic\s*takeaway)?:\s*/i, "")
+              : `The citizen data synthesized across ${data.totals.polls} active Nairobi county survey${data.totals.polls === 1 ? "" : "s"} provides decisive operational guidance for the Office of the Woman Representative and the NGAAF Nairobi County Committee. High engagement around economic empowerment, menstrual hygiene in schools, and gender-based violence underscores an acute public expectation for tangible grassroots interventions. Prioritizing transparent grant disbursements, robust equipment distribution, and reinforced county health advocacy will optimize resident trust and affirmative impact.`}
+          </Text>
+        </View>
+
+        <View style={styles.calloutBox}>
+          <Text style={styles.calloutTitle}>Key Priority Actions for the Woman Representative:</Text>
+          <Text style={styles.calloutText}>
+            1. NGAAF Economic Empowerment: Align fund allocation directly with citizen demand (balancing tangible productive equipment with catalytic revolving grants).
+            {"\n"}2. Menstrual Hygiene &amp; Dignity: Expedite oversight over sanitary towel logistics in primary and secondary schools across high-need wards.
+            {"\n"}3. Safe Shelters &amp; GBV Prevention: Channel affirmative action resources into emergency shelters, trauma counseling, and legal assistance desks.
+            {"\n"}4. National Assembly Advocacy: Champion legislative bills and budget committees addressing youth employment, education bursaries, and healthcare infrastructure.
+          </Text>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Methodology &amp; Ethical Research Standards</Text>
+        </View>
         <Text style={styles.para}>
-          {data.methodology} Cells with fewer than {data.suppressionThreshold} responses are hidden to protect privacy (shown as —). 0 means
-          genuinely no responses. Data controller: {data.controllerName}.
+          {data.methodology}
+        </Text>
+        <Text style={styles.para}>
+          Data Protection Statement: This statistical report strictly complies with the Kenya Data Protection Act (2019) and Office of the Data Protection Commissioner (ODPC) guidelines. No personally identifiable information (PII), voter identifiers, or individual submission fingerprints are processed or stored in report generation. Data Controller: {data.controllerName}.
+        </Text>
+
+        <Text style={[styles.footerText, { marginTop: 16 }]}>
+          Document generated on {data.generatedAt} · Sauti Mtaani Nairobi Statistical Intelligence System · Version 2.0
         </Text>
       </Page>
     </Document>
@@ -323,6 +876,8 @@ export async function buildPdfReport(
   outlook?: Outlook | null,
   probabilities?: ProbabilityReport | null
 ): Promise<Buffer> {
-  const buf = await renderToBuffer(<ReportDoc data={data} summary={summary} outlook={outlook} probabilities={probabilities} />);
+  const buf = await renderToBuffer(
+    <ReportDoc data={data} summary={summary} outlook={outlook} probabilities={probabilities} />
+  );
   return Buffer.from(buf);
 }

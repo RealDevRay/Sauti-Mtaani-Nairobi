@@ -10,7 +10,15 @@ export const dynamic = "force-dynamic";
  * selection form; generation itself happens in the API route, which re-checks
  * staff auth and audit-logs every download with the chosen selection.
  */
-export default async function ReportsPage() {
+export default async function ReportsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ polls?: string }> | { polls?: string };
+}) {
+  const sp = searchParams ? await Promise.resolve(searchParams) : undefined;
+  const initialSelected = sp?.polls
+    ? sp.polls.split(",").map((s) => s.trim()).filter(Boolean)
+    : undefined;
   let polls: { id: string; title: string; status: string; responses: number | null }[] = [];
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
@@ -51,7 +59,7 @@ export default async function ReportsPage() {
         title="Reports"
         description="Statistical report across all polls — or just the ones you pick. Includes probability scores, an AI-drafted summary and deterministic recommendations. Aggregate counts only (names, written answers and identifiers are never included); small groups under the staff threshold are hidden. Every download is audit-logged."
       />
-      <ReportsForm polls={polls} />
+      <ReportsForm polls={polls} initialSelected={initialSelected} />
     </div>
   );
 }
