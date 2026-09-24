@@ -37,102 +37,132 @@ const BRAND = {
 
 const styles = StyleSheet.create({
   page: {
-    padding: 32,
+    paddingTop: 24,
+    paddingBottom: 24,
+    paddingLeft: 28,
+    paddingRight: 28,
     fontFamily: "Helvetica",
-    fontSize: 9.5,
+    fontSize: 9,
     color: BRAND.charcoal,
-    lineHeight: 1.4,
+    lineHeight: 1.35,
   },
   // Header Banner
   headerBanner: {
     backgroundColor: BRAND.deep,
     borderRadius: 6,
-    padding: 18,
-    marginBottom: 4,
+    padding: 12,
+    marginBottom: 3,
   },
   headerTopRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 6,
+    marginBottom: 4,
   },
   bannerTag: {
-    fontSize: 7.5,
+    fontSize: 7.2,
     fontFamily: "Helvetica-Bold",
     color: BRAND.brandOrange,
-    letterSpacing: 1,
+    letterSpacing: 0.8,
   },
   bannerDate: {
-    fontSize: 8,
+    fontSize: 7.8,
     color: "#CBD5E1",
   },
   bannerTitle: {
-    fontSize: 22,
+    fontSize: 19,
     fontFamily: "Helvetica-Bold",
     color: BRAND.white,
-    marginBottom: 4,
+    marginBottom: 2,
     letterSpacing: -0.2,
   },
   bannerSubtitle: {
-    fontSize: 10,
+    fontSize: 9.2,
     fontFamily: "Helvetica-Bold",
     color: "#E2E8F0",
-    marginBottom: 4,
+    marginBottom: 2,
   },
   bannerAuthority: {
-    fontSize: 8.5,
+    fontSize: 7.8,
     color: "#94A3B8",
   },
   accentStripe: {
-    height: 4,
+    height: 3,
     backgroundColor: BRAND.orange,
-    borderRadius: 2,
-    marginBottom: 14,
+    borderRadius: 1.5,
+    marginBottom: 8,
   },
   // KPI Dashboard Cards
   kpiRow: {
     flexDirection: "row",
-    gap: 8,
-    marginBottom: 14,
+    gap: 6,
+    marginBottom: 8,
   },
   kpiCard: {
     flex: 1,
     backgroundColor: BRAND.lightBg,
-    borderRadius: 6,
+    borderRadius: 5,
     borderWidth: 1,
     borderColor: BRAND.border,
-    padding: 9,
+    padding: 6,
   },
   kpiValue: {
-    fontSize: 17,
+    fontSize: 14.5,
     fontFamily: "Helvetica-Bold",
     color: BRAND.deep,
-    marginBottom: 2,
+    marginBottom: 1,
   },
   kpiLabel: {
-    fontSize: 6.8,
+    fontSize: 6.2,
     fontFamily: "Helvetica-Bold",
     color: BRAND.stone,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   kpiSub: {
-    fontSize: 6.8,
+    fontSize: 6.2,
     color: BRAND.stone,
-    marginTop: 2,
+    marginTop: 1,
+  },
+  // Executive Briefing Card
+  execSummaryCard: {
+    backgroundColor: BRAND.lightBg,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: BRAND.border,
+    borderLeftWidth: 3.5,
+    borderLeftColor: BRAND.emerald,
+    padding: 8,
+    marginBottom: 8,
+  },
+  execSummaryHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 5,
+    paddingBottom: 3,
+    borderBottomWidth: 1,
+    borderBottomColor: BRAND.border,
+  },
+  execSummaryTitle: {
+    fontSize: 9.5,
+    fontFamily: "Helvetica-Bold",
+    color: BRAND.deep,
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
   },
   // Section Headings
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 12,
-    marginBottom: 6,
-    paddingBottom: 4,
-    borderBottomWidth: 1.5,
+    marginTop: 6,
+    marginBottom: 4,
+    paddingBottom: 3,
+    borderBottomWidth: 1.2,
     borderBottomColor: BRAND.border,
   },
   sectionTitle: {
-    fontSize: 12,
+    fontSize: 10,
     fontFamily: "Helvetica-Bold",
     color: BRAND.deep,
     textTransform: "uppercase",
@@ -140,19 +170,19 @@ const styles = StyleSheet.create({
   },
   sectionBadge: {
     backgroundColor: BRAND.sand,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
     borderRadius: 3,
-    fontSize: 7.5,
+    fontSize: 6.8,
     fontFamily: "Helvetica-Bold",
     color: BRAND.orange,
-    marginLeft: 8,
+    marginLeft: 6,
   },
   para: {
-    marginBottom: 6,
-    fontSize: 9.2,
+    marginBottom: 3,
+    fontSize: 8,
     color: BRAND.charcoal,
-    lineHeight: 1.45,
+    lineHeight: 1.38,
   },
   methodText: {
     fontSize: 7.8,
@@ -529,27 +559,28 @@ function ReportDoc({
           </View>
         </View>
 
-        {/* EXECUTIVE SUMMARY */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Executive Intelligence Summary</Text>
-          <Text style={styles.sectionBadge}>
-            {summary.source === "ai" ? "AI SYNTHESIZED · VERIFIED" : "DETERMINISTIC AGGREGATE"}
-          </Text>
+        {/* EXECUTIVE SUMMARY BRIEFING CARD */}
+        <View style={styles.execSummaryCard}>
+          <View style={styles.execSummaryHeader}>
+            <Text style={styles.execSummaryTitle}>Executive Intelligence Summary</Text>
+            <Text style={styles.sectionBadge}>
+              {summary.source === "ai" ? "AI SYNTHESIZED · VERIFIED" : "DETERMINISTIC AGGREGATE"}
+            </Text>
+          </View>
+          {mainParas.slice(0, 2).map((p, i) => (
+            <Text key={i} style={styles.para}>
+              {p}
+            </Text>
+          ))}
         </View>
-        {mainParas.map((p, i) => (
-          <Text key={i} style={styles.para}>
-            {p}
-          </Text>
-        ))}
 
         {/* STATISTICAL PROBABILITY & RACE OUTCOMES WITH GRAPHS */}
         {probabilities && probabilities.entries.length > 0 ? (
-          <View style={{ marginTop: 6 }}>
+          <View style={{ marginTop: 2 }}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Probability Outcomes &amp; Race Analysis</Text>
               <Text style={styles.sectionBadge}>LAPLACE &amp; WILSON 95% CI</Text>
             </View>
-            <Text style={styles.methodText}>{probabilities.note}</Text>
 
             {headline ? (
               <View style={styles.leaderBanner}>
@@ -557,7 +588,7 @@ function ReportDoc({
                   <Text style={styles.leaderText}>
                     🏆 Headline Front-Runner: {headline.leader ?? "Tossup"} — {headline.leaderProbability}% Prob
                   </Text>
-                  <Text style={{ fontSize: 7.2, color: "#065F46", marginTop: 2 }}>
+                  <Text style={{ fontSize: 6.8, color: "#065F46", marginTop: 1 }}>
                     Margin: +{headline.margin} vote{headline.margin === 1 ? "" : "s"} over runner-up · {headline.totalVotes} published votes ({headline.confidence} sample confidence)
                   </Text>
                 </View>
@@ -571,7 +602,7 @@ function ReportDoc({
               </View>
             ) : null}
 
-            {probabilities.entries.slice(0, 3).map((entry, idx) => (
+            {probabilities.entries.slice(0, 1).map((entry, idx) => (
               <View key={idx} style={styles.probCard}>
                 <View style={styles.probHeader}>
                   <Text style={styles.probTitle}>{entry.pollTitle} — {entry.prompt}</Text>
@@ -588,7 +619,7 @@ function ReportDoc({
                     return (
                       <View key={rIdx} style={styles.chartRow}>
                         <View style={styles.chartLabelCol}>
-                          <Text style={[styles.chartOptionLabel, isLeader ? { color: BRAND.emerald } : {}]}>
+                          <Text style={[styles.chartOptionLabel, isLeader ? { color: BRAND.emerald, fontFamily: "Helvetica-Bold" } : {}]}>
                             {isLeader ? "★ " : ""}{r.label}
                           </Text>
                           {r.ci95 ? (
@@ -626,7 +657,7 @@ function ReportDoc({
 
         {/* PERFORMANCE OUTLOOK & SENTIMENT GAUGE GRAPH */}
         {typeof outlook?.index === "number" ? (
-          <View style={{ marginTop: 6 }}>
+          <View style={{ marginTop: 2 }}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Resident Satisfaction Gauge</Text>
               <Text style={styles.sectionBadge}>{outlook.band.toUpperCase()}</Text>
@@ -654,33 +685,6 @@ function ReportDoc({
                 <Text style={styles.chartShare}>{outlook.band}</Text>
               </View>
             </View>
-          </View>
-        ) : null}
-
-        {/* ACTIONABLE RECOMMENDATIONS */}
-        {(summary.recommendations ?? []).length > 0 ? (
-          <View style={{ marginTop: 8 }}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Actionable Policy Directives</Text>
-              <Text style={styles.sectionBadge}>OPERATIONAL &amp; LEGISLATIVE</Text>
-            </View>
-            {(summary.recommendations ?? []).slice(0, 4).map((r, i) => {
-              const badgeBg =
-                r.action === "improve" ? "#FEE2E2" : r.action === "maintain" ? BRAND.emeraldLight : BRAND.sand;
-              const badgeColor =
-                r.action === "improve" ? "#B91C1C" : r.action === "maintain" ? BRAND.emerald : BRAND.deep;
-              return (
-                <View key={i} style={styles.recRow}>
-                  <Text style={[styles.recBadge, { backgroundColor: badgeBg, color: badgeColor }]}>
-                    {r.action.toUpperCase()}
-                  </Text>
-                  <View style={styles.recContent}>
-                    <Text style={styles.recArea}>{r.area}</Text>
-                    <Text style={styles.recReason}>{r.reason}</Text>
-                  </View>
-                </View>
-              );
-            })}
           </View>
         ) : null}
       </Page>
@@ -828,6 +832,33 @@ function ReportDoc({
 
       {/* FINAL CONCLUSION, POLICY ROADMAP & METHODOLOGY */}
       <Page size="A4" style={styles.page} break>
+        {/* ACTIONABLE POLICY DIRECTIVES */}
+        {(summary.recommendations ?? []).length > 0 ? (
+          <View style={{ marginBottom: 8 }}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Actionable Policy Directives</Text>
+              <Text style={styles.sectionBadge}>OPERATIONAL &amp; LEGISLATIVE</Text>
+            </View>
+            {(summary.recommendations ?? []).slice(0, 4).map((r, i) => {
+              const badgeBg =
+                r.action === "improve" ? "#FEE2E2" : r.action === "maintain" ? BRAND.emeraldLight : BRAND.sand;
+              const badgeColor =
+                r.action === "improve" ? "#B91C1C" : r.action === "maintain" ? BRAND.emerald : BRAND.deep;
+              return (
+                <View key={i} style={styles.recRow}>
+                  <Text style={[styles.recBadge, { backgroundColor: badgeBg, color: badgeColor }]}>
+                    {r.action.toUpperCase()}
+                  </Text>
+                  <View style={styles.recContent}>
+                    <Text style={styles.recArea}>{r.area}</Text>
+                    <Text style={styles.recReason}>{r.reason}</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Executive Conclusion &amp; Strategic Roadmap</Text>
           <Text style={styles.sectionBadge}>DECISION SUPPORT</Text>
