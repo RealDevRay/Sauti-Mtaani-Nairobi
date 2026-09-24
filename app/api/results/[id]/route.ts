@@ -15,7 +15,14 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   try {
     const agg = await getPublicAggregate(params.id, await getPublicThreshold());
     if (!agg) return NextResponse.json({ ok: true, poll, aggregate: null, offline: true });
-    return NextResponse.json({ ok: true, poll, aggregate: agg });
+    return NextResponse.json(
+      { ok: true, poll, aggregate: agg },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=5, stale-while-revalidate=10",
+        },
+      }
+    );
   } catch {
     return NextResponse.json({ ok: true, poll, aggregate: null, offline: true });
   }
