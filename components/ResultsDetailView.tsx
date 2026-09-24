@@ -35,6 +35,7 @@ export function ResultsDetailView({
   live = false,
   updatedAt = null,
   refreshFailed = false,
+  onRetry,
   remainingPolls = [],
 }: {
   poll: Poll;
@@ -43,6 +44,7 @@ export function ResultsDetailView({
   live?: boolean;
   updatedAt?: number | null;
   refreshFailed?: boolean;
+  onRetry?: () => void;
   remainingPolls?: RemainingPollSummary[];
 }) {
   const [lang] = useLang();
@@ -138,7 +140,16 @@ export function ResultsDetailView({
       )}
       {refreshFailed && (
         <p role="status" className="text-xs text-muted-stone">
-          {lang === "sw" ? "Kuburudisha kiotomatiki kumeshindwa — unaona takwimu za hivi punde." : "Auto-refresh failed — showing the latest loaded figures."}
+          {lang === "sw" ? "Kuburudisha kiotomatiki kumeshindwa — unaona takwimu za hivi punde." : "Auto-refresh failed — showing the latest loaded figures."}{" "}
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="font-semibold underline hover:text-nairobi-deep dark:hover:text-warm-sand"
+            >
+              {lang === "sw" ? "Jaribu tena" : "Retry now"}
+            </button>
+          )}
         </p>
       )}
       {agg ? (

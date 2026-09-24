@@ -32,6 +32,11 @@ export function LiveRanking({
   // Ranked by live votes (ties keep the office-requested ballot order).
   // Re-derived on every render, and the page refetches the tally every 30s —
   // so order, bar and percentage all move as soon as a new vote lands.
+  // Keys below use the stable option id (not the label): labels change with
+  // language, which would remount every row and lose bar transitions.
+  const idByLabel = new Map(
+    question.options.map((o) => [optionLabel(o, lang), o.id] as const)
+  );
   const rows = rankCandidates(
     question.options.map((o) => {
       const found = agg.choiceCounts.find(
@@ -41,7 +46,7 @@ export function LiveRanking({
       const votes = found ? (found.suppressed ?? 0) : 0;
       return { label: optionLabel(o, lang), votes };
     })
-  );
+  ).map((r) => ({ ...r, key: idByLabel.get(r.label) ?? r.label }));
   const total = agg.acceptedCount;
 
   return (
@@ -76,7 +81,7 @@ export function LiveRanking({
           placeholder. Votes stay 0 until residents vote. */}
       <ol className="card divide-y divide-stone-100 dark:divide-white/10 !p-0">
         {rows.map((r, i) => (
-          <li key={r.label} className="flex items-center gap-3 p-3">
+          <li key={r.key} className="flex items-center gap-3 p-3">
             <span aria-hidden="true" className="w-6 shrink-0 text-center text-lg font-extrabold text-stone-300">
               {i + 1}
             </span>

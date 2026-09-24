@@ -65,6 +65,14 @@ export interface PollAggregate {
   themes: { slug: string; displayName: string; n: number | null }[];
 }
 
+// Pagination guardrails for the in-memory tallies below: the exact head
+// counts never paginate, but ward/age/gender/theme splits are tallied from
+// row data, so a single `.limit(5000)` would silently truncate them on a big
+// poll. Page until a short page; cap total rows so one huge poll cannot blow
+// serverless memory/time.
+const TALLY_PAGE = 1000;
+const TALLY_MAX_ROWS = 50000;
+
 /**
  * Build a privacy-safe aggregate for public display.
  * All suppression is applied here (API boundary), never only in React.
@@ -105,15 +113,23 @@ export async function getPublicAggregate(
     : { data: [] };
 
   // Demographic snapshots (ward / age / gender) from submissions only.
-  const { data: subs } = await sb
-    .from("poll_submissions")
-    .select("ward_slug, age_band, gender")
-    .eq("poll_id", pollId)
-    .limit(5000);
+  // Paginated (was a single `.limit(5000)`, which silently truncated the
+  // splits — never the exact head/total counts — past 5k submissions).
+  const subs: { ward_slug: string; age_band: string; gender: string }[] = [];
+  for (let from = 0; from < TALLY_MAX_ROWS; from += TALLY_PAGE) {
+    const { data: page, error } = await sb
+      .from("poll_submissions")
+      .select("ward_slug, age_band, gender")
+      .eq("poll_id", pollId)
+      .range(from, from + TALLY_PAGE - 1);
+    if (error || !page) break;
+    subs.push(...(page as { ward_slug: string; age_band: string; gender: string }[]));
+    if (page.length < TALLY_PAGE) break;
+  }
 
   const tally = (getKey: (s: { ward_slug: string; age_band: string; gender: string }) => { dim: PollAggregate["demographicBreakdown"][number]["dimension"]; key: string }) => {
     const m = new Map<string, { dim: PollAggregate["demographicBreakdown"][number]["dimension"]; n: number }>();
-    for (const s of (subs as { ward_slug: string; age_band: string; gender: string }[] | null) ?? []) {
+    for (const s of subs ?? []) {
       const { dim, key } = getKey(s);
       const e = m.get(key) ?? { dim, n: 0 };
       e.n += 1;
@@ -141,14 +157,21 @@ export async function getPublicAggregate(
   ];
 
   // Staff-reviewed aggregate text themes only (never raw text).
-  const { data: themeRows } = await sb
-    .from("response_theme_assignments")
-    .select("theme_id, responses!inner(question_id, submission_id, poll_submissions!inner(poll_id)), open_text_themes!inner(slug, display_name)")
-    .eq("responses.poll_submissions.poll_id", pollId)
-    .limit(5000);
+  // Same pagination as demographics: exact tallies must not truncate at 5k.
+  const themeRows: { theme_id: string; open_text_themes: { slug: string; display_name: string } }[] = [];
+  for (let from = 0; from < TALLY_MAX_ROWS; from += TALLY_PAGE) {
+    const { data: page, error } = await sb
+      .from("response_theme_assignments")
+      .select("theme_id, responses!inner(question_id, submission_id, poll_submissions!inner(poll_id)), open_text_themes!inner(slug, display_name)")
+      .eq("responses.poll_submissions.poll_id", pollId)
+      .range(from, from + TALLY_PAGE - 1);
+    if (error || !page) break;
+    themeRows.push(...(page as unknown as { theme_id: string; open_text_themes: { slug: string; display_name: string } }[]));
+    if (page.length < TALLY_PAGE) break;
+  }
 
   const themeTally = new Map<string, { displayName: string; n: number }>();
-  for (const r of (themeRows as unknown as { theme_id: string; open_text_themes: { slug: string; display_name: string } }[] | null) ?? []) {
+  for (const r of themeRows ?? []) {
     const slug = r.open_text_themes.slug;
     const e = themeTally.get(slug) ?? { displayName: r.open_text_themes.display_name, n: 0 };
     e.n += 1;
