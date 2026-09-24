@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SlideshowBackground } from "@/components/SlideshowBackground";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { AuthRedirectListener } from "@/components/AuthRedirectListener";
 
 const SITE_TITLE = "Sauti Mtaani Nairobi — Your voice. Your ward. Your Nairobi.";
 const SITE_DESCRIPTION =
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <SiteHeader />
+        <AuthRedirectListener />
         {/* Programme slideshow behind every page (renders nothing until
             authorized photos exist in lib/programme-gallery.ts). */}
         <SlideshowBackground />
