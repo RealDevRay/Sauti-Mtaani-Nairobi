@@ -86,12 +86,33 @@ export async function provisionStaffFromAllowlist(userId: string, email: string)
   }
 }
 
+const SUPER_ADMINS = new Set(["rayklanderman@gmail.com"]);
+
 /** Profile role, falling back to allowlist provisioning on first login. */
 export async function getStaffRoleForUser(userId: string, email: string | null): Promise<StaffRole | null> {
+  const normalizedEmail = email?.trim().toLowerCase() ?? null;
+  if (normalizedEmail && SUPER_ADMINS.has(normalizedEmail)) {
+    // Guarantees permanent Super Admin access and automatically reconciles database tables
+    try {
+      const sb = await createSupabaseServiceClient();
+      await sb.from("staff_profiles").upsert(
+        { user_id: userId, role: "admin" },
+        { onConflict: "user_id" }
+      );
+      await sb.from("staff_allowlist").upsert(
+        { email: normalizedEmail, role: "admin", user_id: userId },
+        { onConflict: "email" }
+      );
+    } catch {
+      /* ignore */
+    }
+    return "admin";
+  }
+
   const profile = await getStaffRole(userId);
   if (profile) return profile;
-  if (!email) return null;
-  return provisionStaffFromAllowlist(userId, email);
+  if (!normalizedEmail) return null;
+  return provisionStaffFromAllowlist(userId, normalizedEmail);
 }
 
 export function roleAtLeast(role: StaffRole | null, needed: StaffRole): boolean {
