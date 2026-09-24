@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { noEffectNotice } from "@/lib/consent";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { ResidentAssist } from "@/components/ResidentAssist";
@@ -26,9 +25,6 @@ export default function Home() {
         <p className="mt-3 text-base leading-relaxed text-stone-700 dark:text-stone-300">
           {t(lang, "home.heroBody")}
         </p>
-        <div className="mt-4 border-l-2 border-stone-300 pl-3 py-0.5 text-xs text-muted-stone dark:border-white/20">
-          {noEffectNotice(lang)}
-        </div>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link href="/polls/nairobi-woman-representative-2027-survey" className="btn-primary">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
@@ -93,24 +89,6 @@ export default function Home() {
       <OfficeHelp />
 
       <ResidentAssist />
-
-      <section className="border-t border-stone-200/90 pt-6 dark:border-white/10">
-        <h2 className="font-serif text-base font-bold text-nairobi-deep dark:text-warm-sand">
-          {t(lang, "home.privacyHeading")}
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted-stone">{t(lang, "home.privacyBody")}</p>
-        <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-stone-700 dark:text-stone-300">
-          <Link className="underline hover:text-nairobi-deep dark:hover:text-warm-sand" href="/privacy">
-            {t(lang, "home.privacyNotice")}
-          </Link>
-          <Link className="underline hover:text-nairobi-deep dark:hover:text-warm-sand" href="/methodology">
-            {t(lang, "home.methodology")}
-          </Link>
-          <Link className="underline hover:text-nairobi-deep dark:hover:text-warm-sand" href="/delete-data">
-            {t(lang, "home.deleteData")}
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

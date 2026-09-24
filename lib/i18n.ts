@@ -139,6 +139,10 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "NGAAF Patron, Nairobi County",
     sw: "Mlezi wa NGAAF, Kaunti ya Nairobi",
   },
+  "nav.about": {
+    en: "About",
+    sw: "Kuhusu",
+  },
 
   // --- homepage ---
   "home.heroOverline": {
@@ -146,8 +150,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     sw: "Mashauriano Rasmi ya Wananchi · Kaunti ya Nairobi",
   },
   "home.heroTitle": {
-    en: "Your voice. Your ward. Your Nairobi.",
-    sw: "Sauti yako. Kata yako. Nairobi yako.",
+    en: "Shape Your Ward. Decide Your Nairobi.",
+    sw: "Paza Sauti ya Kata Yako. Amua Hatma ya Nairobi.",
   },
   "home.heroBody": {
     en: "Sauti Mtaani Nairobi is the official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County). Share your priorities on representation, office responsiveness, NGAAF programmes and ward needs.",

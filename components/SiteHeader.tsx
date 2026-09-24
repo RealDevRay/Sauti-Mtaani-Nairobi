@@ -55,8 +55,7 @@ export function SiteHeader() {
               },
               { href: "/polls", label: "Polls", labelSw: "Kura" },
               { href: "/results", label: "Live results", labelSw: "Matokeo ya Moja kwa Moja" },
-              { href: "/methodology", label: "Methodology", labelSw: "Mbinu" },
-              { href: "/privacy", label: "Privacy", labelSw: "Faragha" },
+              { href: "/about", label: "About", labelSw: "Kuhusu" },
             ]}
           />
         </div>
