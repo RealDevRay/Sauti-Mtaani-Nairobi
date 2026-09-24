@@ -6,6 +6,32 @@ import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  try {
+    const polls = await listPolls();
+    const resolved = resolvePollRef(params.id, polls);
+    const poll = resolved ? (polls.find((p) => p.id === resolved) ?? (await getPoll(resolved))) : null;
+    if (!poll) return {};
+    const canonical = canonicalPollSlug(poll, polls);
+    return {
+      title: `${poll.title} — Sauti Mtaani Nairobi`,
+      description: poll.description,
+      openGraph: {
+        title: `${poll.title} — Sauti Mtaani Nairobi`,
+        description: `Official resident feedback survey. One submission per browser. Live verified tallies across Nairobi's 85 wards.`,
+        url: `https://www.sautimtaani.site/polls/${canonical}`,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${poll.title} — Sauti Mtaani Nairobi`,
+        description: poll.description,
+      },
+    };
+  } catch {
+    return {};
+  }
+}
+
 /**
  * Accepts either the canonical shareable name slug (e.g. /polls/nairobi-woman-representative-2027-survey)
  * or the raw poll UUID.

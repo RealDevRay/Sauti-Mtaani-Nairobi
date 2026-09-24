@@ -8,6 +8,32 @@ import { notFound, redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  try {
+    const polls = await listPolls();
+    const resolved = resolvePollRef(params.id, polls);
+    const poll = resolved ? (polls.find((p) => p.id === resolved) ?? (await getPoll(resolved))) : null;
+    if (!poll) return {};
+    const canonical = canonicalPollSlug(poll, polls);
+    return {
+      title: `Live Results: ${poll.title} — Sauti Mtaani Nairobi`,
+      description: `Track real-time verified survey rankings across Nairobi's 17 constituencies and 85 wards.`,
+      openGraph: {
+        title: `Live Results: ${poll.title}`,
+        description: `Track real-time verified survey rankings across Nairobi's 17 constituencies and 85 wards.`,
+        url: `https://www.sautimtaani.site/results/${canonical}`,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `Live Results: ${poll.title}`,
+        description: `Track real-time verified survey rankings across Nairobi's 17 constituencies and 85 wards.`,
+      },
+    };
+  } catch {
+    return {};
+  }
+}
+
 export default async function PollResults({ params }: { params: { id: string } }) {
   const polls = await listPolls();
   const resolved = resolvePollRef(params.id, polls);
