@@ -77,12 +77,12 @@ function RegisterForm() {
       <p className="text-xs font-bold uppercase tracking-wider text-muted-stone" aria-label={lang === "sw" ? "Hatua ya 2 kati ya 2" : "Step 2 of 2"}>
         {lang === "sw" ? "Hatua ya 2 kati ya 2 — Usajili" : "Step 2 of 2 — Register"}
       </p>
-      <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">
+      <h1 className="font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
         {t(lang, "register.heading")}
       </h1>
       <p className="text-sm text-muted-stone">{t(lang, "register.sub")}</p>
-      <p className="text-sm">
-        <a className="font-semibold underline" href={`/consent?next=${encodeURIComponent(next)}`}>
+      <p className="text-xs">
+        <a className="font-semibold underline text-stone-600 hover:text-nairobi-deep dark:text-stone-300 dark:hover:text-warm-sand" href={`/consent?next=${encodeURIComponent(next)}`}>
           {lang === "sw" ? "← Soma tena taarifa ya idhini" : "← Re-read the consent notice"}
         </a>
       </p>
@@ -92,13 +92,15 @@ function RegisterForm() {
       <WardCombobox value={ward} onChange={setWard} invalid={error === t(lang, "register.errWard")} />
 
       <fieldset>
-        <legend className="label">{t(lang, "register.ageLegend")} *</legend>
+        <legend className="label text-xs uppercase tracking-wider text-muted-stone">{t(lang, "register.ageLegend")} *</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {AGE_BANDS.map((a) => (
             <label
               key={a}
-              className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${
-                ageBand === a ? "border-civic-orange bg-civic-orange/5" : "border-stone-300"
+              className={`flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-lg border p-3 text-sm transition-all ${
+                ageBand === a
+                  ? "border-nairobi-deep bg-nairobi-deep/[0.04] ring-1 ring-nairobi-deep/15 dark:border-warm-sand dark:bg-white/10 dark:ring-white/20 font-medium text-nairobi-deep dark:text-warm-sand"
+                  : "border-stone-200 bg-white hover:border-stone-300 dark:border-white/10 dark:bg-transparent"
               }`}
             >
               <input
@@ -107,7 +109,7 @@ function RegisterForm() {
                 value={a}
                 checked={ageBand === a}
                 onChange={() => setAgeBand(a)}
-                className="h-5 w-5 accent-[#EA580C]"
+                className="h-4 w-4 accent-[#0A2342] dark:accent-[#F5F0E8]"
                 required
               />
               {a}
@@ -117,13 +119,15 @@ function RegisterForm() {
       </fieldset>
 
       <fieldset>
-        <legend className="label">{t(lang, "register.genderLegend")} *</legend>
+        <legend className="label text-xs uppercase tracking-wider text-muted-stone">{t(lang, "register.genderLegend")} *</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {GENDERS.map((g) => (
             <label
               key={g}
-              className={`flex min-h-[48px] cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${
-                gender === g ? "border-civic-orange bg-civic-orange/5" : "border-stone-300"
+              className={`flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-lg border p-3 text-sm transition-all ${
+                gender === g
+                  ? "border-nairobi-deep bg-nairobi-deep/[0.04] ring-1 ring-nairobi-deep/15 dark:border-warm-sand dark:bg-white/10 dark:ring-white/20 font-medium text-nairobi-deep dark:text-warm-sand"
+                  : "border-stone-200 bg-white hover:border-stone-300 dark:border-white/10 dark:bg-transparent"
               }`}
             >
               <input
@@ -132,7 +136,7 @@ function RegisterForm() {
                 value={g}
                 checked={gender === g}
                 onChange={() => setGender(g)}
-                className="h-5 w-5 accent-[#EA580C]"
+                className="h-4 w-4 accent-[#0A2342] dark:accent-[#F5F0E8]"
                 required
               />
               {g}

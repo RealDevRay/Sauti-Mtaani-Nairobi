@@ -79,16 +79,18 @@ export function PollDetailView({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 sm:space-y-8">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/polls" className="text-sm font-semibold underline">
-            {t(lang, "poll.backToAll")}
+          <Link href="/polls" className="text-xs font-semibold uppercase tracking-wider text-muted-stone hover:text-nairobi-deep dark:hover:text-warm-sand">
+            ← {t(lang, "poll.backToAll")}
           </Link>
           <PollShareButton title={pollTitle(poll, lang)} slug={slugRef} />
         </div>
-        <h1 className="mt-2 text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
-        <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
+        <h1 className="mt-2.5 font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+          {pollTitle(poll, lang)}
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-stone">{pollDescription(poll, lang)}</p>
       </div>
       <PollForm
         poll={poll}

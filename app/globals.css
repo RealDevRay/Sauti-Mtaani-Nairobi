@@ -56,19 +56,19 @@ body {
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-civic-orange to-nairobi-deep px-5 py-3 text-base font-semibold text-white shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5 hover:from-nairobi-deep hover:to-nairobi-deep active:translate-y-0 active:shadow-sm focus-visible:outline-none disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-md min-h-[48px] dark:from-civic-orange dark:to-civic-orange dark:hover:from-nairobi-deep dark:hover:to-nairobi-deep;
+  @apply inline-flex items-center justify-center rounded-lg bg-civic-orange px-5 py-3 text-base font-semibold text-white shadow-sm transition-all hover:bg-[#c2410c] hover:shadow active:scale-[0.99] focus-visible:outline-none disabled:opacity-50 disabled:hover:bg-civic-orange min-h-[48px];
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center rounded-xl border-2 border-nairobi-deep px-5 py-3 text-base font-semibold text-nairobi-deep shadow-sm transition-all hover:bg-nairobi-deep hover:text-white hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 min-h-[48px] dark:border-civic-orange dark:text-warm-sand dark:hover:bg-civic-orange dark:hover:text-white;
+  @apply inline-flex items-center justify-center rounded-lg border-2 border-nairobi-deep px-5 py-3 text-base font-semibold text-nairobi-deep bg-transparent transition-all hover:bg-nairobi-deep hover:text-white active:scale-[0.99] min-h-[48px] dark:border-warm-sand dark:text-warm-sand dark:hover:bg-warm-sand dark:hover:text-nairobi-deep;
 }
 
 .card {
-  @apply rounded-xl bg-civic-white shadow-sm border border-stone-200 p-5 sm:p-6 transition-shadow dark:bg-white/5 dark:border-white/10;
+  @apply rounded-lg bg-civic-white shadow-sm border border-stone-200/90 p-5 sm:p-6 transition-shadow dark:bg-white/5 dark:border-white/10;
 }
 
 .input {
-  @apply w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-base min-h-[48px] transition-colors focus:border-civic-orange dark:border-white/20 dark:bg-white/5 dark:text-warm-sand;
+  @apply w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-base min-h-[48px] transition-colors focus:border-nairobi-deep dark:border-white/20 dark:bg-white/5 dark:text-warm-sand;
 }
 
 .label {

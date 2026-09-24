@@ -60,10 +60,12 @@ export function ResidentAssist() {
   }
 
   return (
-    <section className="card border-l-4 border-l-civic-orange">
-      <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "assist.heading")}</h2>
-      <p className="mt-2 text-sm leading-relaxed">{t(lang, "assist.intro")}</p>
-      <div className="mt-2 flex flex-wrap gap-2" aria-label={lang === "sw" ? "Maswali ya haraka" : "Quick questions"}>
+    <section className="card" aria-labelledby="resident-assist-heading">
+      <h2 id="resident-assist-heading" className="font-serif text-xl font-bold text-nairobi-deep dark:text-warm-sand">
+        {t(lang, "assist.heading")}
+      </h2>
+      <p className="mt-1 text-sm leading-relaxed text-muted-stone">{t(lang, "assist.intro")}</p>
+      <div className="mt-3 flex flex-wrap gap-2" aria-label={lang === "sw" ? "Maswali ya haraka" : "Quick questions"}>
         {suggestions.map((s) => (
           <button
             key={s}
@@ -73,7 +75,7 @@ export function ResidentAssist() {
               void submit(s);
             }}
             disabled={status === "loading"}
-            className="rounded-full border border-civic-orange/40 px-3 py-1.5 text-xs font-semibold text-civic-orange hover:bg-civic-orange/10 disabled:opacity-50 dark:text-warm-sand"
+            className="rounded-full border border-stone-200 bg-stone-100/70 px-3 py-1 text-xs font-medium text-stone-700 hover:border-stone-400 hover:bg-white disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-warm-sand"
           >
             {s}
           </button>

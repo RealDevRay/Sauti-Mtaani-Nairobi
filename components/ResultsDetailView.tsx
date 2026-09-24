@@ -79,30 +79,32 @@ export function ResultsDetailView({
 
   return (
     <>
-      <Link href="/results" className="text-sm font-semibold underline">
-        {t(lang, "results.backToAll")}
+      <Link href="/results" className="text-xs font-semibold uppercase tracking-wider text-muted-stone hover:text-nairobi-deep dark:hover:text-warm-sand">
+        ← {t(lang, "results.backToAll")}
       </Link>
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-extrabold text-nairobi-deep">{pollTitle(poll, lang)}</h1>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+          {pollTitle(poll, lang)}
+        </h1>
         {live && agg && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-orange/10 px-3 py-1 text-xs font-bold text-civic-orange" role="status">
-            <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulse rounded-full bg-civic-orange" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">
+            <span aria-hidden="true" className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-600" />
             {ageLabel(updatedAt, now, lang)}
           </span>
         )}
         {voted && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-nairobi-deep px-3 py-1 text-xs font-bold text-white">
+          <span className="inline-flex items-center gap-1 rounded-full bg-nairobi-deep px-2.5 py-0.5 text-xs font-medium text-white">
             <span aria-hidden="true">✓</span> {lang === "sw" ? "Ulishiriki" : "You voted"}
           </span>
         )}
       </div>
       {voted && nextPoll && (
-        <div className="flex flex-col gap-2 rounded-xl border border-civic-orange/30 bg-civic-orange/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-lg border border-stone-200 bg-stone-50/70 p-4 dark:border-white/10 dark:bg-white/5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-civic-orange">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-stone">
               {t(lang, "thanks.nextPollBadge")}
             </p>
-            <p className="font-semibold text-nairobi-deep dark:text-warm-sand">
+            <p className="font-serif font-bold text-nairobi-deep dark:text-warm-sand">
               {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
             </p>
           </div>

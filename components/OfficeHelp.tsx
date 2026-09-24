@@ -22,8 +22,8 @@ export function OfficeHelp() {
     : ["Bursaries and scholarships", "Women Economic Empowerment (WEE) groups", "Youth enterprise support", "Support for persons with disabilities", "Value addition and table banking"];
 
   return (
-    <section className="card border-l-4 border-l-office-orange" aria-label={sw ? "Bursari na msaada wa ofisi" : "Bursaries and office help"}>
-      <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">
+    <section className="card" aria-label={sw ? "Bursari na msaada wa ofisi" : "Bursaries and office help"}>
+      <h2 className="font-serif text-xl font-bold text-nairobi-deep dark:text-warm-sand">
         {sw ? "Bursari, ruzuku na kutembelea ofisi" : "Bursaries, grants and visiting the office"}
       </h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">

@@ -64,16 +64,12 @@ export function ThanksView({
   }
   return (
     <div className="card text-center" role="status">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-8 w-8">
-          <path
-            fillRule="evenodd"
-            d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-            clipRule="evenodd"
-          />
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg border-2 border-nairobi-deep/20 bg-nairobi-deep/5 text-nairobi-deep dark:border-white/20 dark:bg-white/10 dark:text-warm-sand">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7">
+          <polyline points="20 6 9 17 4 12" />
         </svg>
       </div>
-      <h1 className="mt-4 text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand">
+      <h1 className="mt-4 text-2xl font-serif sm:text-3xl text-nairobi-deep dark:text-warm-sand">
         {t(lang, "thanks.heading")}
       </h1>
       <p className="mt-2 text-sm text-muted-stone">{t(lang, "thanks.body")}</p>
@@ -81,13 +77,13 @@ export function ThanksView({
       {nextPoll ? (() => {
         const meta = getPollSnippet(nextPoll.id, lang);
         return (
-          <div className="mt-6 rounded-xl border-2 border-civic-orange/30 bg-gradient-to-br from-civic-orange/5 via-warm-sand/40 to-transparent p-5 text-left shadow-sm dark:border-civic-orange/40 dark:bg-white/5 sm:p-6">
+          <div className="mt-6 rounded-lg border border-stone-200 bg-warm-sand/30 p-5 text-left shadow-sm dark:border-white/10 dark:bg-white/5 sm:p-6">
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-civic-orange px-3 py-0.5 text-xs font-bold text-white shadow-sm">
+              <span className="rounded-full bg-nairobi-deep px-3 py-0.5 text-[11px] font-bold tracking-wider text-white">
                 {meta.badge}
               </span>
             </div>
-            <h2 className="mt-2.5 text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+            <h2 className="mt-2.5 text-lg font-serif font-bold text-nairobi-deep dark:text-warm-sand">
               {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-stone font-medium">
@@ -115,7 +111,7 @@ export function ThanksView({
           </div>
         );
       })() : (
-        <div className="mt-6 rounded-xl border border-stone-200 bg-warm-sand/50 p-5 text-center dark:border-white/10 dark:bg-white/5 sm:p-6">
+        <div className="mt-6 rounded-lg border border-stone-200 bg-warm-sand/30 p-5 text-center dark:border-white/10 dark:bg-white/5 sm:p-6">
           <p className="text-sm font-semibold text-nairobi-deep dark:text-warm-sand">
             {t(lang, "thanks.allDonePrompt")}
           </p>

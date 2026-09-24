@@ -12,17 +12,24 @@ const STEP_KEYS = ["home.step1", "home.step2", "home.step3", "home.step4"] as co
 export default function Home() {
   const [lang] = useLang();
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PollTicker />
-      <section className="card">
-        <h1 className="text-2xl font-extrabold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+
+      <section className="card p-6 sm:p-8">
+        <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-muted-stone dark:text-stone-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-civic-orange" aria-hidden="true" />
+          <span>Official Civic Consultation · County of Nairobi</span>
+        </div>
+        <h1 className="font-serif text-3xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-4xl">
           Your voice. Your ward. Your Nairobi.
         </h1>
-        <p className="mt-3 leading-relaxed">{t(lang, "home.heroBody")}</p>
-        <p className="mt-3 rounded-lg bg-warm-sand p-3 text-sm font-semibold dark:bg-white/10">
-          {noEffectNotice(lang)}
+        <p className="mt-3 text-base leading-relaxed text-stone-700 dark:text-stone-300">
+          {t(lang, "home.heroBody")}
         </p>
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-4 border-l-2 border-stone-300 pl-3 py-0.5 text-xs text-muted-stone dark:border-white/20">
+          {noEffectNotice(lang)}
+        </div>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link href="/polls/nairobi-woman-representative-2027-survey" className="btn-primary">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
               <path
@@ -42,28 +49,35 @@ export default function Home() {
         </div>
       </section>
 
-      <ResidentAssist />
-
-      <OfficeHelp />
-
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-5 sm:grid-cols-2">
         <div className="card">
-          <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "home.howItWorks")}</h2>
-          <ol className="mt-3 space-y-3 text-sm leading-relaxed">
+          <h2 className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+            {t(lang, "home.howItWorks")}
+          </h2>
+          <ol className="mt-3.5 space-y-3 text-sm leading-relaxed">
             {STEP_KEYS.map((key, i) => (
               <li key={key} className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-xs font-bold text-white dark:bg-civic-orange">
+                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-[11px] font-bold text-white dark:bg-stone-700">
                   {i + 1}
                 </span>
-                <span>{t(lang, key)}</span>
+                <span className="text-stone-700 dark:text-stone-300">{t(lang, key)}</span>
               </li>
             ))}
           </ol>
         </div>
-        <div className="card border-l-4 border-l-ngaaf-pink">
-          <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">NGAAF Nairobi County</h2>
-          <p className="mt-2 text-sm leading-relaxed">{t(lang, "home.ngaafBody")}</p>
-          <Link href="/polls" className="mt-3 inline-flex items-center gap-1 font-semibold text-ngaaf-pink underline">
+        <div className="card flex flex-col justify-between">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-pink-50 px-2.5 py-0.5 text-[11px] font-bold text-pink-700 dark:bg-pink-950/40 dark:text-pink-300">
+              National Government Affirmative Action Fund
+            </div>
+            <h2 className="mt-2 font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+              NGAAF Nairobi County
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+              {t(lang, "home.ngaafBody")}
+            </p>
+          </div>
+          <Link href="/polls" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-nairobi-deep underline hover:text-civic-orange dark:text-warm-sand dark:hover:text-civic-orange">
             {t(lang, "home.ngaafLink")}
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
               <path
@@ -76,13 +90,25 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="card">
-        <h2 className="font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "home.privacyHeading")}</h2>
-        <p className="mt-2 text-sm leading-relaxed">{t(lang, "home.privacyBody")}</p>
-        <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
-          <Link className="underline" href="/privacy">{t(lang, "home.privacyNotice")}</Link>
-          <Link className="underline" href="/methodology">{t(lang, "home.methodology")}</Link>
-          <Link className="underline" href="/delete-data">{t(lang, "home.deleteData")}</Link>
+      <OfficeHelp />
+
+      <ResidentAssist />
+
+      <section className="border-t border-stone-200/90 pt-6 dark:border-white/10">
+        <h2 className="font-serif text-base font-bold text-nairobi-deep dark:text-warm-sand">
+          {t(lang, "home.privacyHeading")}
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-muted-stone">{t(lang, "home.privacyBody")}</p>
+        <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-stone-700 dark:text-stone-300">
+          <Link className="underline hover:text-nairobi-deep dark:hover:text-warm-sand" href="/privacy">
+            {t(lang, "home.privacyNotice")}
+          </Link>
+          <Link className="underline hover:text-nairobi-deep dark:hover:text-warm-sand" href="/methodology">
+            {t(lang, "home.methodology")}
+          </Link>
+          <Link className="underline hover:text-nairobi-deep dark:hover:text-warm-sand" href="/delete-data">
+            {t(lang, "home.deleteData")}
+          </Link>
         </div>
       </section>
     </div>

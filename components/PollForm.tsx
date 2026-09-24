@@ -293,59 +293,60 @@ export function PollForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" noValidate={false}>
+    <form onSubmit={onSubmit} className="space-y-7" noValidate={false}>
       <LanguageToggle />
 
       {restored && !already && (
-        <p role="status" className="card border-l-4 border-l-civic-orange text-sm font-semibold">
+        <p role="status" className="rounded-lg border border-stone-300 bg-stone-50 p-3.5 text-sm font-semibold text-stone-800 dark:border-white/20 dark:bg-white/5 dark:text-warm-sand">
           {t(lang, "poll.draftRestored")}
         </p>
       )}
 
       {poll.intro && (
-        <div className="card border-l-4 border-l-ngaaf-pink text-sm leading-relaxed">{pollIntro(poll, lang)}</div>
+        <div className="rounded-lg border border-stone-200/90 bg-stone-50/80 p-4 text-sm leading-relaxed text-stone-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+          {pollIntro(poll, lang)}
+        </div>
       )}
 
-      <div className="card space-y-2" aria-labelledby="poll-progress-label">
-        <p id="poll-progress-label" className="text-sm font-semibold">
-          {t(lang, "poll.progressLabel")}
-        </p>
+      <div className="space-y-2 border-b border-stone-200/80 pb-4 dark:border-white/10" aria-labelledby="poll-progress-label">
+        <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-stone">
+          <span id="poll-progress-label">{t(lang, "poll.progressLabel")}</span>
+          <span aria-live="polite">
+            {t(lang, "poll.progress", { answered: progress.answered, total: progress.total })}
+            {progress.allRequiredAnswered ? ` — ${t(lang, "poll.progressComplete")}` : ""}
+          </span>
+        </div>
         <div
-          className="h-2 w-full overflow-hidden rounded-full bg-warm-sand dark:bg-white/10"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200/70 dark:bg-white/10"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={progress.total}
           aria-valuenow={progress.answered}
           aria-labelledby="poll-progress-label"
         >
-          <div className="h-2 rounded-full bg-civic-orange" style={{ width: `${progress.percent}%` }} />
+          <div className="h-1.5 rounded-full bg-nairobi-deep dark:bg-warm-sand transition-all" style={{ width: `${progress.percent}%` }} />
         </div>
-        <p aria-live="polite" className="text-sm text-muted-stone">
-          {t(lang, "poll.progress", { answered: progress.answered, total: progress.total })}
-          {progress.allRequiredAnswered ? ` — ${t(lang, "poll.progressComplete")}` : ""}
-        </p>
         {progress.requiredTotal < progress.total && (
-          <p className="text-sm text-muted-stone">{t(lang, "poll.optionalHint")}</p>
+          <p className="text-xs text-muted-stone">{t(lang, "poll.optionalHint")}</p>
         )}
       </div>
 
-
       {questions.map((q, qi) => (
-        <fieldset key={q.id} className="card">
+        <fieldset key={q.id} className="rounded-lg border border-stone-200/90 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 sm:p-6">
           <legend className="sr-only">
             {questionPrompt(q, lang)}
             {q.isRequired ? ` (${t(lang, "common.required")})` : ` (${t(lang, "common.optional")})`}
           </legend>
           <div aria-hidden="true">
-            <div className="flex items-start gap-2">
-              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-xs font-bold text-white">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-nairobi-deep text-[11px] font-bold text-white dark:bg-stone-700">
                 {qi + 1}
               </span>
-              <p className="min-w-0 flex-1 break-words font-bold leading-snug text-nairobi-deep dark:text-warm-sand">
+              <p className="min-w-0 flex-1 break-words font-serif text-lg font-bold leading-snug text-nairobi-deep dark:text-warm-sand">
                 {questionPrompt(q, lang)}
               </p>
             </div>
-            <p className="mt-1 pl-8 text-xs font-normal leading-snug text-muted-stone">
+            <p className="mt-1 pl-7 text-xs font-normal leading-snug text-muted-stone">
               {q.isRequired
                 ? `(${t(lang, "common.required")})`
                 : `(${t(lang, "common.optional")}) — ${t(lang, "common.optionalLong")}`}
@@ -354,22 +355,20 @@ export function PollForm({
 
           {(q.type === "single_choice" || q.type === "multi_choice") && (
             <div
-              className="mt-3 space-y-2"
+              className="mt-4 space-y-2.5"
               role={q.type === "single_choice" ? "radiogroup" : "group"}
               aria-label={questionPrompt(q, lang)}
             >
               {q.options.map((o) => {
                 const checked = (draft.choices[q.id] ?? []).includes(o.id);
-                // Registered candidates get their photo on the ballot; options
-                // without a registered file (every other poll) stay text-only.
-                // Looked up by the canonical DB label so the photo never
-                // depends on the display language.
                 const thumbSources = candidateImageSources(o.label);
                 return (
                   <label
                     key={o.id}
-                    className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border p-3 text-[15px] ${
-                      checked ? "border-civic-orange bg-civic-orange/5" : "border-stone-300"
+                    className={`relative flex min-h-[48px] cursor-pointer items-center gap-3.5 rounded-lg border px-4 py-3 text-[15px] transition-all ${
+                      checked
+                        ? "border-nairobi-deep bg-nairobi-deep/[0.04] shadow-sm ring-1 ring-nairobi-deep/15 dark:border-warm-sand dark:bg-white/10 dark:ring-white/20 font-medium text-nairobi-deep dark:text-warm-sand"
+                        : "border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/50 dark:border-white/10 dark:bg-transparent dark:hover:bg-white/5 text-charcoal dark:text-warm-sand"
                     }`}
                   >
                     <input
@@ -384,7 +383,6 @@ export function PollForm({
                             ? cur.filter((x) => x !== o.id)
                             : [...cur, o.id];
                           if (q.maxChoices && next.length > q.maxChoices) return cur;
-                          // "None of these" exclusivity
                           const isNone = (id: string) =>
                             q.options.find((x) => x.id === id)?.label.toLowerCase() === "none of these";
                           if (next.some(isNone) && next.length > 1) {
@@ -393,26 +391,26 @@ export function PollForm({
                           return next;
                         });
                       }}
-                      className="h-5 w-5 accent-[#EA580C]"
+                      className="h-4 w-4 accent-[#0A2342] dark:accent-[#F5F0E8]"
                     />
                     {thumbSources.length > 0 && (
                       <CandidateThumb label={o.label} sources={thumbSources} />
                     )}
-                    {optionLabel(o, lang)}
+                    <span className="flex-1">{optionLabel(o, lang)}</span>
                   </label>
                 );
               })}
               {q.maxChoices && (
-                <p className="text-sm text-muted-stone">{t(lang, "poll.selectUpTo", { n: q.maxChoices })}</p>
+                <p className="text-xs text-muted-stone">{t(lang, "poll.selectUpTo", { n: q.maxChoices })}</p>
               )}
               {q.allowOther && (
-                <div className="mt-2">
-                  <label htmlFor={`o-${q.id}`} className="label">
+                <div className="mt-3">
+                  <label htmlFor={`o-${q.id}`} className="label text-xs">
                     {lang === "sw" ? "Nyingine — tafadhali fafanua (si lazima)" : "Other — please specify (optional)"}
                   </label>
                   <input
                     id={`o-${q.id}`}
-                    className="input"
+                    className="input text-sm"
                     value={draft.others?.[q.id] ?? ""}
                     onChange={(e) => setOther(q.id, e.target.value)}
                     maxLength={200}
@@ -425,7 +423,7 @@ export function PollForm({
 
           {q.type === "star_rating" && (
             <div
-              className="mt-3 flex flex-wrap gap-3"
+              className="mt-3 flex flex-wrap gap-2.5"
               role="radiogroup"
               aria-label={t(lang, "poll.starRatingAria", { prompt: questionPrompt(q, lang) })}
             >
@@ -437,10 +435,10 @@ export function PollForm({
                   aria-checked={draft.ratings[q.id] === v}
                   aria-label={t(lang, "poll.starCount", { n: v })}
                   onClick={() => setRating(q.id, v)}
-                  className={`min-h-[48px] min-w-[48px] rounded-lg border text-xl ${
+                  className={`min-h-[46px] min-w-[46px] rounded-lg border text-xl transition-all ${
                     draft.ratings[q.id] && v <= draft.ratings[q.id]
-                      ? "border-office-orange bg-office-orange/10"
-                      : "border-stone-300"
+                      ? "border-nairobi-deep bg-nairobi-deep/10 text-nairobi-deep dark:border-warm-sand dark:bg-white/10 dark:text-warm-sand"
+                      : "border-stone-300 text-stone-400 hover:border-stone-400"
                   }`}
                 >
                   ★
@@ -450,7 +448,7 @@ export function PollForm({
           )}
 
           {q.type === "emoji_scale" && (
-            <div className="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label={questionPrompt(q, lang)}>
+            <div className="mt-3 flex flex-wrap gap-2.5" role="radiogroup" aria-label={questionPrompt(q, lang)}>
               {EMOJI.map((m) => {
                 const label = t(lang, m.key);
                 return (
@@ -462,16 +460,16 @@ export function PollForm({
                     aria-label={`${label} (${m.v} / 5)`}
                     title={label}
                     onClick={() => setRating(q.id, m.v)}
-                    className={`flex min-h-[64px] w-[76px] flex-col items-center justify-center gap-1 rounded-lg border p-2 ${
+                    className={`flex min-h-[62px] w-[74px] flex-col items-center justify-center gap-1 rounded-lg border p-2 transition-all ${
                       draft.ratings[q.id] === m.v
-                        ? "border-civic-orange bg-civic-orange/10"
-                        : "border-stone-300"
+                        ? "border-nairobi-deep bg-nairobi-deep/5 ring-1 ring-nairobi-deep/20 dark:border-warm-sand dark:bg-white/10"
+                        : "border-stone-200 bg-white hover:border-stone-300 dark:border-white/10 dark:bg-transparent"
                     }`}
                   >
-                    <span aria-hidden="true" className="text-2xl leading-none">
+                    <span aria-hidden="true" className="text-xl leading-none">
                       {m.e}
                     </span>
-                    <span className="block w-full text-center text-xs leading-tight text-muted-stone">
+                    <span className="block w-full text-center text-[11px] leading-tight text-muted-stone">
                       {label}
                     </span>
                   </button>

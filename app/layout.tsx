@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SlideshowBackground } from "@/components/SlideshowBackground";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AuthRedirectListener } from "@/components/AuthRedirectListener";
 
@@ -48,9 +47,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SiteHeader />
         <AuthRedirectListener />
-        {/* Programme slideshow behind every page (renders nothing until
-            authorized photos exist in lib/programme-gallery.ts). */}
-        <SlideshowBackground />
         <main id="main" className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6">
           {children}
         </main>

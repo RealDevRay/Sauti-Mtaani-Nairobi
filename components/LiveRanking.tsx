@@ -77,15 +77,15 @@ export function LiveRanking({
             : poll.status}
         </span>
         {live && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-civic-orange/10 px-3 py-1 text-xs font-bold text-civic-orange" role="status">
-            <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulse rounded-full bg-civic-orange" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">
+            <span aria-hidden="true" className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-600" />
             {lang === "sw" ? "Moja kwa moja" : "Live"}
           </span>
         )}
       </div>
 
       <div>
-        <h2 className="text-lg font-extrabold text-nairobi-deep dark:text-warm-sand">
+        <h2 className="font-serif text-xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand">
           {lang === "sw" ? "Viwango vya moja kwa moja" : "Live Rankings"}
         </h2>
         <p className="mt-1 text-xs text-muted-stone">
@@ -99,8 +99,8 @@ export function LiveRanking({
 
       {/* Live Social Proof Milestone Badge */}
       {activeConstituencies.length > 0 && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-950 dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-emerald-300">
-          <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
+        <div className="flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-emerald-300">
+          <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
             <span className="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative h-2 w-2 rounded-full bg-emerald-600" />
           </span>
@@ -120,22 +120,22 @@ export function LiveRanking({
       {/* Candidates always render — including before the first vote, so the
           ballot is visible immediately rather than an empty "no responses"
           placeholder. Votes stay 0 until residents vote. */}
-      <ol className="card divide-y divide-stone-100 dark:divide-white/10 !p-0">
+      <ol className="card divide-y divide-stone-100 dark:divide-white/10 !p-0 overflow-hidden">
         {rows.map((r, i) => (
-          <li key={r.key} className="flex items-center gap-3 p-3">
-            <span aria-hidden="true" className="w-6 shrink-0 text-center text-lg font-extrabold text-stone-300">
+          <li key={r.key} className="flex items-center gap-3 p-3.5">
+            <span aria-hidden="true" className="w-6 shrink-0 text-center font-mono text-base font-bold text-stone-400">
               {i + 1}
             </span>
             <CandidateThumb label={r.label} sources={candidateImageSources(r.label)} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-nairobi-deep dark:text-warm-sand">{r.label}</p>
               <div
-                className="mt-1 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10"
+                className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-white/10"
                 role="img"
                 aria-label={`${r.label}: ${r.votes} votes, ${formatShare(r.share)}`}
               >
                 <div
-                  className="h-full rounded-full bg-office-orange transition-[width]"
+                  className="h-full rounded-full bg-nairobi-deep transition-[width] dark:bg-warm-sand"
                   style={{ width: `${r.barPct}%` }}
                 />
               </div>
@@ -143,7 +143,7 @@ export function LiveRanking({
                 {r.votes} {r.votes === 1 ? (lang === "sw" ? "kura" : "vote") : lang === "sw" ? "kura" : "votes"}
               </p>
             </div>
-            <span className="shrink-0 text-sm font-extrabold text-office-orange">{formatShare(r.share)}</span>
+            <span className="shrink-0 font-mono text-sm font-bold text-nairobi-deep dark:text-warm-sand">{formatShare(r.share)}</span>
           </li>
         ))}
       </ol>
@@ -155,9 +155,9 @@ export function LiveRanking({
           { v: "0", en: "Rejected ballots", sw: "Kura zilizokataliwa" },
           { v: total > 0 ? "100%" : "—", en: "Turnout", sw: "Mahudhurio" },
         ].map((s) => (
-          <div key={s.en} className="rounded-xl bg-stone-50 p-3 text-center dark:bg-white/5">
-            <p className="text-xl font-extrabold text-nairobi-deep dark:text-warm-sand">{s.v}</p>
-            <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-stone">
+          <div key={s.en} className="rounded-lg border border-stone-200/90 bg-white p-3.5 text-center shadow-sm dark:border-white/10 dark:bg-white/5">
+            <p className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand">{s.v}</p>
+            <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-stone">
               {lang === "sw" ? s.sw : s.en}
             </p>
           </div>

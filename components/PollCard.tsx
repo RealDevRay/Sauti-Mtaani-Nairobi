@@ -22,26 +22,28 @@ export function PollCard({ poll }: { poll: Poll }) {
     poll.status === "live" ? "pollcard.statusLive" : poll.status === "closed" ? "pollcard.statusClosed" : "pollcard.statusDraft";
   return (
     <article
-      className={`card transition-shadow hover:shadow-md ${isNgaaf ? "border-l-4 border-l-ngaaf-pink" : "border-l-4 border-l-civic-orange"}`}
+      className="card transition-all hover:border-stone-300 hover:shadow-md dark:hover:border-white/20"
     >
-      {isNgaaf && (
-        <p className="mb-2 inline-block rounded-full bg-ngaaf-pink/10 px-3 py-1 text-xs font-bold text-ngaaf-pink">
-          {lang === "sw" ? "NGAAF Kaunti ya Nairobi" : "NGAAF Nairobi County"}
-        </p>
-      )}
-      {poll.isPerennial && (
-        <p className="mb-2 inline-block rounded-full bg-civic-orange/10 px-3 py-1 text-xs font-bold text-civic-orange">
-          {t(lang, "pollcard.openAllYear")}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-bold text-nairobi-deep dark:text-warm-sand">{pollTitle(poll, lang)}</h2>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        {isNgaaf && (
+          <span className="rounded-full border border-pink-200 bg-pink-50 px-2.5 py-0.5 text-[11px] font-bold text-pink-700 dark:border-pink-800 dark:bg-pink-950/40 dark:text-pink-300">
+            {lang === "sw" ? "NGAAF Kaunti ya Nairobi" : "NGAAF Nairobi County"}
+          </span>
+        )}
+        {poll.isPerennial && (
+          <span className="rounded-full border border-stone-200 bg-stone-100 px-2.5 py-0.5 text-[11px] font-bold text-stone-700 dark:border-white/15 dark:bg-white/10 dark:text-warm-sand">
+            {t(lang, "pollcard.openAllYear")}
+          </span>
+        )}
         {done && (
-          <span className="rounded-full bg-civic-orange/10 px-2.5 py-0.5 text-xs font-bold text-civic-orange">
-            {t(lang, "pollcard.done")}
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+            ✓ {t(lang, "pollcard.done")}
           </span>
         )}
       </div>
+      <h2 className="font-serif text-xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand">
+        {pollTitle(poll, lang)}
+      </h2>
       <p className="mt-1 text-sm text-muted-stone">{pollDescription(poll, lang)}</p>
       <p className="mt-1 text-sm text-muted-stone">
         {t(

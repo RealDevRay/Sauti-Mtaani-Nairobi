@@ -8,7 +8,7 @@ interface TickerItem {
   id: string;
   badgeEn: string;
   badgeSw: string;
-  badgeColor: "orange" | "green" | "pink" | "purple";
+  badgeType: "live" | "ngaaf" | "policy" | "parliament";
   titleEn: string;
   titleSw: string;
   subtextEn: string;
@@ -19,9 +19,9 @@ interface TickerItem {
 const TICKER_ITEMS: TickerItem[] = [
   {
     id: "flagship-2027",
-    badgeEn: "🔥 HIGH PROFILE",
-    badgeSw: "🔥 MAONI MAARUFU",
-    badgeColor: "orange",
+    badgeEn: "LIVE BALLOT",
+    badgeSw: "KURA YA SASA",
+    badgeType: "live",
     titleEn: "Nairobi Woman Rep 2027 Survey",
     titleSw: "Utafiti wa Mwakilishi wa Wanawake 2027",
     subtextEn: "Live candidate rankings across 17 constituencies · Esther Passaris leading",
@@ -30,9 +30,9 @@ const TICKER_ITEMS: TickerItem[] = [
   },
   {
     id: "ngaaf-empowerment",
-    badgeEn: "✨ NEW NGAAF POLL",
-    badgeSw: "✨ KURA MPYA YA NGAAF",
-    badgeColor: "pink",
+    badgeEn: "NGAAF PRIORITY",
+    badgeSw: "KIPAUMBELE CHA NGAAF",
+    badgeType: "ngaaf",
     titleEn: "NGAAF Economic Empowerment: Equipment vs Grants",
     titleSw: "Uwezeshaji wa Kiuchumi: Vifaa dhidi ya Ruzuku",
     subtextEn: "Tell the Office what form of group support creates sustainable jobs",
@@ -41,9 +41,9 @@ const TICKER_ITEMS: TickerItem[] = [
   },
   {
     id: "period-poverty",
-    badgeEn: "✨ NEW POLL",
-    badgeSw: "✨ KURA MPYA",
-    badgeColor: "purple",
+    badgeEn: "PUBLIC EDUCATION",
+    badgeSw: "ELIMU YA UMMA",
+    badgeType: "policy",
     titleEn: "Sanitary Towels in Nairobi Public Schools",
     titleSw: "Ugawaji wa Taulo za Usafi Shuleni Nairobi",
     subtextEn: "Are free government sanitary towels reaching girls in your ward's schools?",
@@ -52,9 +52,9 @@ const TICKER_ITEMS: TickerItem[] = [
   },
   {
     id: "gbv-support",
-    badgeEn: "✨ NEW NGAAF POLL",
-    badgeSw: "✨ KURA MPYA YA NGAAF",
-    badgeColor: "green",
+    badgeEn: "COMMUNITY WELFARE",
+    badgeSw: "USTAWI WA JAMII",
+    badgeType: "ngaaf",
     titleEn: "Tackling GBV: Where Should Resources Go?",
     titleSw: "Kupambana na GBV: Rasilimali Zipelekwe Wapi?",
     subtextEn: "Directing affirmative action kitty to safe shelters, counseling, and justice",
@@ -63,9 +63,9 @@ const TICKER_ITEMS: TickerItem[] = [
   },
   {
     id: "parliamentary-advocacy",
-    badgeEn: "✨ NEW POLL",
-    badgeSw: "✨ KURA MPYA",
-    badgeColor: "orange",
+    badgeEn: "PARLIAMENT",
+    badgeSw: "BUNGE",
+    badgeType: "parliament",
     titleEn: "National Assembly Priorities for Nairobi",
     titleSw: "Vipaumbele vya Bunge kwa Kaunti ya Nairobi",
     subtextEn: "What legislative bills should Mhe. Passaris champion in Parliament?",
@@ -91,11 +91,11 @@ export function PollTicker() {
   const isSw = lang === "sw";
 
   const badgeStyles = {
-    orange: "bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30",
-    green: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
-    pink: "bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/30",
-    purple: "bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/30",
-  }[current.badgeColor];
+    live: "bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
+    ngaaf: "bg-pink-50 text-pink-800 border-pink-200 dark:bg-pink-950/50 dark:text-pink-300 dark:border-pink-800",
+    policy: "bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800",
+    parliament: "bg-stone-100 text-stone-800 border-stone-300 dark:bg-white/10 dark:text-warm-sand dark:border-white/20",
+  }[current.badgeType];
 
   return (
     <div
@@ -103,7 +103,7 @@ export function PollTicker() {
       aria-label="High profile and new polls ticker"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative overflow-hidden rounded-xl border border-nairobi-deep/15 bg-white p-3.5 shadow-sm transition-colors dark:border-white/10 dark:bg-nairobi-deep/70 sm:p-4"
+      className="relative overflow-hidden rounded-lg border border-stone-200/90 bg-white p-3 shadow-sm transition-colors dark:border-white/10 dark:bg-white/5 sm:p-3.5"
     >
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         {/* Left: Indicator & Content */}
@@ -145,8 +145,8 @@ export function PollTicker() {
                 aria-label={`Go to slide ${i + 1}`}
                 className={`h-1.5 transition-all rounded-full ${
                   i === index
-                    ? "w-5 bg-civic-orange"
-                    : "w-1.5 bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500"
+                    ? "w-4 bg-nairobi-deep dark:bg-warm-sand"
+                    : "w-1.5 bg-stone-300 hover:bg-stone-400 dark:bg-stone-600 dark:hover:bg-stone-500"
                 }`}
               />
             ))}
@@ -154,7 +154,7 @@ export function PollTicker() {
 
           <Link
             href={current.href}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-nairobi-deep/10 px-3 py-1 text-xs font-bold text-nairobi-deep transition-colors hover:bg-civic-orange hover:text-white dark:bg-white/10 dark:text-warm-sand dark:hover:bg-civic-orange dark:hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-nairobi-deep px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-civic-orange dark:bg-white/10 dark:text-warm-sand dark:hover:bg-civic-orange dark:hover:text-white"
           >
             <span>{isSw ? "Piga Kura" : "Vote Now"}</span>
             <svg

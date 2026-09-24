@@ -25,6 +25,15 @@ const config: Config = {
         "ngaaf-pink": "#ED177F",
       },
       fontFamily: {
+        serif: [
+          "Charter",
+          "Bitstream Charter",
+          "Sitka Text",
+          "Cambria",
+          "Georgia",
+          "Times New Roman",
+          "serif",
+        ],
         sans: [
           "system-ui",
           "-apple-system",
