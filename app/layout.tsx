@@ -10,16 +10,16 @@ const SITE_DESCRIPTION =
   "Official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County). Share your priorities on representation, NGAAF programmes and ward needs.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sautimtaani.site"),
+  metadataBase: new URL("https://www.sautimtaani.site"),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   alternates: {
-    canonical: "https://sautimtaani.site",
+    canonical: "https://www.sautimtaani.site",
   },
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    url: "https://sautimtaani.site",
+    url: "https://www.sautimtaani.site",
     type: "website",
     locale: "en_KE",
     siteName: "Sauti Mtaani Nairobi",
