@@ -30,8 +30,27 @@ const modelOutputSchema = z.object({
   wardLine: z.string().max(400).optional().default(""),
 });
 
-function fmtCount(n: number | null): string {
-  return n === null ? "hidden for privacy" : String(n);
+function fmtCount(n: number | null, lang: ExplainerLang): string {
+  return n === null
+    ? lang === "sw"
+      ? "imefichwa kwa faragha"
+      : "hidden for privacy"
+    : String(n);
+}
+
+function explainerStyleRules(lang: ExplainerLang): string {
+  if (lang === "sw") {
+    return [
+      "Andika summary na wardLine zote kwa Kiswahili sanifu pekee — hakuna sentensi za Kiingereza.",
+      "Taja wazi mchachu anayeongoza kwa majina, idadi halisi ya kura, na asilimia ikiwa inapatikana.",
+      "Usitumie maneno generali kama 'watu wengi' bila kutaja takwimu.",
+    ].join(" ");
+  }
+  return [
+    "Write summary and wardLine in English only.",
+    "Name the leader with exact vote counts and percentages from the data.",
+    "Do not use vague phrases like 'many people' without citing the numbers.",
+  ].join(" ");
 }
 
 export function buildExplainerPrompt(input: ExplainerInput): { system: string; user: string } {
@@ -42,8 +61,8 @@ export function buildExplainerPrompt(input: ExplainerInput): { system: string; u
     "never claim the poll is scientific or representative, always note the sample is self-selected,",
     "never declare an option with 0 votes or an option that is hidden as the winner or most picked,",
     "if an option has the most votes, accurately state it leads; if no votes are recorded, state that clearly,",
-    "keep the summary to 2-3 short sentences, and reply in " +
-      (input.lang === "sw" ? "Kiswahili" : "English") + ".",
+    "keep the summary to 2-3 short sentences.",
+    explainerStyleRules(input.lang),
     'Reply with JSON only, exactly: {"summary":"<text>","wardLine":"<optional one line>"}',
   ].join(" ");
   const lines: string[] = [
@@ -52,15 +71,15 @@ export function buildExplainerPrompt(input: ExplainerInput): { system: string; u
   ];
   for (const q of input.choices) {
     lines.push(`QUESTION: ${q.prompt}`);
-    for (const o of q.options) lines.push(`- ${o.label}: ${fmtCount(o.count)}`);
+    for (const o of q.options) lines.push(`- ${o.label}: ${fmtCount(o.count, input.lang)}`);
   }
   for (const q of input.ratings) {
     lines.push(`QUESTION: ${q.prompt}`);
-    for (const r of q.values) lines.push(`- rating ${r.value}: ${fmtCount(r.count)}`);
+    for (const r of q.values) lines.push(`- rating ${r.value}: ${fmtCount(r.count, input.lang)}`);
   }
   if (input.themes.length > 0) {
     lines.push("REVIEWED THEMES:");
-    for (const t of input.themes) lines.push(`- ${t.displayName}: ${fmtCount(t.count)}`);
+    for (const t of input.themes) lines.push(`- ${t.displayName}: ${fmtCount(t.count, input.lang)}`);
   }
   if (input.wardName) lines.push(`READER'S WARD (for one optional relevant line only): ${input.wardName}${input.constituency ? `, ${input.constituency}` : ""}`);
   lines.push("", "Return the JSON object now.");

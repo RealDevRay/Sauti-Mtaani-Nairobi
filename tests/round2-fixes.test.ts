@@ -159,6 +159,12 @@ describe("results explainer (aggregate-only)", () => {
     expect(user).toContain("hidden for privacy");
   });
 
+  it("Kiswahili explainer prompt requires Swahili-only output", () => {
+    const { system } = buildExplainerPrompt({ ...input, lang: "sw" });
+    expect(system).toMatch(/Kiswahili/i);
+    expect(system).toMatch(/Kiingereza/i);
+  });
+
   it("fallback accurately identifies leader and does not declare 0-vote options as winners", () => {
     const passarisLeading = {
       pollTitle: "Nairobi Woman Rep 2027",

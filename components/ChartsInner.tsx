@@ -16,7 +16,7 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
   const pct = (n: number | null): string | null =>
     n === null || total <= 0 ? null : `${Math.round((n / total) * 100)}%`;
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 max-w-full space-y-5">
       {poll.questions.map((q) => {
         const prompt = questionPrompt(q, lang);
         if (q.type === "single_choice" || q.type === "multi_choice") {
@@ -57,9 +57,9 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
                 <p className="mt-2 text-sm text-muted-stone">{t(lang, "charts.notEnoughResponses")}</p>
               ) : (
                 <>
-                  <div className="mt-3 h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={data} layout="vertical" margin={{ left: 90, right: 16 }}>
+                  <div className="mt-3 h-64 min-w-0 max-w-full overflow-x-auto">
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                      <BarChart data={data} layout="vertical" margin={{ left: 72, right: 12 }}>
                         <XAxis type="number" allowDecimals={false} />
                         <YAxis type="category" dataKey="name" width={90} tick={{ fontSize: 11 }} />
                         <Tooltip />
@@ -117,8 +117,8 @@ export function ChartsInner({ poll, aggregate }: { poll: Poll; aggregate: PollAg
                 <p className="mt-2 text-sm text-muted-stone">{t(lang, "charts.notEnoughResponses")}</p>
               ) : (
                 <>
-              <div className="mt-3 h-56">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="mt-3 h-56 min-w-0 max-w-full overflow-x-auto">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <BarChart data={data}>
                     <XAxis dataKey="name" />
                     <YAxis allowDecimals={false} />

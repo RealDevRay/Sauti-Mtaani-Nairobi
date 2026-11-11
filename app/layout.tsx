@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SiteHeader />
         <AuthRedirectListener />
-        <main id="main" className="mx-auto w-full max-w-4xl px-4 pb-24 pt-6 sm:px-6">
+        <main id="main" className="mx-auto w-full min-w-0 max-w-4xl overflow-x-clip px-4 pb-24 pt-6 sm:px-6">
           {children}
         </main>
         <SiteFooter />

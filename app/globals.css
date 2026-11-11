@@ -17,8 +17,24 @@
   }
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
-  @apply overflow-x-hidden bg-warm-sand text-charcoal antialiased dark:bg-charcoal dark:text-warm-sand;
+  @apply bg-warm-sand text-charcoal antialiased dark:bg-charcoal dark:text-warm-sand;
+}
+
+/* Fixed FAB: portal + class avoids drift when charts widen the page after hydration. */
+.smn-whatsapp-fab {
+  position: fixed;
+  z-index: 9999;
+  inset: auto;
+  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  right: max(1.25rem, env(safe-area-inset-right, 0px));
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0;
 }
 
 :focus-visible {
