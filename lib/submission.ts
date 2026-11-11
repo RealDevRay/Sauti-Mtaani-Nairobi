@@ -6,7 +6,8 @@ import {
   normalizeBrowserSignal,
   type BrowserSignal,
 } from "./anti-abuse";
-import { submissionSchema } from "./validation";
+import { submissionBodySchema } from "./validation";
+import { getValidatedVoterUuidFromCookies } from "./voter";
 import { writeAudit } from "./staff";
 
 export type SubmissionResult =
@@ -32,11 +33,16 @@ export async function submitPollAtomic(
   input: unknown,
   ctx: Ctx
 ): Promise<SubmissionResult> {
-  const parsed = submissionSchema.safeParse(input);
+  const voterUuid = getValidatedVoterUuidFromCookies();
+  if (!voterUuid) {
+    return { ok: false, code: "unregistered", message: "Please register before voting." };
+  }
+
+  const parsed = submissionBodySchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, code: "invalid", message: "Invalid submission." };
   }
-  const { pollId, voterUuid, browserSignal, answers } = parsed.data;
+  const { pollId, browserSignal, answers } = parsed.data;
 
   // Validate browser signal shape strictly (malformed -> invalid, never stored raw)
   const normSignalCheck = normalizeBrowserSignal(browserSignal);

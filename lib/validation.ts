@@ -45,9 +45,9 @@ const textAnswer = z
 
 export const answerSchema = z.union([choiceAnswer, ratingAnswer, textAnswer]);
 
-export const submissionSchema = z.object({
+/** Public submission body — identity comes from the HttpOnly voter cookie only. */
+export const submissionBodySchema = z.object({
   pollId: z.string().uuid(),
-  voterUuid: z.string().uuid(),
   // Coarse, privacy-limited browser signal components (never raw fingerprinting).
   browserSignal: z.object({
     uaFamily: z.string().max(40),
@@ -56,7 +56,11 @@ export const submissionSchema = z.object({
     language: z.string().max(20),
   }),
   answers: z.array(answerSchema).min(1).max(50),
-});
+  receiptExists: z.boolean().optional(),
+}).strict();
+
+/** @deprecated Use submissionBodySchema; voter id is server-bound. */
+export const submissionSchema = submissionBodySchema;
 
 export type SubmissionInput = z.infer<typeof submissionSchema>;
 
@@ -140,6 +144,5 @@ export const pollCreateWithQuestionsSchema = pollCreateSchema
 export type AuthoringQuestionInput = z.infer<typeof authoringQuestionSchema>;
 
 export const deletionRequestSchema = z.object({
-  voterUuid: z.string().uuid(),
   reason: z.string().max(500).optional().default(""),
 });

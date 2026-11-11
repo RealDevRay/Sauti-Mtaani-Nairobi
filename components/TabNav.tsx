@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useLang } from "@/lib/use-lang";
+import { t } from "@/lib/i18n";
 
 export interface TabItem {
   href: string;
@@ -46,6 +47,7 @@ export function TabNav({
       aria-label={ariaLabel}
       className="tab-scroll inline-flex max-w-full items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/10"
     >
+      <span className="sr-only">{t(lang, "nav.scrollHint")}</span>
       {items.map((item) => {
         const active = isActive(item.href, pathname);
         const displayLabel = lang === "sw" ? (item.labelSw ?? item.label) : item.label;

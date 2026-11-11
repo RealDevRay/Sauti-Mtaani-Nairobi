@@ -42,18 +42,24 @@ export function PollDetailView({
       setChecking(false);
       return;
     }
-    try {
-      const voter = localStorage.getItem("smn_voter");
-      if (!voter) {
-        const consent = localStorage.getItem("smn_consent_v1");
-        const target = consent
-          ? `/register?next=${encodeURIComponent(`/polls/${slugRef}`)}`
-          : `/consent?next=${encodeURIComponent(`/polls/${slugRef}`)}`;
-        router.replace(target);
-        return;
+    (async () => {
+      try {
+        const res = await fetch("/api/voter/status", { credentials: "same-origin" });
+        const data = (await res.json()) as { phase?: string };
+        const nextPath = `/polls/${slugRef}`;
+        if (data.phase === "none") {
+          router.replace(`/consent?next=${encodeURIComponent(nextPath)}`);
+          return;
+        }
+        if (data.phase === "consented") {
+          router.replace(`/register?next=${encodeURIComponent(nextPath)}`);
+          return;
+        }
+      } catch {
+        /* network — show poll; server will reject vote if unregistered */
       }
-    } catch { /* storage unavailable — fall through to the poll */ }
-    setChecking(false);
+      setChecking(false);
+    })();
   }, [slugRef, router, hasReceipt]);
 
   if (checking) {

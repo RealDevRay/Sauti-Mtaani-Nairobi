@@ -19,15 +19,16 @@ export default function DeleteDataPage() {
     }
     setBusy(true);
     try {
-      const voterUuid = localStorage.getItem("smn_voter");
-      if (!voterUuid) {
-        setError("No local participation record found on this browser.");
+      const statusRes = await fetch("/api/voter/status", { credentials: "same-origin" });
+      const status = (await statusRes.json()) as { phase?: string };
+      if (status.phase !== "registered") {
+        setError("Please complete consent and registration on this browser before requesting deletion.");
         return;
       }
       const res = await fetch("/api/deletion-requests", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ voterUuid, reason }),
+        body: JSON.stringify({ reason }),
       });
       if (!res.ok) throw new Error();
       setDone(true);

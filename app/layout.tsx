@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AuthRedirectListener } from "@/components/AuthRedirectListener";
+import { resolveLang, LANG_COOKIE } from "@/lib/lang-cookie";
+import { t } from "@/lib/i18n";
 
 const SITE_TITLE = "Sauti Mtaani Nairobi — Your voice. Your ward. Your Nairobi.";
 const SITE_DESCRIPTION =
@@ -36,18 +39,19 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = resolveLang(cookies().get(LANG_COOKIE)?.value);
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-white focus:px-4 focus:py-2 focus:rounded"
+          className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:top-2 focus:left-2 focus:bg-white focus:px-4 focus:py-2 focus:rounded focus:text-nairobi-deep dark:focus:bg-charcoal dark:focus:text-warm-sand"
         >
-          Skip to main content
+          {t(lang, "a11y.skipToMain")}
         </a>
         <SiteHeader />
         <AuthRedirectListener />
-        <main id="main" className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6">
+        <main id="main" className="mx-auto w-full max-w-4xl px-4 pb-24 pt-6 sm:px-6">
           {children}
         </main>
         <SiteFooter />

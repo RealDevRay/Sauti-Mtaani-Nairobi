@@ -27,6 +27,8 @@ export function isLang(value: unknown): value is Lang {
 const STRINGS: Record<string, { en: string; sw: string }> = {
   // --- shared ---
   "common.language": { en: "Language", sw: "Lugha" },
+  "a11y.skipToMain": { en: "Skip to main content", sw: "Nenda moja kwa moja hadi maudhui" },
+  "nav.scrollHint": { en: "More tabs — scroll sideways", sw: "Vichupo vingine — telezesha upande" },
   "common.optional": { en: "optional", sw: "si lazima" },
   "common.required": { en: "required", sw: "lazima" },
   "common.optionalLong": {

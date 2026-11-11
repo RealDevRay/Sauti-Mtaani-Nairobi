@@ -20,6 +20,7 @@ import { LanguageToggle } from "./LanguageToggle";
 import { CandidateThumb } from "./CandidateThumb";
 import { Spinner } from "./Spinner";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/flow";
+import { handleRadioGroupKeyDown } from "@/lib/radio-roving";
 
 const EMOJI = [
   { v: 1, e: "😞", key: "poll.emojiVeryDissatisfied" },
@@ -144,14 +145,6 @@ export function PollForm({
     }
     setSubmitting(true);
     try {
-      const voterUuid = localStorage.getItem("smn_voter") ?? "";
-      if (!voterUuid) {
-        // No identifier yet: keep the answers and continue to consent, then
-        // registration, then straight back here (via ?next=).
-        saveDraft(poll.id, draft);
-        router.push(`/consent?next=${encodeURIComponent(`/polls/${slugRef}`)}`);
-        return;
-      }
       const signal = {
         uaFamily: uaFamilyOf(navigator.userAgent),
         screenClass: screenClassOf(window.innerWidth),
@@ -163,7 +156,6 @@ export function PollForm({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           pollId: poll.id,
-          voterUuid,
           browserSignal: signal,
           answers: buildAnswers(questions, draft),
           receiptExists: Boolean(localStorage.getItem(receiptKey(poll.id))),
@@ -426,6 +418,9 @@ export function PollForm({
               className="mt-3 flex flex-wrap gap-2.5"
               role="radiogroup"
               aria-label={t(lang, "poll.starRatingAria", { prompt: questionPrompt(q, lang) })}
+              onKeyDown={(e) =>
+                handleRadioGroupKeyDown(e, [1, 2, 3, 4, 5], draft.ratings[q.id], (v) => setRating(q.id, v))
+              }
             >
               {[1, 2, 3, 4, 5].map((v) => (
                 <button
@@ -435,6 +430,7 @@ export function PollForm({
                   aria-checked={draft.ratings[q.id] === v}
                   aria-label={t(lang, "poll.starCount", { n: v })}
                   onClick={() => setRating(q.id, v)}
+                  tabIndex={draft.ratings[q.id] === v || (draft.ratings[q.id] === undefined && v === 1) ? 0 : -1}
                   className={`min-h-[46px] min-w-[46px] rounded-lg border text-xl transition-all ${
                     draft.ratings[q.id] && v <= draft.ratings[q.id]
                       ? "border-nairobi-deep bg-nairobi-deep/10 text-nairobi-deep dark:border-warm-sand dark:bg-white/10 dark:text-warm-sand"
@@ -448,7 +444,19 @@ export function PollForm({
           )}
 
           {q.type === "emoji_scale" && (
-            <div className="mt-3 flex flex-wrap gap-2.5" role="radiogroup" aria-label={questionPrompt(q, lang)}>
+            <div
+              className="mt-3 flex flex-wrap gap-2.5"
+              role="radiogroup"
+              aria-label={questionPrompt(q, lang)}
+              onKeyDown={(e) =>
+                handleRadioGroupKeyDown(
+                  e,
+                  EMOJI.map((m) => m.v),
+                  draft.ratings[q.id],
+                  (v) => setRating(q.id, v)
+                )
+              }
+            >
               {EMOJI.map((m) => {
                 const label = t(lang, m.key);
                 return (
@@ -460,6 +468,11 @@ export function PollForm({
                     aria-label={`${label} (${m.v} / 5)`}
                     title={label}
                     onClick={() => setRating(q.id, m.v)}
+                    tabIndex={
+                      draft.ratings[q.id] === m.v || (draft.ratings[q.id] === undefined && m.v === EMOJI[0]!.v)
+                        ? 0
+                        : -1
+                    }
                     className={`flex min-h-[62px] w-[74px] flex-col items-center justify-center gap-1 rounded-lg border p-2 transition-all ${
                       draft.ratings[q.id] === m.v
                         ? "border-nairobi-deep bg-nairobi-deep/5 ring-1 ring-nairobi-deep/20 dark:border-warm-sand dark:bg-white/10"

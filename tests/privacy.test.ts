@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { suppressSmallCell } from "../lib/aggregates";
-import { submissionSchema, registrationSchema } from "../lib/validation";
+import { submissionBodySchema, registrationSchema } from "../lib/validation";
 import { assertExportSafe, assertExportSafeDto, buildPublicExport, toCsv } from "../lib/exports";
 
 describe("small-cell suppression boundary (spec §15)", () => {
@@ -18,22 +18,29 @@ describe("small-cell suppression boundary (spec §15)", () => {
 describe("submission validation", () => {
   const base = {
     pollId: "11111111-1111-4111-8111-111111111111",
-    voterUuid: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
     browserSignal: { uaFamily: "chrome", screenClass: "small", timezone: "Africa/Nairobi", language: "en" },
   };
   it("rejects malformed browser signal (never stored raw)", () => {
-    const r = submissionSchema.safeParse({ ...base, browserSignal: { uaFamily: "x".repeat(500), screenClass: "huge", timezone: "t", language: "en" }, answers: [] });
+    const r = submissionBodySchema.safeParse({ ...base, browserSignal: { uaFamily: "x".repeat(500), screenClass: "huge", timezone: "t", language: "en" }, answers: [] });
     expect(r.success).toBe(false);
   });
   it("rejects forged question ids only at service layer — schema accepts shape", () => {
-    const r = submissionSchema.safeParse({
+    const r = submissionBodySchema.safeParse({
       ...base,
       answers: [{ questionId: "00000000-0000-4000-8000-000000000000", ratingValue: 3 }],
     });
     expect(r.success).toBe(true); // shape ok; unknown question rejected by submitPollAtomic against DB
   });
+  it("does not accept voterUuid in the public body", () => {
+    const r = submissionBodySchema.safeParse({
+      ...base,
+      voterUuid: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+      answers: [{ questionId: "a0000000-0000-4000-8000-000000000003", ratingValue: 3 }],
+    });
+    expect(r.success).toBe(false);
+  });
   it("enforces 500-char open-text limit", () => {
-    const r = submissionSchema.safeParse({
+    const r = submissionBodySchema.safeParse({
       ...base,
       answers: [{ questionId: "a0000000-0000-4000-8000-000000000003", textValue: "x".repeat(501) }],
     });

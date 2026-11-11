@@ -38,12 +38,20 @@ body {
 
 .tab-scroll {
   overflow-x: auto;
-  scrollbar-width: none;
   scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  mask-image: linear-gradient(to right, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 92%, transparent 100%);
 }
 
 .tab-scroll::-webkit-scrollbar {
-  display: none;
+  height: 4px;
+}
+
+.tab-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

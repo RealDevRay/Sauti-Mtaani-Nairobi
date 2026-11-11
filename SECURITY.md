@@ -39,5 +39,5 @@
 
 ## Limitations (must review)
 - Digests mitigate but cannot guarantee one-human-one-vote; shared devices/networks create ambiguity by design.
-- Requires Supabase + Netlify credentials for production enforcement; local preview uses safe fallbacks.
+- Requires Supabase + Vercel credentials for production enforcement; local preview uses safe fallbacks.
 - Needs legal/privacy review of consent text and ODPC registration number before launch.

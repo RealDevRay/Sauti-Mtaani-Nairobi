@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { DEFAULT_LANG, isLang, type Lang } from "./i18n";
+import { readLangCookieFromDocument, writeLangCookie } from "./lang-cookie";
 
 const STORAGE_KEY = "smn_lang";
 const listeners = new Set<() => void>();
@@ -18,7 +19,10 @@ function subscribe(cb: () => void) {
 function getSnapshot(): Lang {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return isLang(raw) ? raw : DEFAULT_LANG;
+    if (isLang(raw)) return raw;
+    const fromCookie = readLangCookieFromDocument();
+    if (fromCookie) return fromCookie;
+    return DEFAULT_LANG;
   } catch {
     return DEFAULT_LANG;
   }
@@ -35,6 +39,7 @@ export function setLang(lang: Lang) {
   } catch {
     // Private-mode storage failure: keep the in-memory default.
   }
+  writeLangCookie(lang);
   listeners.forEach((cb) => cb());
 }
 

@@ -51,12 +51,11 @@ function RegisterForm() {
           firstName: firstName.trim() || undefined,
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { message?: string; voterUuid?: string };
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
       if (!res.ok) {
         setError(data.message ?? "Could not save registration. Please try again.");
         return;
       }
-      if (data.voterUuid) localStorage.setItem("smn_voter", data.voterUuid);
       // The reader's own ward powers the optional ward line in the AI results
       // explainer. Stored locally only — never sent except back as the reader's
       // own context for that explanation.

@@ -32,4 +32,11 @@ export function getVoterUuid(): string | null {
   }
 }
 
+/** Valid UUID in the HttpOnly voter cookie, or null (API routes). */
+export function getValidatedVoterUuidFromCookies(): string | null {
+  const value = getVoterUuid();
+  if (value && /^[0-9a-f-]{36}$/i.test(value)) return value;
+  return null;
+}
+
 export const VOTER_COOKIE_NAME = VOTER_COOKIE;

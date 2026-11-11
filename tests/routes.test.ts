@@ -100,17 +100,7 @@ describe("POST /api/register (cookie-authoritative)", () => {
     expect((await registerPOST(req({}))).status).toBe(400);
     expect((await registerPOST(req({ ...ward, wardSlug: "nope" }))).status).toBe(400);
   });
-  it("400s when the body identifier disagrees with the cookie", async () => {
-    vi.mocked(cookies).mockReturnValue({
-      get: () => ({ value: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa" }),
-      set: () => undefined,
-    } as unknown as ReturnType<typeof cookies>);
-    const res = await registerPOST(
-      req({ ...ward, voterUuid: "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb" })
-    );
-    expect(res.status).toBe(400);
-  });
-  it("400s with neither cookie nor legacy identifier", async () => {
+  it("400s without a voter cookie", async () => {
     const res = await registerPOST(req(ward));
     expect(res.status).toBe(400);
   });

@@ -21,10 +21,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, code: "invalid", message: "Invalid submission." }, { status: 400 });
   }
 
-  // Trusted network address — Netlify server/function boundary ONLY.
-  // extractTrustedClientIp honors the edge-authored header solely when the
-  // NETLIFY runtime marker proves platform context; otherwise all headers
-  // are treated as attacker-controlled and the result is null. Browser
+  // Trusted network address — Vercel / platform boundary only.
+  // extractTrustedClientIp honors edge-authored headers solely when the
+  // platform runtime marker proves context; otherwise headers are untrusted.
+  // Browser
   // digest + rate-limit buckets still apply. X-Forwarded-For is never read.
   const normalizedIp = extractTrustedClientIp(headers(), process.env);
 

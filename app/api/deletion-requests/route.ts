@@ -1,28 +1,36 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
-
-const schema = z.object({
-  voterUuid: z.string().uuid(),
-  reason: z.string().max(500).optional().default(""),
-});
+import { deletionRequestSchema } from "@/lib/validation";
+import { getValidatedVoterUuidFromCookies } from "@/lib/voter";
 
 export async function POST(req: Request) {
+  const voterUuid = getValidatedVoterUuidFromCookies();
+  if (!voterUuid) {
+    return NextResponse.json({ ok: false, message: "Please register before requesting deletion." }, { status: 403 });
+  }
   const body = await req.json().catch(() => null);
-  const parsed = schema.safeParse(body);
+  const parsed = deletionRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ ok: false, message: "Invalid request." }, { status: 400 });
   }
   try {
     const sb = await createSupabaseServiceClient();
-    // Verify voter exists without exposing a public voter directory (exact-UUID match only).
-    const { data: voter } = await sb.from("voters").select("id").eq("id", parsed.data.voterUuid).single();
+    const { data: voter } = await sb.from("voters").select("id").eq("id", voterUuid).single();
     if (!voter) {
-      // Return generic success to avoid voter enumeration.
       return NextResponse.json({ ok: true });
     }
+    const { data: existing } = await sb
+      .from("deletion_requests")
+      .select("id")
+      .eq("voter_id", voterUuid)
+      .in("status", ["pending", "in_progress"])
+      .limit(1)
+      .maybeSingle();
+    if (existing) {
+      return NextResponse.json({ ok: true, existing: true });
+    }
     await sb.from("deletion_requests").insert({
-      voter_id: parsed.data.voterUuid,
+      voter_id: voterUuid,
       reason: parsed.data.reason ?? "",
       status: "pending",
     });
