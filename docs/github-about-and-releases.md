@@ -18,6 +18,8 @@ Next.js + Supabase resident polling & feedback for Nairobi County — RLS, atomi
 https://www.sautimtaani.site
 ```
 
+**License:** MIT (set in GitHub **Settings → General** if the license picker is available, or rely on root `LICENSE`).
+
 **Topics** (suggested — pick what fits GitHub’s topic UI):
 
 ```text

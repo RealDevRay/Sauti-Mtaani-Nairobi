@@ -1,6 +1,7 @@
 {
   "name": "sauti-mtaani-nairobi",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "description": "Next.js + Supabase resident polling & feedback for Nairobi County (RLS, atomic rate limits, staff review, optional Groq assist)",
   "engines": {
