@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { extractTrustedClientIp, digestForRateLimit } from "@/lib/network";
+import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS, retryAfterHeader } from "@/lib/rate-limit";
 import { getWardInfo, AGE_BANDS, GENDERS } from "@/lib/nairobi-wards";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
@@ -36,6 +38,29 @@ export async function POST(req: Request) {
 
   try {
     const sb = await createSupabaseServiceClient();
+    const ipSalt = process.env.IP_HASH_SALT;
+    if (ipSalt) {
+      const ipDigest = digestForRateLimit(extractTrustedClientIp(headers(), process.env), ipSalt);
+      const regLimits = RATE_LIMIT_DEFAULTS.registration;
+      const max = Number(process.env.REGISTRATION_MAX_PER_HOUR ?? regLimits.defaultMax);
+      const reserved = await reserveRateLimit(sb, {
+        lane: RATE_LIMIT_LANES.registration,
+        ipDigest,
+        max,
+        windowSeconds: regLimits.windowSeconds,
+      });
+      if (!reserved) {
+        return NextResponse.json({ ok: false, message: "Service unavailable." }, { status: 503 });
+      }
+      if (!reserved.allowed) {
+        const res = NextResponse.json(
+          { ok: false, message: "Too many attempts. Please try again later." },
+          { status: 429 }
+        );
+        Object.entries(retryAfterHeader(reserved.retryAfter)).forEach(([k, v]) => res.headers.set(k, v));
+        return res;
+      }
+    }
     const { error } = await sb.from("voters").upsert(
       {
         id: voterUuid,

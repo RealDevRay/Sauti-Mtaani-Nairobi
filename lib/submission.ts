@@ -9,10 +9,16 @@ import {
 import { submissionBodySchema } from "./validation";
 import { getValidatedVoterUuidFromCookies } from "./voter";
 import { writeAudit } from "./staff";
+import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS } from "./rate-limit";
 
 export type SubmissionResult =
   | { ok: true; submissionId: string; flagged: boolean }
-  | { ok: false; code: "duplicate" | "rate_limited" | "invalid" | "closed" | "server" | "unregistered"; message: string };
+  | {
+      ok: false;
+      code: "duplicate" | "rate_limited" | "invalid" | "closed" | "server" | "unregistered";
+      message: string;
+      retryAfter?: number;
+    };
 
 interface Ctx {
   normalizedIp: string | null;
@@ -101,33 +107,32 @@ export async function submitPollAtomic(
   }
   const v = voter as { id: string; ward_slug: string; age_band: string; gender: string };
 
-  // --- Rate limit: max N attempts per IP digest per rolling 60 min ---
-  // Only submission-related events count: the table is shared with the public
-  // Ask-assistant (assist_query), so an unfiltered count let FAQ questions eat
-  // the voting budget. Block/duplicate rows are outcomes, not attempts, and
-  // counting them let each rejection extend its own block.
-  const maxPerHour = Number(process.env.ANTI_ABUSE_MAX_PER_HOUR ?? 500);
-  const windowStart = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count: recentAttempts } = await sb
-    .from("security_events")
-    .select("id", { count: "exact", head: true })
-    .eq("ip_digest", ipD)
-    .in("event_type", ["submission_accepted", "submission_flagged_shared_network"])
-    .gte("created_at", windowStart);
-  const { count: recentSubs } = await sb
-    .from("poll_submissions")
-    .select("id", { count: "exact", head: true })
-    .eq("ip_digest", ipD)
-    .gte("created_at", windowStart);
-  if ((recentAttempts ?? 0) + (recentSubs ?? 0) >= maxPerHour) {
+  // --- Rate limit: atomic reservation per IP digest (rolling 60 min) ---
+  const subLimits = RATE_LIMIT_DEFAULTS.submission;
+  const maxPerHour = Number(process.env[subLimits.envMax] ?? subLimits.defaultMax);
+  const reserved = await reserveRateLimit(sb, {
+    lane: RATE_LIMIT_LANES.submission,
+    ipDigest: ipD,
+    max: maxPerHour,
+    windowSeconds: subLimits.windowSeconds,
+  });
+  if (!reserved) {
+    return { ok: false, code: "server", message: "Service unavailable." };
+  }
+  if (!reserved.allowed) {
     await sb.from("security_events").insert({
       poll_id: pollId,
       event_type: "rate_limited",
       ip_digest: ipD,
       browser_digest: brD,
-      details: { at: new Date().toISOString() },
+      details: { at: new Date().toISOString(), lane: RATE_LIMIT_LANES.submission },
     });
-    return { ok: false, code: "rate_limited", message: "Too many attempts. Please try again later." };
+    return {
+      ok: false,
+      code: "rate_limited",
+      message: "Too many attempts. Please try again later.",
+      retryAfter: reserved.retryAfter,
+    };
   }
 
   // --- Duplicate checks (authoritative: DB voter ID, not coarse browser signal) ---

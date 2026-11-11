@@ -35,7 +35,7 @@
 - 10 attempts / IP digest / rolling 60 min (configurable via `ANTI_ABUSE_MAX_PER_HOUR`).
 - `ALERT_VOTE_COUNT` / `ALERT_WINDOW_MINUTES` surface "Unusual activity detected" (signal, not fraud proof).
 - Blocked attempts → `security_events`, never accepted submissions.
-- Rate limits are check-then-act (count, then insert in `lib/submission.ts` and `lib/assist-service.ts`): concurrent requests can all pass the same check. Duplicate *votes* stay race-safe via `UNIQUE(poll_id, voter_id)` / `UNIQUE(poll_id, browser_digest)`; the exposure is a burst of attempts, not a stuffed ballot. A `SECURITY DEFINER` count-and-insert function would close it.
+- Rate limits use atomic `reserve_rate_limit` / `reserve_ai_budget` RPCs (migration `012_atomic_rate_limit.sql`) with per-lane advisory locks. Duplicate *votes* remain race-safe via `UNIQUE(poll_id, voter_id)` and decision logic in `lib/submission.ts`.
 
 ## Limitations (must review)
 - Digests mitigate but cannot guarantee one-human-one-vote; shared devices/networks create ambiguity by design.

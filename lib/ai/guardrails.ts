@@ -8,8 +8,8 @@ import { AI_AUDIT_PREFIX } from "./models";
  * - Idempotency is enforced by the `ai_suggestions` / `moderation_flags` primary
  *   keys (one row per response), so a reviewer refreshing the page cannot burn a
  *   second call for the same response.
- * - A rolling 24h ceiling (`AI_MAX_CALLS_PER_DAY`) is metered from `audit_log`,
- *   which is already append-only and service-role only — no new table needed.
+ * - A rolling 24h ceiling (`AI_MAX_CALLS_PER_DAY`) is metered from `audit_log`
+ *   plus in-flight holds in `ai_budget_holds` (migration 012).
  */
 
 export function withinDailyBudget(used: number, budget: number): boolean {
@@ -23,10 +23,6 @@ export async function aiCallsInLast24h(): Promise<number | null> {
   try {
     const sb = await createSupabaseServiceClient();
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    // Combined-report generations carry their own lane: a day of pulling vital
-    // briefings must never starve the review queue's theme suggestions (and the
-    // report path always has a deterministic fallback, so metering it buys
-    // nothing). See AI_ACTIONS.combinedReportGenerated.
     const { count, error } = await sb
       .from("audit_log")
       .select("id", { count: "exact", head: true })
@@ -41,9 +37,52 @@ export async function aiCallsInLast24h(): Promise<number | null> {
   }
 }
 
-/** Budget check that fails open when the meter is unreadable (availability over accounting). */
+/** Legacy read-only check — staff paths may fail open when the meter is unreadable. */
 export async function hasAiBudget(budget: number): Promise<boolean> {
   const used = await aiCallsInLast24h();
   if (used === null) return true;
   return withinDailyBudget(used, budget);
+}
+
+export type AiBudgetReserveResult =
+  | { ok: true; holdId: string }
+  | { ok: false; reason: "exhausted" | "unavailable"; retryAfter?: number };
+
+type RpcAiReserve = { allowed?: boolean; hold_id?: string | null; retry_after?: number | null };
+
+/** Atomically reserve one AI call slot before a paid provider request. */
+export async function reserveAiBudget(budget: number, failClosed: boolean): Promise<AiBudgetReserveResult> {
+  try {
+    const sb = await createSupabaseServiceClient();
+    const { data, error } = await sb.rpc("reserve_ai_budget", { p_max: budget });
+    if (error) {
+      logError("ai.guardrails.reserve_failed", error);
+      return failClosed ? { ok: false, reason: "unavailable" } : { ok: true, holdId: "" };
+    }
+    const row = (data ?? {}) as RpcAiReserve;
+    if (row.allowed === true && row.hold_id) {
+      return { ok: true, holdId: row.hold_id };
+    }
+    const retry = Number(row.retry_after);
+    return {
+      ok: false,
+      reason: "exhausted",
+      retryAfter: Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : 300,
+    };
+  } catch (err) {
+    logError("ai.guardrails.reserve_unavailable", err);
+    return failClosed ? { ok: false, reason: "unavailable" } : { ok: true, holdId: "" };
+  }
+}
+
+/** Release a hold when the provider call will not run or failed before audit logging. */
+export async function releaseAiBudgetHold(holdId: string | null | undefined): Promise<void> {
+  if (!holdId) return;
+  try {
+    const sb = await createSupabaseServiceClient();
+    const { error } = await sb.rpc("release_ai_budget_hold", { p_hold_id: holdId });
+    if (error) logError("ai.guardrails.release_failed", error);
+  } catch (err) {
+    logError("ai.guardrails.release_unavailable", err);
+  }
 }

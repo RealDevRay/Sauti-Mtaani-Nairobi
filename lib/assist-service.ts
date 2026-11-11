@@ -1,6 +1,7 @@
 import { createSupabaseServiceClient } from "./supabase-server";
 import { digestForRateLimit } from "./network";
-import { hasAiBudget } from "./ai/guardrails";
+import { releaseAiBudgetHold, reserveAiBudget } from "./ai/guardrails";
+import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS } from "./rate-limit";
 import { aiDailyCallBudget } from "./env";
 import { AI_ACTIONS } from "./ai/models";
 import { heuristicModeration } from "./ai/moderation";
@@ -21,30 +22,10 @@ import { logError } from "./observability";
 
 export type AskAssistantResult =
   | { ok: true; answer: string; inScope: boolean; source: "offline" | "ai" }
-  | { ok: false; code: "rate_limited" | "unavailable" | "invalid"; message: string; debug?: string };
+  | { ok: false; code: "rate_limited" | "unavailable" | "invalid"; message: string; debug?: string; retryAfter?: number };
 
 const RATE_LIMIT_EVENT = "assist_rate_limited";
 const QUERY_EVENT = "assist_query";
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-
-/**
- * Best-effort in-memory rate bucket for the public assist path when Supabase
- * is unreachable/unconfigured. Never blocks diagnosis: it only counts, and
- * only trips after maxPer10Min hits in this process. Resets on redeploy —
- * acceptable for a fallback (Supabase remains the authoritative meter).
- */
-const memHits: number[] = [];
-
-function memAssistHits(): number {
-  const now = Date.now();
-  while (memHits.length > 0 && memHits[0] <= now - RATE_LIMIT_WINDOW_MS) memHits.shift();
-  return memHits.length;
-}
-
-function memAssistRecord(): void {
-  memHits.push(Date.now());
-  while (memHits.length > 200) memHits.shift();
-}
 
 export async function askAssistant(input: {
   question: string;
@@ -88,60 +69,72 @@ export async function askAssistant(input: {
     }
   }
 
-  // In-memory fallback bucket when Supabase is unreachable/unconfigured, so
-  // the public path still has abuse protection but never hard-fails.
-  const maxPer10Min = Number(process.env.ASSIST_MAX_PER_10MIN ?? 6);
-  if (memAssistHits() >= maxPer10Min) {
-    return { ok: false, code: "rate_limited", message: assistMessage("flagged", input.lang) };
-  }
+  const assistLimits = RATE_LIMIT_DEFAULTS.assist;
+  const maxPer10Min = Number(process.env[assistLimits.envMax] ?? assistLimits.defaultMax);
 
-  if (sb && ipDigest) {
-    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
-    // Count answered queries only: counting RATE_LIMIT_EVENT rows too would
-    // let each blocked retry extend its own block indefinitely.
-    const { count } = await sb
-      .from("security_events")
-      .select("id", { count: "exact", head: true })
-      .eq("ip_digest", ipDigest)
-      .eq("event_type", QUERY_EVENT)
-      .gte("created_at", windowStart);
-    if ((count ?? 0) >= maxPer10Min) {
-      await sb.from("security_events").insert({
-        event_type: RATE_LIMIT_EVENT,
-        ip_digest: ipDigest,
-        details: {},
-      });
-      return { ok: false, code: "rate_limited", message: assistMessage("flagged", input.lang) };
-    }
-  }
-
-  const budget = aiDailyCallBudget();
-  if (!(await hasAiBudget(budget))) {
-    // Genuine budget exhaustion — but surface WHICH gate tripped so Vercel
-    // logs distinguish it from a Groq outage or missing env.
-    logError("assist.budget_exhausted", new Error(`daily budget ${budget} exhausted`));
+  if (!sb || !ipDigest) {
     return {
       ok: false,
       code: "unavailable",
       message: assistMessage("ai_unavailable", input.lang),
-      debug: "budget_exhausted",
+      debug: "meter_unavailable",
     };
   }
 
-  // Record the attempt in the fallback bucket BEFORE the outbound call so a
-  // retry storm can't bypass the limit when Supabase is down.
-  memAssistRecord();
-  const result = await answerResidentQuestion({ question, lang: input.lang });
-
-  if (sb && ipDigest) {
+  const reserved = await reserveRateLimit(sb, {
+    lane: RATE_LIMIT_LANES.assist,
+    ipDigest,
+    max: maxPer10Min,
+    windowSeconds: assistLimits.windowSeconds,
+  });
+  if (!reserved) {
+    return {
+      ok: false,
+      code: "unavailable",
+      message: assistMessage("ai_unavailable", input.lang),
+      debug: "meter_unavailable",
+    };
+  }
+  if (!reserved.allowed) {
     await sb.from("security_events").insert({
-      event_type: QUERY_EVENT,
+      event_type: RATE_LIMIT_EVENT,
       ip_digest: ipDigest,
-      details: { answered: result.ok },
+      details: { lane: RATE_LIMIT_LANES.assist },
     });
+    return {
+      ok: false,
+      code: "rate_limited",
+      message: assistMessage("flagged", input.lang),
+      retryAfter: reserved.retryAfter,
+    };
   }
 
+  const budget = aiDailyCallBudget();
+  const budgetHold = await reserveAiBudget(budget, true);
+  if (!budgetHold.ok) {
+    logError(
+      "assist.budget_exhausted",
+      new Error(`daily budget ${budget} gate=${budgetHold.reason}`)
+    );
+    return {
+      ok: false,
+      code: "unavailable",
+      message: assistMessage("ai_unavailable", input.lang),
+      debug: budgetHold.reason === "exhausted" ? "budget_exhausted" : "meter_unavailable",
+      retryAfter: budgetHold.retryAfter,
+    };
+  }
+
+  const result = await answerResidentQuestion({ question, lang: input.lang });
+
+  await sb.from("security_events").insert({
+    event_type: QUERY_EVENT,
+    ip_digest: ipDigest,
+    details: { answered: result.ok },
+  });
+
   if (!result.ok) {
+    await releaseAiBudgetHold(budgetHold.holdId);
     // Surface the precise failure reason in the API payload (debug, never
     // shown in UI) and in server logs so a "Groq key set but still failing"
     // report is diagnosable from Vercel function logs alone:
@@ -166,8 +159,10 @@ export async function askAssistant(input: {
       entityId: "",
       details: { model: result.model, inScope: result.inScope, lang: input.lang },
     });
+    await releaseAiBudgetHold(budgetHold.holdId);
   } catch (err) {
     logError("assist.audit_write_failed", err);
+    await releaseAiBudgetHold(budgetHold.holdId);
   }
 
   return { ok: true, answer: result.answer, inScope: result.inScope, source: "ai" };

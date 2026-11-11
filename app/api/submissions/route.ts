@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { submitPollAtomic } from "@/lib/submission";
 import { extractTrustedClientIp } from "@/lib/network";
 import { z } from "zod";
+import { retryAfterHeader } from "@/lib/rate-limit";
 
 const signalSchema = z.object({
   uaFamily: z.string().max(40),
@@ -43,6 +44,9 @@ export async function POST(req: Request) {
       result.code === "duplicate" ? 409 : result.code === "rate_limited" ? 429 : result.code === "closed" || result.code === "unregistered" ? 403 : 400;
     // Never leak internals.
     const errRes = NextResponse.json({ ok: false, code: result.code, message: result.message }, { status });
+    if (result.code === "rate_limited" && result.retryAfter) {
+      Object.entries(retryAfterHeader(result.retryAfter)).forEach(([k, v]) => errRes.headers.set(k, v));
+    }
     if (result.code === "duplicate" && pollId) {
       errRes.cookies.set(`smn_receipt_${pollId}`, "1", {
         path: "/",

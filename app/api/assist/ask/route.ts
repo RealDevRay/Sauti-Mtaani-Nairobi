@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { extractTrustedClientIp } from "@/lib/network";
 import { askAssistant } from "@/lib/assist-service";
+import { retryAfterHeader } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   question: z.string().min(1).max(300),
@@ -32,10 +33,14 @@ export async function POST(req: Request) {
 
   if (!result.ok) {
     const status = result.code === "rate_limited" ? 429 : result.code === "invalid" ? 400 : 503;
-    return NextResponse.json(
+    const res = NextResponse.json(
       { ok: false, code: result.code, message: result.message, debug: result.debug ?? null },
       { status }
     );
+    if (result.code === "rate_limited" && result.retryAfter) {
+      Object.entries(retryAfterHeader(result.retryAfter)).forEach(([k, v]) => res.headers.set(k, v));
+    }
+    return res;
   }
   return NextResponse.json({ ok: true, answer: result.answer, inScope: result.inScope, source: result.source });
 }

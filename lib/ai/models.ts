@@ -34,6 +34,7 @@ export const AI_ACTIONS = {
   moderationChecked: "ai_moderation_checked",
   summaryGenerated: "ai_summary_generated",
   assistAnswered: "ai_assist_answered",
+  resultsExplained: "ai_results_explained",
   // Each combined report consumes from the same AI_MAX_CALLS_PER_DAY pool as
   // theme suggestions (metered by ai_ prefix in hasAiBudget) — intended, but
   // worth knowing before pulling twenty drafts and wondering why review stopped suggesting.

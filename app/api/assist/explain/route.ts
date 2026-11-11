@@ -8,6 +8,11 @@ import { getPublicThreshold } from "@/lib/threshold";
 import { getPoll } from "@/lib/polls";
 import { getWardInfo } from "@/lib/nairobi-wards";
 import { explainResults } from "@/lib/ai/results-explainer";
+import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS, retryAfterHeader } from "@/lib/rate-limit";
+import { aiDailyCallBudget, isGroqConfigured } from "@/lib/env";
+import { releaseAiBudgetHold, reserveAiBudget } from "@/lib/ai/guardrails";
+import { writeAudit } from "@/lib/staff";
+import { AI_ACTIONS } from "@/lib/ai/models";
 
 const bodySchema = z.object({
   pollId: z.string().uuid(),
@@ -19,7 +24,6 @@ const bodySchema = z.object({
 
 const QUERY_EVENT = "explain_query";
 const RATE_LIMIT_EVENT = "explain_rate_limited";
-const WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * POST /api/assist/explain — resident-facing results explainer.
@@ -37,19 +41,32 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, message: "Service unavailable." }, { status: 503 });
   }
   const ipDigest = digestForRateLimit(normalizedIp, ipSalt);
+  let rateLimitSb: Awaited<ReturnType<typeof createSupabaseServiceClient>> | null = null;
   try {
-    const sb = await createSupabaseServiceClient();
-    const windowStart = new Date(Date.now() - WINDOW_MS).toISOString();
-    const max = Number(process.env.ASSIST_MAX_PER_10MIN ?? 6);
-    const { count } = await sb
-      .from("security_events")
-      .select("id", { count: "exact", head: true })
-      .eq("ip_digest", ipDigest)
-      .eq("event_type", QUERY_EVENT)
-      .gte("created_at", windowStart);
-    if ((count ?? 0) >= max) {
-      await sb.from("security_events").insert({ event_type: RATE_LIMIT_EVENT, ip_digest: ipDigest, details: {} });
-      return NextResponse.json({ ok: false, message: "Too many requests. Please try again later." }, { status: 429 });
+    rateLimitSb = await createSupabaseServiceClient();
+    const explainLimits = RATE_LIMIT_DEFAULTS.explain;
+    const max = Number(process.env[explainLimits.envMax] ?? explainLimits.defaultMax);
+    const reserved = await reserveRateLimit(rateLimitSb, {
+      lane: RATE_LIMIT_LANES.explain,
+      ipDigest,
+      max,
+      windowSeconds: explainLimits.windowSeconds,
+    });
+    if (!reserved) {
+      return NextResponse.json({ ok: false, message: "Service unavailable." }, { status: 503 });
+    }
+    if (!reserved.allowed) {
+      await rateLimitSb.from("security_events").insert({
+        event_type: RATE_LIMIT_EVENT,
+        ip_digest: ipDigest,
+        details: { lane: RATE_LIMIT_LANES.explain },
+      });
+      const res = NextResponse.json(
+        { ok: false, message: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+      Object.entries(retryAfterHeader(reserved.retryAfter)).forEach(([k, v]) => res.headers.set(k, v));
+      return res;
     }
   } catch {
     return NextResponse.json({ ok: false, message: "Service unavailable." }, { status: 503 });
@@ -67,6 +84,16 @@ export async function POST(req: Request) {
   if (!agg) return NextResponse.json({ ok: false, message: "Results unavailable right now." }, { status: 503 });
 
   const ward = parsed.data.wardSlug ? getWardInfo(parsed.data.wardSlug) : null;
+
+  let budgetHoldId: string | null = null;
+  if (isGroqConfigured()) {
+    const hold = await reserveAiBudget(aiDailyCallBudget(), true);
+    if (!hold.ok) {
+      return NextResponse.json({ ok: false, message: "Could not explain these results right now." }, { status: 503 });
+    }
+    budgetHoldId = hold.holdId;
+  }
+
   const result = await explainResults({
     pollTitle: poll.title,
     acceptedCount: agg.acceptedCount,
@@ -99,6 +126,23 @@ export async function POST(req: Request) {
     await sb.from("security_events").insert({ event_type: QUERY_EVENT, ip_digest: ipDigest, details: {} });
   } catch { /* metering is best-effort */ }
 
-  if (!result.ok) return NextResponse.json({ ok: false, message: "Could not explain these results right now." }, { status: 503 });
+  if (!result.ok) {
+    await releaseAiBudgetHold(budgetHoldId);
+    return NextResponse.json({ ok: false, message: "Could not explain these results right now." }, { status: 503 });
+  }
+  if (result.source === "ai" && budgetHoldId) {
+    try {
+      await writeAudit({
+        action: AI_ACTIONS.resultsExplained,
+        entity: "poll",
+        entityId: parsed.data.pollId,
+        details: { lang: parsed.data.lang, model: result.model },
+      });
+    } finally {
+      await releaseAiBudgetHold(budgetHoldId);
+    }
+  } else {
+    await releaseAiBudgetHold(budgetHoldId);
+  }
   return NextResponse.json({ ok: true, summary: result.summary, wardLine: result.wardLine, source: result.source });
 }

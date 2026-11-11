@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
 import { deletionRequestSchema } from "@/lib/validation";
 import { getValidatedVoterUuidFromCookies } from "@/lib/voter";
+import { extractTrustedClientIp, digestForRateLimit } from "@/lib/network";
+import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS, retryAfterHeader } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   const voterUuid = getValidatedVoterUuidFromCookies();
@@ -28,6 +31,29 @@ export async function POST(req: Request) {
       .maybeSingle();
     if (existing) {
       return NextResponse.json({ ok: true, existing: true });
+    }
+    const ipSalt = process.env.IP_HASH_SALT;
+    if (ipSalt) {
+      const ipDigest = digestForRateLimit(extractTrustedClientIp(headers(), process.env), ipSalt);
+      const delLimits = RATE_LIMIT_DEFAULTS.deletion;
+      const max = Number(process.env.DELETION_MAX_PER_HOUR ?? delLimits.defaultMax);
+      const reserved = await reserveRateLimit(sb, {
+        lane: RATE_LIMIT_LANES.deletion,
+        ipDigest,
+        max,
+        windowSeconds: delLimits.windowSeconds,
+      });
+      if (!reserved) {
+        return NextResponse.json({ ok: false, message: "Service unavailable." }, { status: 503 });
+      }
+      if (!reserved.allowed) {
+        const res = NextResponse.json(
+          { ok: false, message: "Too many attempts. Please try again later." },
+          { status: 429 }
+        );
+        Object.entries(retryAfterHeader(reserved.retryAfter)).forEach(([k, v]) => res.headers.set(k, v));
+        return res;
+      }
     }
     await sb.from("deletion_requests").insert({
       voter_id: voterUuid,
