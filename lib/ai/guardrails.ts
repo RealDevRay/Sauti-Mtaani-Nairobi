@@ -59,11 +59,19 @@ export async function reserveAiBudget(budget: number, failClosed: boolean): Prom
       logError("ai.guardrails.reserve_failed", error);
       return failClosed ? { ok: false, reason: "unavailable" } : { ok: true, holdId: "" };
     }
-    const row = (data ?? {}) as RpcAiReserve;
-    if (row.allowed === true && row.hold_id) {
-      return { ok: true, holdId: row.hold_id };
+    let row: unknown = data;
+    if (typeof row === "string") {
+      try {
+        row = JSON.parse(row) as unknown;
+      } catch {
+        return failClosed ? { ok: false, reason: "unavailable" } : { ok: true, holdId: "" };
+      }
     }
-    const retry = Number(row.retry_after);
+    const parsed = (row ?? {}) as RpcAiReserve;
+    if (parsed.allowed === true && parsed.hold_id) {
+      return { ok: true, holdId: parsed.hold_id };
+    }
+    const retry = Number(parsed.retry_after);
     return {
       ok: false,
       reason: "exhausted",

@@ -18,7 +18,7 @@
 }
 
 body {
-  @apply bg-warm-sand text-charcoal antialiased dark:bg-charcoal dark:text-warm-sand;
+  @apply overflow-x-hidden bg-warm-sand text-charcoal antialiased dark:bg-charcoal dark:text-warm-sand;
 }
 
 :focus-visible {

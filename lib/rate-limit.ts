@@ -19,12 +19,21 @@ export type RateLimitReserveResult =
 
 type RpcReserveRow = { allowed?: boolean; retry_after?: number | null };
 
-function parseReserveRow(data: unknown): RateLimitReserveResult | null {
-  if (!data || typeof data !== "object") return null;
-  const row = data as RpcReserveRow;
-  if (row.allowed === true) return { allowed: true, retryAfter: null };
-  if (row.allowed === false) {
-    const retry = Number(row.retry_after);
+/** Normalizes PostgREST `reserve_rate_limit` payloads (jsonb object or JSON string). */
+export function parseRateLimitReserve(data: unknown): RateLimitReserveResult | null {
+  let row: unknown = data;
+  if (typeof row === "string") {
+    try {
+      row = JSON.parse(row) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  if (!row || typeof row !== "object") return null;
+  const o = row as RpcReserveRow;
+  if (o.allowed === true) return { allowed: true, retryAfter: null };
+  if (o.allowed === false) {
+    const retry = Number(o.retry_after);
     return { allowed: false, retryAfter: Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : 60 };
   }
   return null;
@@ -45,7 +54,7 @@ export async function reserveRateLimit(
     logError("rate_limit.reserve_failed", error, { lane: input.lane });
     return null;
   }
-  return parseReserveRow(data);
+  return parseRateLimitReserve(data);
 }
 
 export async function reserveRateLimitWithClient(

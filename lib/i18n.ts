@@ -294,7 +294,14 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "Answers are generated to help you understand this platform and are not legal advice. For complaints or anything urgent, use the contact details in the footer.",
     sw: "Majibu yanatengenezwa kukusaidia kuelewa jukwaa hili na si ushauri wa kisheria. Kwa malalamiko au jambo la dharura, tumia taarifa za mawasiliano zilizo sehemu ya chini ya ukurasa.",
   },
-  "assist.errNetwork": { en: "Network error. Please try again.", sw: "Hitilafu ya mtandao. Tafadhali jaribu tena." },
+  "assist.errNetwork": {
+    en: "Could not load a summary right now. Please try again.",
+    sw: "Hatuwezi kupakia muhtasari sasa hivi. Tafadhali jaribu tena.",
+  },
+  "assist.errRateLimited": {
+    en: "Too many requests. Please wait a moment and try again.",
+    sw: "Maombi mengi sana. Tafadhali subiri kidogo kisha ujaribu tena.",
+  },
   "assist.emptyQuestion": { en: "Please type a question.", sw: "Tafadhali andika swali." },
 
   // --- poll form extras ---

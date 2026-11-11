@@ -14,9 +14,11 @@ export function ResultsExplainer({ pollId }: { pollId: string }) {
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [summary, setSummary] = useState("");
   const [wardLine, setWardLine] = useState("");
+  const [errorKind, setErrorKind] = useState<"network" | "rate">("network");
 
   async function run() {
     setStatus("loading");
+    setErrorKind("network");
     try {
       let wardSlug: string | undefined;
       try {
@@ -30,8 +32,13 @@ export function ResultsExplainer({ pollId }: { pollId: string }) {
       });
       const data = (await res.json().catch(() => null)) as
         | { ok: true; summary: string; wardLine?: string }
-        | { ok: false; message?: string }
+        | { ok: false; message?: string; code?: string }
         | null;
+      if (!res.ok && data && "code" in data && data.code === "rate_limited") {
+        setStatus("error");
+        setErrorKind("rate");
+        return;
+      }
       if (!data || !data.ok) {
         setStatus("error");
         return;
@@ -65,7 +72,9 @@ export function ResultsExplainer({ pollId }: { pollId: string }) {
       )}
       {status === "error" && (
         <div className="mt-3 space-y-2">
-          <p className="text-sm text-muted-stone">{t(lang, "assist.errNetwork")}</p>
+          <p className="text-sm text-muted-stone">
+            {errorKind === "rate" ? t(lang, "assist.errRateLimited") : t(lang, "assist.errNetwork")}
+          </p>
           <button type="button" onClick={() => void run()} className="btn-secondary">
             {lang === "sw" ? "Jaribu tena" : "Try again"}
           </button>

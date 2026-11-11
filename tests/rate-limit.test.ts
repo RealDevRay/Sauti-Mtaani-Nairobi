@@ -1,11 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { retryAfterHeader, RATE_LIMIT_DEFAULTS } from "../lib/rate-limit";
+import { parseRateLimitReserve, retryAfterHeader, RATE_LIMIT_DEFAULTS } from "../lib/rate-limit";
 
 describe("rate limit helpers", () => {
   it("clamps Retry-After to a safe range", () => {
     expect(retryAfterHeader(0)["Retry-After"]).toBe("1");
     expect(retryAfterHeader(45.2)["Retry-After"]).toBe("46");
     expect(retryAfterHeader(999999)["Retry-After"]).toBe("86400");
+  });
+
+  it("parses reserve_rate_limit jsonb object and string payloads", () => {
+    expect(parseRateLimitReserve({ allowed: true, retry_after: null })).toEqual({
+      allowed: true,
+      retryAfter: null,
+    });
+    expect(parseRateLimitReserve('{"allowed":false,"retry_after":90}')).toEqual({
+      allowed: false,
+      retryAfter: 90,
+    });
   });
 
   it("lanes use distinct windows", () => {
