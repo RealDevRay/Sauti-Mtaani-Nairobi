@@ -1,136 +1,190 @@
 # Sauti Mtaani Nairobi
 
-**Your voice. Your ward. Your Nairobi.**
+**Production:** [sautimtaani.site](https://www.sautimtaani.site)
 
-Official resident feedback platform for the **Office of the Nairobi Woman Representative, Hon. Esther Passaris** (NGAAF Patron, Nairobi County) — collecting structured feedback on representation, office responsiveness, NGAAF programmes and ward priorities, with privacy-safe aggregate intelligence for authorized staff.
+Resident feedback and structured polling for Nairobi County — built for the **Office of the Nairobi Woman Representative** (NGAAF Patron, Nairobi County). Residents register with consent, vote on live polls across **80+ ward slugs / 17 constituencies**, and view privacy-safe aggregates. Authorized staff review open text, tag themes, export briefings, and run optional AI-assisted workflows — without exposing voter identity on the public surface.
 
-> Participation in these polls has no effect on eligibility for bursaries, NGAAF programmes, government assistance, public services, opportunities, or benefits.
+> Participation does not affect eligibility for bursaries, NGAAF programmes, government assistance, or public benefits.
+
+---
+
+## Engineering snapshot
+
+This is a **full-stack civic platform**, not a marketing site: authenticated staff tooling, server-authoritative voting, Postgres RLS, and abuse controls designed for adversarial traffic on a public URL.
+
+| Area | What we shipped |
+|------|-----------------|
+| **Runtime** | Next.js 14 App Router (RSC where it helps), Node 22, deployed on **Vercel** with scheduled cron (`vercel.json`) |
+| **Data** | Supabase (Postgres, Auth magic links, RLS); all resident **mutations** via service-role API routes + Zod |
+| **Identity** | HttpOnly `smn_voter` cookie — clients never send or store authoritative voter UUIDs in `localStorage` |
+| **Abuse** | Salted IP/browser digests (no raw IP persisted), duplicate policy matrix, `security_events` audit trail, **atomic** per-lane rate limits (`reserve_rate_limit` RPC + advisory locks, migration `012`) |
+| **AI (optional)** | Groq for resident FAQ, results explainer, staff theme hints, moderation pre-filter; PII scrubbing before egress; **atomic** daily budget holds (`reserve_ai_budget`); TypeSafe/Jev optional for theme classification |
+| **Privacy** | Aggregate suppression at API boundary, append-only `audit_log`, deletion-request workflow, structured logs with identity-key redaction |
+| **Quality** | **205+** Vitest tests; GitHub Actions CI (typecheck, lint, test, build) |
+
+Deeper rationale: [`DECISIONS.md`](DECISIONS.md) · [`SECURITY.md`](SECURITY.md) · [`PRIVACY.md`](PRIVACY.md)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph public [Public browser]
+    R[Resident UI]
+  end
+  subgraph vercel [Vercel]
+    API[App Router + Route Handlers]
+    CRON[Cron moderation]
+  end
+  subgraph supabase [Supabase]
+    PG[(Postgres + RLS)]
+    AUTH[Auth staff magic link]
+  end
+  subgraph external [Optional]
+    GROQ[Groq API]
+  end
+  R --> API
+  API --> PG
+  API --> GROQ
+  CRON --> API
+  AUTH --> API
+```
+
+**Trust boundary:** the browser is untrusted. Poll state, rate limits, voter validity, duplicate decisions, and aggregates are enforced in `lib/submission.ts`, `lib/rate-limit.ts`, and admin route handlers — not in client state.
+
+**Read path:** Supabase client reads use `cache: "no-store"` (see `DECISIONS.md`) so live tallies and newly published polls are never stuck behind Next.js Data Cache.
+
+---
+
+## Repository map
+
+| Path | Role |
+|------|------|
+| `app/` | Public flow (consent → register → polls → results) + `/admin` staff app + `/api` |
+| `lib/submission.ts` | Atomic poll submission, digests, duplicate logic |
+| `lib/rate-limit.ts` | Lane config + RPC wrappers (`submission`, `assist`, `register`, …) |
+| `lib/assist-service.ts` | Resident “Ask” orchestration (rate limit + budget + audit) |
+| `lib/aggregates.ts` | Public/staff aggregates with cell suppression |
+| `lib/ai/` | Groq client, moderation, guardrails, resident-assist prompts |
+| `supabase/migrations/` | Versioned schema (001–012), RLS, rate-limit RPCs |
+| `tests/` | Vitest — privacy, anti-abuse, i18n, AI prompts, exports, routing |
+| `vercel.json` | Production cron schedule |
+
+Design specs (tracked): [`docs/designs/`](docs/designs/) · EGM workflow: [`AGENTS.md`](AGENTS.md)
+
+---
 
 ## Quick start
 
 ```bash
-cp .env.local.example .env.local   # fill in Supabase + salts
+cp .env.local.example .env.local   # Supabase URLs/keys + salts (≥16 chars each)
 npm install
-npm run dev                        # http://localhost:3000
+npm run dev                          # http://localhost:3000
 ```
 
-## Supabase setup
+### Supabase
 
-1. Create a project at https://supabase.com.
-2. In the SQL editor, run `supabase/migrations/001_init.sql`, then `supabase/migrations/002_ai_assist.sql` (optional AI-assist tables), then `supabase/seed.sql`.
-3. Enable **Email** auth provider (magic links). No SMS needed.
-4. Create your first staff row manually (service-role / SQL editor):
+1. Create a project at [supabase.com](https://supabase.com).
+2. In the SQL editor, run migrations **in numeric order** under `supabase/migrations/` (`001_init.sql` through `012_atomic_rate_limit.sql`), then `supabase/seed.sql`.
+3. Enable **Email** auth (magic links) for staff.
+4. Bootstrap first admin (SQL editor, service role):
+
    ```sql
-   insert into staff_profiles(user_id, role) values ('<auth-user-uuid>', 'admin');
+   insert into staff_allowlist(email, role) values ('you@example.com', 'admin');
    ```
-5. Set env vars (see `.env.local.example`). `IP_HASH_SALT` and `FINGERPRINT_HASH_SALT` must each be ≥16 random chars:
+
+   Sign in at `/admin`; profile row provisions on first login.
+
+5. Generate salts (never commit real values):
+
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
-6. Verify the schema landed and re-seed idempotently at any time (reads `.env.local`, never prints your keys):
+
+6. Verify / re-seed:
+
    ```bash
-   npm run db:check   # read-only: reports which tables/rows exist
-   npm run db:seed    # idempotent: re-applies consent/settings/themes/polls via the service-role key
+   npm run db:check
+   npm run db:seed
    ```
 
-## Scripts
+**Unconfigured backend:** public poll listing can fall back to built-in seed data for demos; writes require Supabase + salts.
+
+---
+
+## Scripts & CI
 
 | Command | Purpose |
-|---|---|
-| `npm run dev` | Local dev |
-| `npm run lint` | Next lint |
+|---------|---------|
+| `npm run dev` | Local development |
+| `npm run build` | Production build |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest unit tests |
-| `npm run build` | Production build (also the Netlify build command) |
+| `npm run lint` | ESLint (Next.js) |
+| `npm test` | Vitest (`vitest run`) |
+| `npm run db:check` | Read-only schema/row sanity check |
+| `npm run db:seed` | Idempotent consent/settings/themes/polls seed |
 
-CI (`.github/workflows/ci.yml`) gates every PR on typecheck + lint + tests + build.
+CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every push/PR to `main`. Scheduled health probe: [`health.yml`](.github/workflows/health.yml).
 
-## AI assist (optional, Groq)
+---
 
-Fully optional. With no `GROQ_API_KEY` set, every feature below degrades to manual
-staff work (or a plain fallback message for residents) and no network call is made.
+## Environment
 
-**Resident-facing (primary AI surface):**
+See [`.env.local.example`](.env.local.example). Server-only (never `NEXT_PUBLIC_*`):
 
-- **"Ask Sauti Mtaani"** (homepage, `components/ResidentAssist.tsx` →
-  `POST /api/assist/ask`): a grounded bilingual FAQ assistant for residents —
-  not an open chatbot. It only answers questions about how the platform works,
-  privacy/consent, wards, eligibility and NGAAF, grounded in the platform's own
-  published facts (`lib/ai/resident-assist.ts`) so it cannot invent policy.
-  Uses `openai/gpt-oss-20b` — Groq's fastest/cheapest model still available on
-  the free/developer tier (Llama models moved to Groq's Enterprise-only tier) —
-  since this is the only AI surface the general public can call, and free-tier
-  rate limits matter here more than anywhere else in the app. Rate-limited per IP digest
-  (`ASSIST_MAX_PER_10MIN`, default 6/10min) and shares the same
-  `AI_MAX_CALLS_PER_DAY` budget as the staff features below. Never sends or
-  stores ward, age band, gender, voter id or any identity field — only the
-  scrubbed question text, and even that is never persisted (only a call count
-  and model name are audited).
+- `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`, `FINGERPRINT_HASH_SALT`, `CRON_SECRET`
+- Optional: `GROQ_API_KEY`, `TYPESAFE_API_KEY`, `AI_MAX_CALLS_PER_DAY`, `ANTI_ABUSE_MAX_PER_HOUR`, `ASSIST_MAX_PER_10MIN`
 
-**Staff-only (`/admin`):**
+---
 
-- **Theme suggestions** (`/admin/review` → "Suggest themes (AI)"): `openai/gpt-oss-20b`
-  classifies a response against the fixed theme taxonomy. Suggestions are advisory
-  chips — nothing is tagged until a staff user saves, so `assigned_by` always stays
-  a real staff user.
-- **Content pre-filter** (`gpt-oss-safeguard-20b` plus a deterministic offline
-  heuristic): flags possible personal details / abuse / threats for reviewers.
-  Advisory only — it never changes what the public sees.
-- **Briefing notes** (`openai/gpt-oss-120b`): staff-only summaries built from
-  already-suppressed theme counts.
+## Deployment (Vercel)
 
-Privacy guardrails: only the response/question text (with obvious phone/email/ID patterns
-scrubbed locally first) and, for theme suggestion, the theme taxonomy ever leave the
-server; never voter identity, digests or registration data. A rolling daily call budget
-(`AI_MAX_CALLS_PER_DAY`) is metered from `audit_log` and shared across every AI feature
-above, and every AI call is audited.
-Scheduled pre-filtering: `POST /api/cron/moderation` with `authorization: Bearer $CRON_SECRET`
-(fails closed when the secret is unset).
+1. Import the Git repository in Vercel (Next.js auto-detected).
+2. Set environment variables for **Production** (match `.env.local.example`; redeploy after changes).
+3. Apply all Supabase migrations on the **same** project the env vars point to.
+4. Smoke-test: `/api/health`, consent → register → vote, `/admin` magic link, one assist question.
 
-**Groq-only in production:** this app also supports an optional TypeSafe/Jev
-classifier (`TYPESAFE_API_KEY`) as a preferred path for staff theme suggestion
-only — it is fully opt-in and already falls back to Groq automatically when
-unset. To run Groq-only in production (e.g. to stay on Groq's free tier and
-avoid a second AI provider), simply do not set `TYPESAFE_API_KEY` in your
-Netlify environment variables; no code change is required.
+Cron: Vercel invokes `POST /api/cron/moderation` daily when `CRON_SECRET` is set (fails closed if unset).
 
-## Localisation
+---
 
-The interface chrome and the consent notice are bilingual (English / Kiswahili) via
-`lib/i18n.ts` and `lib/consent.ts`; the preference is stored in localStorage and
-never sent to the server. Poll prompts/options are stored in the database and stay
-in the language staff authored them — full content i18n is deliberately deferred.
+## AI features (optional)
 
+Without `GROQ_API_KEY`, resident assist uses **offline FAQ** answers; staff AI chips degrade to manual tagging — no outbound LLM calls.
 
-## Netlify deployment (only production target)
+| Surface | Audience | Notes |
+|---------|----------|--------|
+| Ask Sauti Mtaani | Residents | Grounded bilingual FAQ; rate-limited; no question text in DB |
+| Results explainer | Residents | Aggregates-only prompt; fallback copy without API |
+| Theme suggestions | Staff | Taxonomy-constrained JSON; Jev or Groq |
+| Moderation pre-filter | Staff + cron | Heuristic ∪ model; advisory only |
+| Briefing / combined report | Staff | Suppressed counts only |
 
-Netlify's native Next.js support applies its OpenNext-based adapter automatically —
-no adapter package, `wrangler.toml`, or worker configuration in this repo.
+Metering: shared daily budget with in-flight **holds** for public paid paths; staff routes may fail open if the meter is unreadable (see `SECURITY.md`).
 
-1. Push the repository to the chosen Git provider.
-2. Connect/import the repository in Netlify (framework auto-detection picks Next.js).
-3. Configure the required environment variables in Netlify (see `.env.local.example`;
-   server secrets via Netlify environment variables, never `NEXT_PUBLIC_*`).
-4. Deploy (`npm run build`, pinned in `netlify.toml` with Node 22).
-5. Inspect Netlify build/function logs (application logs are structured single-line
-   JSON via `lib/observability.ts`, with identity-shaped keys redacted).
-6. Verify `/api/health`, the public voting flow and `/admin` on the deployed URL.
+---
 
-## Structure
+## Localization & accessibility
 
-- `app/` — public resident flow (landing, consent, register, polls, results, privacy, methodology, delete-data) + `/admin` staff area + `/api` routes.
-- `components/` — header/footer, poll form (receipts, validation, progress, bilingual), ward combobox, charts (dynamically loaded, admin/result bundles only), AI-assist review UI.
-- `lib/` — env validation, wards + ward search, i18n, validation (Zod), anti-abuse digests, Netlify trusted-IP utility (`network.ts`), submission service, resident-assist orchestration (`assist-service.ts`), poll authoring + poll-form logic, aggregates with suppression + trend bucketing, exports DTOs + streaming, audit/staff helpers, structured logging (`observability.ts`), `ai/` (Groq client, PII scrubbing, theme suggestion, moderation, summary, resident-assist, guardrails).
-- `supabase/migrations/001_init.sql` — schema + RLS + views + defaults. `002_ai_assist.sql` — optional AI-assist tables (RLS on, no public policies, service-role only).
-- `supabase/seed.sql` — deterministic polls A–D.
-- `tests/` — vitest: duplicate matrix, suppression 9/10/11, validation, exports + streaming, wards/rate-limit, Netlify boundary, AI prompt/PII/degradation, authoring, i18n, observability redaction, trend bucketing, poll-form logic.
-- `netlify.toml` — build command + Node pin (framework auto-detection handles the rest).
-- `.github/workflows/ci.yml` — typecheck + lint + tests + build gate. `health.yml` — 6-hour `/api/health` check (does not guarantee free-tier availability).
+UI chrome and consent copy: English / Kiswahili (`lib/i18n.ts`, cookie + `localStorage` sync). Poll body text remains as staff authored in the database. Recent work: skip link, keyboard roving on rating controls, tab scroll affordances (see project history).
+
+---
 
 ## Troubleshooting
 
-- **Supabase not configured**: public pages render from the built-in seed fallback; mutations return a clear error or offline-accept for registration preview.
-- **AI assist unavailable**: confirm `GROQ_API_KEY` is set server-side and `supabase/migrations/002_ai_assist.sql` has been applied; the review page states this explicitly instead of failing silently.
-- **Magic link not arriving**: check Supabase Auth → Email provider + SMTP limits; confirm redirect URL includes `/admin`.
-- **Build fails on Netlify**: confirm Node 22 (see `netlify.toml` and `.nvmrc`), clear build cache and retry; check function logs for missing env vars.
-- **RLS errors**: all resident writes go through service-role server routes; anon has SELECT only on live/closed polls, questions, options, consent versions and themes.
+| Symptom | Likely cause |
+|---------|----------------|
+| Votes return 503 after deploy | Migration `012` not applied → `reserve_rate_limit` missing |
+| Stale poll list / 404 on results | Supabase reads cached — ensure `lib/supabase-server.ts` `no-store` path is used |
+| AI assist always unavailable | Missing `GROQ_API_KEY`, budget exhausted, or Supabase unreachable on public path |
+| Admin 403 | Email not on `staff_allowlist` |
+| Magic link missing | Supabase Auth email + redirect URL includes `/admin` |
+
+---
+
+## License & context
+
+Built as production software for constituent engagement in Nairobi. For contributor onboarding and internal security backlog, see [`TODO.md`](TODO.md) (operational detail, not a public roadmap promise).
+
+**GitHub profile copy** (About + Releases): [`docs/github-about-and-releases.md`](docs/github-about-and-releases.md)
