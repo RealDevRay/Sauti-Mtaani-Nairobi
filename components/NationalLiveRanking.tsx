@@ -113,20 +113,20 @@ export function NationalLiveRanking({
   return (
     <div className="space-y-4">
       <header className="space-y-2 border-b border-border-subtle pb-4 dark:border-white/10">
-        <h2 className="font-serif text-xl font-bold leading-tight text-nairobi-deep dark:text-warm-sand sm:text-2xl">
+        <p className="text-xs font-bold uppercase tracking-wider text-civic-orange">{t(lang, "womenReps.sectionLabel")}</p>
+        <h1 className="font-serif text-2xl font-bold leading-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
           {poll.title}
-        </h2>
-        <p className="text-sm font-semibold text-text-primary">
-          2026 · All 47 counties · Assessment {aggregate.assessmentTerm}
+        </h1>
+        <p className="text-sm text-text-secondary">
+          {aggregate.acceptedCount.toLocaleString()}{" "}
+          {lang === "sw" ? "kura zilizokubaliwa" : "accepted votes"} · {aggregate.assessmentTerm} ·{" "}
+          {lang === "sw" ? "Kaunti 47" : "All 47 counties"}
           {live ? (
-            <span className="ml-2 inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+            <span className="ml-2 inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
               Live
             </span>
           ) : null}
-        </p>
-        <p className="text-sm text-text-secondary">
-          {aggregate.acceptedCount.toLocaleString()} accepted votes · Rankings use this poll only.
         </p>
       </header>
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
