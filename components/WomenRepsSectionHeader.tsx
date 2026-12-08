@@ -2,16 +2,14 @@
 
 import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/use-lang";
+import { shouldShowWomenRepsSectionHeader } from "@/lib/women-reps-layout";
 import { t } from "@/lib/i18n";
 
 export function WomenRepsSectionHeader() {
   const pathname = usePathname();
   const [lang] = useLang();
 
-  // Live rankings has its own page title and stats — avoid two stacked headers.
-  if (pathname === "/women-representatives/results" || pathname?.startsWith("/women-representatives/results/")) {
-    return null;
-  }
+  if (!shouldShowWomenRepsSectionHeader(pathname)) return null;
 
   return (
     <div>

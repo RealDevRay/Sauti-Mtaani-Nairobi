@@ -1,14 +1,21 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { getNationalRankingEligibilityThreshold } from "@/lib/national-threshold";
 import { NationalPerformanceRubric } from "@/components/NationalPerformanceRubric";
+import { resolveLang, LANG_COOKIE } from "@/lib/lang-cookie";
+import { t } from "@/lib/i18n";
 
 export default async function NationalPollAboutPage() {
+  const lang = resolveLang(cookies().get(LANG_COOKIE)?.value);
   const threshold = await getNationalRankingEligibilityThreshold();
   return (
     <div className="max-w-2xl space-y-4">
-      <h2 className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
-        How this poll works
-      </h2>
+      <header className="space-y-1 border-b border-border-subtle pb-4 dark:border-white/10">
+        <p className="text-xs font-bold uppercase tracking-wider text-civic-orange">{t(lang, "womenReps.sectionLabel")}</p>
+        <h1 className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+          How this poll works
+        </h1>
+      </header>
       <p className="text-sm leading-relaxed text-text-primary">
         This is a <strong>citizen performance scorecard</strong> in the spirit of public mandate reviews: you
         give <strong>one overall rating</strong> for your county Woman Representative for 2022–2026, thinking about
