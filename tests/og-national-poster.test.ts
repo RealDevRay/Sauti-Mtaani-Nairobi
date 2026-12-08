@@ -10,8 +10,8 @@ import {
 } from "@/lib/og-national-poster";
 
 describe("posterListedCount", () => {
-  it("shows 8 leaders for compact story and 20 for full story", () => {
-    expect(posterListedCount(10)).toBe(8);
+  it("shows 10 leaders for top-10 story and 20 for full story", () => {
+    expect(posterListedCount(10)).toBe(10);
     expect(posterListedCount(20)).toBe(20);
   });
 });
@@ -29,8 +29,8 @@ describe("posterDimensions", () => {
     });
   });
 
-  it("tries shorter OG-safe height before full story height", () => {
-    expect(posterHeightCandidates()[0]).toBe(POSTER_STORY_HEIGHT_FALLBACK);
+  it("tries full story height before OG-safe fallback", () => {
+    expect(posterHeightCandidates()[0]).toBe(POSTER_STORY_HEIGHT);
     expect(POSTER_MAX_DIM).toBe(POSTER_STORY_HEIGHT);
   });
 });

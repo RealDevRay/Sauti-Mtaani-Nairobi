@@ -49,10 +49,10 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
 
   const filename =
     requestedTop <= 10
-      ? `sauti-women-reps-story-top-${listedCount}.png`
+      ? `sauti-women-reps-story-top-10.png`
       : `sauti-women-reps-story-top-20.png`;
 
-  const caps = [...new Set([listedCount, 8, 5, 3])].filter((n) => n <= listedCount);
+  const caps = [...new Set([listedCount, 10, 8, 5, 3])].filter((n) => n <= listedCount);
   const heights = posterHeightCandidates();
   const stripPortraits = (list: OgLeaderRow[]): OgLeaderRow[] =>
     list.map(({ portraitUrl: _p, ...rest }) => rest);

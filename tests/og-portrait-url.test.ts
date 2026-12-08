@@ -19,5 +19,6 @@ describe("ogRowsFromRanked portrait URLs", () => {
       1
     );
     expect(rows[0].portraitUrl).toBe("https://www.kewopa.org/wp-content/uploads/2022/10/images-13.jpg");
+    expect(rows[0].ratingCount).toBe(0);
   });
 });

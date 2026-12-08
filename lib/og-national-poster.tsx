@@ -8,9 +8,9 @@ export const POSTER_STORY_HEIGHT_FALLBACK = 1200;
 export const POSTER_WIDTH = POSTER_STORY_WIDTH;
 export const POSTER_MAX_DIM = POSTER_STORY_HEIGHT;
 
-/** Rows that fit on story canvas (2-column grid). */
+/** Rows on the story canvas (2-column grid, Mizani-style). */
 export function posterListedCount(requestedTop: number): number {
-  return requestedTop <= 10 ? 8 : 20;
+  return requestedTop <= 10 ? 10 : 20;
 }
 
 export function posterDimensions(
@@ -23,7 +23,7 @@ export function posterDimensions(
 
 /** Taller story first; fall back if the edge OG pipeline rejects the height. */
 export function posterHeightCandidates(): number[] {
-  return [POSTER_STORY_HEIGHT_FALLBACK, POSTER_STORY_HEIGHT];
+  return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
 }
 
 function PosterFaviconMark({ size = 52 }: { size?: number }) {
@@ -47,20 +47,23 @@ function PosterFaviconMark({ size = 52 }: { size?: number }) {
   );
 }
 
-function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
-  const photo = compact ? 48 : 58;
-  const rankBox = compact ? 34 : 40;
+function StoryCard({ r, size }: { r: OgLeaderRow; size: "md" | "lg" }) {
+  const photo = size === "lg" ? 76 : 58;
+  const rankBox = size === "lg" ? 44 : 38;
+  const barPct = Math.min(100, Math.max(0, r.approvalPct));
   return (
     <div
       style={{
         display: "flex",
         flexDirection: "row",
-        alignItems: "center",
-        gap: compact ? 8 : 10,
-        padding: compact ? "6px 8px" : "8px 10px",
-        borderRadius: 8,
-        background: "#FDFBF7",
+        alignItems: "stretch",
+        gap: size === "lg" ? 12 : 10,
+        padding: size === "lg" ? "10px 12px" : "8px 10px",
+        borderRadius: 10,
+        background: "#FFFFFF",
         border: "2px solid #EA580C",
+        boxShadow: "0 2px 8px rgba(10,35,66,0.08)",
+        flex: 1,
       }}
     >
       {r.portraitUrl ? (
@@ -97,7 +100,7 @@ function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
             background: "#E2E8F0",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: compact ? 12 : 14,
+            fontSize: size === "lg" ? 14 : 12,
             fontWeight: 700,
             color: "#64748B",
           }}
@@ -105,30 +108,64 @@ function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
           {r.rank}
         </div>
       )}
-      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
+        <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+            <div
+              style={{
+                display: "flex",
+                fontSize: size === "lg" ? 15 : 13,
+                fontWeight: 800,
+                color: "#0A2342",
+                lineHeight: 1.15,
+              }}
+            >
+              {r.name}
+            </div>
+            <div style={{ display: "flex", fontSize: size === "lg" ? 12 : 11, color: "#64748B" }}>{r.county}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", marginLeft: 6 }}>
+            <div
+              style={{
+                display: "flex",
+                fontSize: size === "lg" ? 20 : 17,
+                fontWeight: 800,
+                color: "#0A2342",
+                lineHeight: 1,
+              }}
+            >
+              {r.pct}
+            </div>
+            <div style={{ display: "flex", fontSize: 9, fontWeight: 700, color: "#94A3B8", letterSpacing: 0.5 }}>
+              POSITIVE
+            </div>
+          </div>
+        </div>
         <div
           style={{
             display: "flex",
-            fontSize: compact ? 12 : 14,
-            fontWeight: 800,
-            color: "#0A2342",
-            lineHeight: 1.15,
+            width: "100%",
+            height: 6,
+            borderRadius: 3,
+            background: "#E2E8F0",
+            marginTop: 8,
+            overflow: "hidden",
           }}
         >
-          {r.name}
+          <div
+            style={{
+              display: "flex",
+              width: `${barPct}%`,
+              height: "100%",
+              background: "#0A2342",
+            }}
+          />
         </div>
-        <div style={{ display: "flex", fontSize: compact ? 10 : 11, color: "#64748B" }}>{r.county}</div>
-        <div
-          style={{
-            display: "flex",
-            fontSize: compact ? 15 : 18,
-            fontWeight: 800,
-            color: "#EA580C",
-            marginTop: 2,
-          }}
-        >
-          {r.pct}
-        </div>
+        {r.ratingCount > 0 ? (
+          <div style={{ display: "flex", fontSize: 10, color: "#64748B", marginTop: 4 }}>
+            {`${r.ratingCount.toLocaleString()} ratings`}
+          </div>
+        ) : null}
       </div>
       <div
         style={{
@@ -139,8 +176,9 @@ function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
           height: rankBox,
           background: "#0A2342",
           color: "#FFFFFF",
-          fontSize: compact ? 13 : 15,
+          fontSize: size === "lg" ? 16 : 14,
           fontWeight: 800,
+          flexShrink: 0,
         }}
       >
         {r.rank}
@@ -163,12 +201,14 @@ export function OgNationalPosterLayout({
   acceptedCount: number;
   canvasHeight: number;
 }) {
-  const compact = listedCount > 8 || canvasHeight <= POSTER_STORY_HEIGHT_FALLBACK;
+  const compact = listedCount > 10;
+  const cardSize = compact ? "md" : "lg";
   const mid = Math.ceil(rows.length / 2);
   const columns = [rows.slice(0, mid), rows.slice(mid)];
-  const heroYearSize = compact ? 52 : 64;
-  const heroGap = compact ? 10 : 16;
-  const gridGap = compact ? 5 : 7;
+  const tallStory = canvasHeight >= POSTER_STORY_HEIGHT - 40;
+  const heroYearSize = tallStory ? 72 : 58;
+  const heroGap = tallStory ? 18 : 12;
+  const gridGap = compact ? 6 : tallStory ? 10 : 8;
 
   return (
     <div
@@ -188,18 +228,18 @@ export function OgNationalPosterLayout({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: compact ? "14px 20px" : "18px 24px",
+          padding: tallStory ? "18px 24px" : "14px 20px",
           background: "#0B2039",
         }}
       >
         <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <PosterFaviconMark size={compact ? 44 : 52} />
+          <PosterFaviconMark size={tallStory ? 52 : 44} />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <div style={{ fontSize: compact ? 15 : 18, fontWeight: 800, color: "#FFFFFF", letterSpacing: 0.5 }}>
+              <div style={{ fontSize: tallStory ? 18 : 15, fontWeight: 800, color: "#FFFFFF", letterSpacing: 0.5 }}>
                 SAUTI MTAANI
               </div>
-              <div style={{ fontSize: compact ? 15 : 18, fontWeight: 800, color: "#F97316", letterSpacing: 0.5 }}>
+              <div style={{ fontSize: tallStory ? 18 : 15, fontWeight: 800, color: "#F97316", letterSpacing: 0.5 }}>
                 NAIROBI
               </div>
             </div>
@@ -228,14 +268,14 @@ export function OgNationalPosterLayout({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          padding: compact ? "16px 20px 12px" : "22px 28px 16px",
+          padding: tallStory ? "20px 24px 14px" : "16px 20px 12px",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 4 }}>
           <div
             style={{
               display: "flex",
-              fontSize: compact ? 18 : 22,
+              fontSize: tallStory ? 24 : 20,
               fontWeight: 800,
               letterSpacing: 1,
               color: "#0A2342",
@@ -247,7 +287,7 @@ export function OgNationalPosterLayout({
           <div
             style={{
               display: "flex",
-              fontSize: compact ? 16 : 19,
+              fontSize: tallStory ? 20 : 17,
               fontWeight: 800,
               letterSpacing: 0.5,
               color: "#0A2342",
@@ -267,7 +307,7 @@ export function OgNationalPosterLayout({
           >
             2026
           </div>
-          <div style={{ display: "flex", fontSize: compact ? 13 : 15, fontWeight: 700, color: "#EA580C" }}>
+          <div style={{ display: "flex", fontSize: tallStory ? 16 : 14, fontWeight: 700, color: "#EA580C" }}>
             All 47 counties
           </div>
           <div style={{ display: "flex", fontSize: 11, color: "#64748B", marginTop: 2 }}>
@@ -282,15 +322,22 @@ export function OgNationalPosterLayout({
             flex: 1,
             gap: gridGap,
             marginTop: heroGap,
+            alignItems: "stretch",
           }}
         >
           {columns.map((col, colIndex) => (
             <div
               key={`col-${colIndex}`}
-              style={{ display: "flex", flex: 1, flexDirection: "column", gap: gridGap }}
+              style={{
+                display: "flex",
+                flex: 1,
+                flexDirection: "column",
+                gap: gridGap,
+                justifyContent: "space-between",
+              }}
             >
               {col.map((r) => (
-                <StoryCard key={`${r.rank}-${r.name}`} r={r} compact={compact} />
+                <StoryCard key={`${r.rank}-${r.name}`} r={r} size={cardSize} />
               ))}
             </div>
           ))}
@@ -303,7 +350,7 @@ export function OgNationalPosterLayout({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: compact ? "12px 20px" : "14px 28px",
+          padding: tallStory ? "14px 28px" : "12px 20px",
           background: "#0B2039",
           fontSize: 11,
           color: "#E2E8F0",

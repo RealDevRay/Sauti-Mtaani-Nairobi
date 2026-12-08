@@ -154,8 +154,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     sw: "PNG wima ya hadithi (1080×1920) · chapa ya Sauti Mtaani · picha za KEWOPA",
   },
   "national.poster.optionCard": {
-    en: "Top 8 — story image",
-    sw: "Bora 8 — picha ya hadithi",
+    en: "Top 10 — story image",
+    sw: "Bora 10 — picha ya hadithi",
   },
   "national.poster.optionTwenty": {
     en: "Top 20 — story image",
