@@ -5,6 +5,8 @@ export type OgLeaderRow = {
   name: string;
   county: string;
   pct: string;
+  /** Absolute URL for OG/Satori (local WebP or approved KEWOPA source). */
+  portraitUrl?: string;
 };
 
 export function OgNationalLeaderboardLayout({
@@ -114,14 +116,23 @@ export function OgNationalLeaderboardLayout({
   );
 }
 
+function toAbsolutePortraitUrl(src: string | undefined, siteOrigin: string): string | undefined {
+  if (!src) return undefined;
+  if (src.startsWith("http://") || src.startsWith("https://")) return src;
+  const path = src.startsWith("/") ? src : `/${src}`;
+  return `${siteOrigin}${path}`;
+}
+
 export function ogRowsFromRanked(
   rows: {
     rank: number | null;
     representativeName: string;
     countyName: string;
     positiveApprovalPct: number | null;
+    portraitSources?: string[];
   }[],
-  limit: number
+  limit: number,
+  siteOrigin = "https://www.sautimtaani.site"
 ): OgLeaderRow[] {
   return rows
     .filter((r) => r.rank != null && r.positiveApprovalPct != null)
@@ -132,5 +143,6 @@ export function ogRowsFromRanked(
       name: r.representativeName,
       county: r.countyName,
       pct: formatApprovalPct(r.positiveApprovalPct),
+      portraitUrl: toAbsolutePortraitUrl(r.portraitSources?.[0], siteOrigin),
     }));
 }

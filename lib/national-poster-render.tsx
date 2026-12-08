@@ -4,8 +4,10 @@ import { ogRowsFromRanked } from "@/lib/og-national-leaderboard";
 import {
   OgNationalPosterLayout,
   posterDimensions,
+  posterHeightCandidates,
   posterListedCount,
 } from "@/lib/og-national-poster";
+import { SITE_ORIGIN } from "@/lib/national-share";
 import { logError } from "@/lib/observability";
 
 export function parsePosterTop(searchParams: URLSearchParams): number {
@@ -18,7 +20,7 @@ async function imageToBytes(image: ImageResponse): Promise<ArrayBuffer> {
   return bytes;
 }
 
-/** Site-themed WhatsApp PNG — names & scores only, no portrait photos. */
+/** Site-themed story PNG (1080×1920 when supported; portrait thumbnails when consent allows). */
 export async function renderNationalPosterPng(requestedTop: number): Promise<{
   bytes: ArrayBuffer;
   filename: string;
@@ -31,38 +33,41 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
     const agg = await buildNationalAggregate();
     asOf = agg.updatedAt.slice(0, 10);
     accepted = agg.acceptedCount;
-    rows = ogRowsFromRanked(agg.rows, listedCount);
+    rows = ogRowsFromRanked(agg.rows, listedCount, SITE_ORIGIN);
   } catch (err) {
     logError("poster.aggregate", err);
   }
 
-  const { width, height } = posterDimensions(listedCount);
   const filename =
     requestedTop <= 10
-      ? `sauti-women-reps-top-${listedCount}-whatsapp.png`
-      : `sauti-women-reps-top-20-whatsapp.png`;
+      ? `sauti-women-reps-story-top-${listedCount}.png`
+      : `sauti-women-reps-story-top-20.png`;
 
   const caps = [...new Set([listedCount, 8, 5, 3])].filter((n) => n <= listedCount);
+  const heights = posterHeightCandidates();
   let lastErr: unknown;
   for (const cap of caps) {
     const slice = rows.slice(0, cap);
-    const dims = posterDimensions(cap);
-    try {
-      const image = new ImageResponse(
-        (
-          <OgNationalPosterLayout
-            listedCount={cap}
-            requestedTop={requestedTop}
-            rows={slice}
-            asOfDate={asOf}
-            acceptedCount={accepted}
-          />
-        ),
-        { width: dims.width, height: dims.height }
-      );
-      return { bytes: await imageToBytes(image), filename };
-    } catch (err) {
-      lastErr = err;
+    for (const canvasHeight of heights) {
+      const dims = posterDimensions(cap, canvasHeight);
+      try {
+        const image = new ImageResponse(
+          (
+            <OgNationalPosterLayout
+              listedCount={cap}
+              requestedTop={requestedTop}
+              rows={slice}
+              asOfDate={asOf}
+              acceptedCount={accepted}
+              canvasHeight={canvasHeight}
+            />
+          ),
+          { width: dims.width, height: dims.height }
+        );
+        return { bytes: await imageToBytes(image), filename };
+      } catch (err) {
+        lastErr = err;
+      }
     }
   }
 

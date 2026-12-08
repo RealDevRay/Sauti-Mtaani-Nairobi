@@ -150,16 +150,16 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "national.poster.trigger": { en: "Download poster", sw: "Pakua bango" },
   "national.poster.choose": { en: "Choose format", sw: "Chagua umbo" },
   "national.poster.hint": {
-    en: "PNG with site colours — no portrait photos.",
-    sw: "PNG kwa rangi za tovuti — bila picha za uso.",
+    en: "Vertical story PNG (1080×1920) · Sauti Mtaani branding · KEWOPA portraits",
+    sw: "PNG wima ya hadithi (1080×1920) · chapa ya Sauti Mtaani · picha za KEWOPA",
   },
   "national.poster.optionCard": {
-    en: "8 leaders — square card (WhatsApp)",
-    sw: "Wakuu 8 — kadi ya mraba (WhatsApp)",
+    en: "Top 8 — story image",
+    sw: "Bora 8 — picha ya hadithi",
   },
   "national.poster.optionTwenty": {
-    en: "Top 20 — full leaderboard",
-    sw: "Bora 20 — orodha kamili",
+    en: "Top 20 — story image",
+    sw: "Bora 20 — picha ya hadithi",
   },
   "national.poster.topN": { en: "Top {n}", sw: "Bora {n}" },
   "national.rankings.disclaimer": {

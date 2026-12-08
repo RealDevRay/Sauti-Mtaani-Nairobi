@@ -1,21 +1,33 @@
 import type { OgLeaderRow } from "./og-national-leaderboard";
-import { NATIONAL_PERFORMANCE_POLL_TITLE } from "./national-share";
 
-/** Satori / @vercel/og: each dimension ≤ 1200px. */
-export const POSTER_MAX_DIM = 1200;
-export const POSTER_WIDTH = 1080;
+/** Story-style share image (WhatsApp / IG). Ideal 9:16; renderer may fall back if OG height is capped. */
+export const POSTER_STORY_WIDTH = 1080;
+export const POSTER_STORY_HEIGHT = 1920;
+export const POSTER_STORY_HEIGHT_FALLBACK = 1200;
 
-/** Rows that fit cleanly on a WhatsApp square/portrait card (no portrait photos). */
+export const POSTER_WIDTH = POSTER_STORY_WIDTH;
+export const POSTER_MAX_DIM = POSTER_STORY_HEIGHT;
+
+/** Rows that fit on story canvas (2-column grid). */
 export function posterListedCount(requestedTop: number): number {
   return requestedTop <= 10 ? 8 : 20;
 }
 
-export function posterDimensions(listedCount: number): { width: number; height: number } {
-  return { width: POSTER_WIDTH, height: listedCount <= 8 ? 1080 : 1200 };
+export function posterDimensions(
+  listedCount: number,
+  height: number = POSTER_STORY_HEIGHT
+): { width: number; height: number } {
+  void listedCount;
+  return { width: POSTER_STORY_WIDTH, height };
 }
 
-/** Favicon-style SM mark from app/icon.svg (no external image fetch). */
-function PosterFaviconMark() {
+/** Taller story first; fall back if the edge OG pipeline rejects the height. */
+export function posterHeightCandidates(): number[] {
+  return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
+}
+
+function PosterFaviconMark({ size = 52 }: { size?: number }) {
+  const font = size < 44 ? 16 : 20;
   return (
     <div
       style={{
@@ -23,76 +35,119 @@ function PosterFaviconMark() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        width: 52,
-        height: 52,
+        width: size,
+        height: size,
         borderRadius: 10,
         background: "#0A2342",
       }}
     >
-      <div style={{ fontSize: 20, fontWeight: 800, color: "#FFFFFF", letterSpacing: 1 }}>SM</div>
-      <div style={{ width: 28, height: 4, borderRadius: 2, background: "#EA580C", marginTop: 4 }} />
+      <div style={{ fontSize: font, fontWeight: 800, color: "#FFFFFF", letterSpacing: 1 }}>SM</div>
+      <div style={{ width: size * 0.54, height: 4, borderRadius: 2, background: "#EA580C", marginTop: 4 }} />
     </div>
   );
 }
 
-function PosterRow({ r, dense }: { r: OgLeaderRow; dense: boolean }) {
+function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
+  const photo = compact ? 48 : 58;
+  const rankBox = compact ? 34 : 40;
   return (
     <div
       style={{
         display: "flex",
+        flexDirection: "row",
         alignItems: "center",
-        gap: dense ? 8 : 12,
-        padding: dense ? "6px 10px" : "8px 12px",
-        borderRadius: 10,
-        background: "#FFFFFF",
-        border: "1px solid #E2E8F0",
+        gap: compact ? 8 : 10,
+        padding: compact ? "6px 8px" : "8px 10px",
+        borderRadius: 8,
+        background: "#FDFBF7",
+        border: "2px solid #EA580C",
       }}
     >
+      {r.portraitUrl ? (
+        <img
+          src={r.portraitUrl}
+          alt=""
+          width={photo}
+          height={photo}
+          style={{
+            display: "flex",
+            width: photo,
+            height: photo,
+            borderRadius: 6,
+            objectFit: "cover",
+          }}
+        />
+      ) : (
+        <div
+          style={{
+            display: "flex",
+            width: photo,
+            height: photo,
+            borderRadius: 6,
+            background: "#E2E8F0",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: compact ? 12 : 14,
+            fontWeight: 700,
+            color: "#64748B",
+          }}
+        >
+          {r.rank}
+        </div>
+      )}
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+        <div
+          style={{
+            fontSize: compact ? 12 : 14,
+            fontWeight: 800,
+            color: "#0A2342",
+            lineHeight: 1.15,
+          }}
+        >
+          {r.name}
+        </div>
+        <div style={{ fontSize: compact ? 10 : 11, color: "#64748B" }}>{r.county}</div>
+        <div style={{ fontSize: compact ? 15 : 18, fontWeight: 800, color: "#EA580C", marginTop: 2 }}>{r.pct}</div>
+      </div>
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          width: dense ? 32 : 36,
-          height: dense ? 32 : 36,
-          borderRadius: 8,
+          width: rankBox,
+          height: rankBox,
           background: "#0A2342",
-          color: "#F5F0E8",
-          fontSize: dense ? 14 : 16,
+          color: "#FFFFFF",
+          fontSize: compact ? 13 : 15,
           fontWeight: 800,
         }}
       >
         {r.rank}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ fontSize: dense ? 14 : 17, fontWeight: 700, color: "#0A2342" }}>{r.name}</div>
-        <div style={{ fontSize: dense ? 11 : 13, color: "#64748B" }}>{r.county}</div>
-      </div>
-      <div style={{ fontSize: dense ? 16 : 22, fontWeight: 800, color: "#DC2626" }}>{r.pct}</div>
     </div>
   );
 }
 
 export function OgNationalPosterLayout({
   listedCount,
-  requestedTop,
   rows,
   asOfDate,
   acceptedCount,
+  canvasHeight,
 }: {
   listedCount: number;
   requestedTop: number;
   rows: OgLeaderRow[];
   asOfDate: string;
   acceptedCount: number;
+  canvasHeight: number;
 }) {
-  const dense = listedCount > 8;
+  const compact = listedCount > 8 || canvasHeight <= POSTER_STORY_HEIGHT_FALLBACK;
   const mid = Math.ceil(rows.length / 2);
-  const columns = dense ? [rows.slice(0, mid), rows.slice(mid)] : [rows];
-  const subtitle =
-    requestedTop <= 10 && listedCount < requestedTop
-      ? `Top ${listedCount} leaders · names & scores · full rankings online`
-      : `Top ${listedCount} · positive approval % · all counties on site`;
+  const columns = [rows.slice(0, mid), rows.slice(mid)];
+  const heroYearSize = compact ? 52 : 64;
+  const heroGap = compact ? 10 : 16;
+  const gridGap = compact ? 5 : 7;
 
   return (
     <div
@@ -112,87 +167,116 @@ export function OgNationalPosterLayout({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "20px 28px",
+          padding: compact ? "14px 20px" : "18px 24px",
           background: "#0B2039",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <PosterFaviconMark />
+        <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <PosterFaviconMark size={compact ? 44 : 52} />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#FFFFFF", letterSpacing: 1 }}>SAUTI MTAANI</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#F97316", letterSpacing: 1 }}>NAIROBI</div>
+            <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: compact ? 15 : 18, fontWeight: 800, color: "#FFFFFF", letterSpacing: 0.5 }}>
+                SAUTI MTAANI
+              </div>
+              <div style={{ fontSize: compact ? 15 : 18, fontWeight: 800, color: "#F97316", letterSpacing: 0.5 }}>
+                NAIROBI
+              </div>
             </div>
-            <div style={{ fontSize: 12, color: "#F5F0E8", marginTop: 2 }}>Citizen poll · Women Representatives 2026</div>
+            <div style={{ fontSize: 11, color: "#F5F0E8", marginTop: 2 }}>Citizen poll · Women Representatives</div>
           </div>
         </div>
         <div
           style={{
             display: "flex",
-            padding: "6px 12px",
+            padding: "5px 10px",
             borderRadius: 6,
             border: "2px solid #EA580C",
             color: "#FDBA74",
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: 700,
           }}
         >
-          LIVE RANKINGS
+          LIVE
         </div>
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "20px 28px 24px" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "#EA580C", letterSpacing: 1 }}>{subtitle}</div>
-          <div style={{ fontSize: dense ? 24 : 26, fontWeight: 800, lineHeight: 1.12, color: "#0A2342" }}>
-            {NATIONAL_PERFORMANCE_POLL_TITLE}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          padding: compact ? "16px 20px 12px" : "22px 28px 16px",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 4 }}>
+          <div
+            style={{
+              fontSize: compact ? 18 : 22,
+              fontWeight: 800,
+              letterSpacing: 1,
+              color: "#0A2342",
+              lineHeight: 1.1,
+            }}
+          >
+            WOMEN REPRESENTATIVES
           </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: dense ? "row" : "column",
-            flex: 1,
-            gap: 10,
-            marginTop: 14,
-          }}
-        >
-          {columns.map((col, colIndex) => (
-            <div
-              key={`col-${colIndex}`}
-              style={{ display: "flex", flex: 1, flexDirection: "column", gap: dense ? 5 : 7 }}
-            >
-              {col.map((r) => (
-                <PosterRow key={`${r.rank}-${r.name}`} r={r} dense={dense} />
-              ))}
-            </div>
-          ))}
+          <div style={{ fontSize: compact ? 16 : 19, fontWeight: 800, letterSpacing: 0.5, color: "#0A2342" }}>
+            PERFORMANCE RANKINGS
+          </div>
+          <div style={{ fontSize: heroYearSize, fontWeight: 800, color: "#EA580C", lineHeight: 1, marginTop: 4 }}>
+            2026
+          </div>
+          <div style={{ fontSize: compact ? 13 : 15, fontWeight: 700, color: "#EA580C" }}>All 47 counties</div>
+          <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+            Top {listedCount} · positive approval % · Ranks 1–{listedCount}
+          </div>
         </div>
 
         <div
           style={{
             display: "flex",
             flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-            paddingTop: 14,
-            marginTop: 10,
-            borderTop: "1px solid #E2E8F0",
-            fontSize: 12,
-            color: "#64748B",
+            flex: 1,
+            gap: gridGap,
+            marginTop: heroGap,
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <div>
-              {acceptedCount > 0
-                ? `${acceptedCount.toLocaleString()} citizen ratings · ${asOfDate}`
-                : `Live rankings · ${asOfDate}`}
+          {columns.map((col, colIndex) => (
+            <div
+              key={`col-${colIndex}`}
+              style={{ display: "flex", flex: 1, flexDirection: "column", gap: gridGap }}
+            >
+              {col.map((r) => (
+                <StoryCard key={`${r.rank}-${r.name}`} r={r} compact={compact} />
+              ))}
             </div>
-            <div>Voluntary poll — not an official election</div>
-          </div>
-          <div style={{ display: "flex", fontWeight: 700, color: "#EA580C" }}>sautimtaani.site</div>
+          ))}
         </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: compact ? "12px 20px" : "14px 28px",
+          background: "#0B2039",
+          fontSize: 11,
+          color: "#E2E8F0",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div style={{ display: "flex" }}>
+            {acceptedCount > 0
+              ? `${acceptedCount.toLocaleString()} citizen ratings · ${asOfDate}`
+              : `Live rankings · ${asOfDate}`}
+          </div>
+          <div style={{ display: "flex", fontSize: 10, color: "#94A3B8" }}>
+            Voluntary poll — not an official election · Portraits: KEWOPA
+          </div>
+        </div>
+        <div style={{ display: "flex", fontWeight: 800, color: "#F97316", fontSize: 13 }}>sautimtaani.site</div>
       </div>
     </div>
   );
