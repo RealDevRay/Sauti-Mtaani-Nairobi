@@ -694,6 +694,12 @@ let corePollsVerified = false;
  * - Every failure is swallowed and logged: a read path must keep serving even
  *   when provisioning cannot run (missing service role, RLS change, schema drift).
  */
+export async function ensureCorePollsProvisioned(
+  sb: Awaited<ReturnType<typeof createSupabaseServiceClient>>
+): Promise<void> {
+  await provisionCorePolls(sb);
+}
+
 async function provisionCorePolls(
   sb: Awaited<ReturnType<typeof createSupabaseServiceClient>>
 ): Promise<void> {
@@ -719,8 +725,9 @@ async function provisionCorePolls(
     const missingOptions = options.filter((o) => questionIds.has(o.question_id));
 
     // Order matters: questions reference polls, options reference questions.
+    const basicPolls = missingPolls.map(({ scope, poll_kind, results_presentation, ...rest }) => rest);
     const results = [
-      await sb.from("polls").upsert(missingPolls, { onConflict: "id", ignoreDuplicates: true }),
+      await sb.from("polls").upsert(basicPolls, { onConflict: "id", ignoreDuplicates: true }),
       await sb.from("questions").upsert(missingQuestions, { onConflict: "id", ignoreDuplicates: true }),
       await sb.from("question_options").upsert(missingOptions, { onConflict: "id", ignoreDuplicates: true }),
     ];
@@ -728,6 +735,20 @@ async function provisionCorePolls(
     if (failure?.error) {
       logError("polls.core_provision_failed", failure.error, { missingPolls: missingPolls.length });
       return;
+    }
+    for (const p of missingPolls) {
+      if (!p.scope && !p.poll_kind && !p.results_presentation) continue;
+      const { error: metaErr } = await sb
+        .from("polls")
+        .update({
+          scope: p.scope ?? null,
+          poll_kind: p.poll_kind ?? null,
+          results_presentation: p.results_presentation ?? null,
+        })
+        .eq("id", p.id);
+      if (metaErr) {
+        logError("polls.core_provision_metadata", metaErr, { pollId: p.id });
+      }
     }
     logInfo("polls.core_provisioned", "Inserted missing core polls", {
       polls: missingPolls.length,

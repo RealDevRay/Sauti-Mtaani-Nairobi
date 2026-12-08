@@ -11,7 +11,9 @@ import { getValidatedVoterUuidFromCookies } from "./voter";
 import { writeAudit } from "./staff";
 import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS } from "./rate-limit";
 import { NATIONAL_ASSESSMENT_TERM, NATIONAL_PERFORMANCE_POLL_ID } from "./national-constants";
-import { isValidCountyCode, representativeIdForCounty } from "./county-codes";
+import { isValidCountyCode } from "./county-codes";
+import { ensureCorePollsProvisioned } from "./polls";
+import { ensureNationalDirectoryRow, resolveVoterCountyCode } from "./national-submit-prep";
 
 export type SubmissionResult =
   | { ok: true; submissionId: string; flagged: boolean }
@@ -77,10 +79,12 @@ export async function submitPollAtomic(
     return { ok: false, code: "server", message: "Service unavailable." };
   }
 
+  await ensureCorePollsProvisioned(sb);
+
   // --- Poll state (server-authoritative) ---
   const { data: poll } = await sb
     .from("polls")
-    .select("id, status, opens_at, closes_at, scope, poll_kind")
+    .select("id, status, opens_at, closes_at")
     .eq("id", pollId)
     .single();
   if (!poll || (poll as { status: string }).status !== "live") {
@@ -98,7 +102,7 @@ export async function submitPollAtomic(
   // --- Voter must exist (registered + consented) ---
   const { data: voter } = await sb
     .from("voters")
-    .select("id, ward_slug, age_band, gender, county_code")
+    .select("id, ward_slug, age_band, gender")
     .eq("id", voterUuid)
     .single();
   if (!voter) {
@@ -112,29 +116,27 @@ export async function submitPollAtomic(
     ward_slug: string | null;
     age_band: string;
     gender: string;
-    county_code: string | null;
   };
 
-  const pollMeta = poll as { scope?: string | null; poll_kind?: string | null };
-  const isNationalPerformance =
-    pollId === NATIONAL_PERFORMANCE_POLL_ID || pollMeta.poll_kind === "officeholder_performance";
+  const isNationalPerformance = pollId === NATIONAL_PERFORMANCE_POLL_ID;
 
   let submissionCounty: string | null = null;
   let representativeId: string | null = null;
   if (isNationalPerformance) {
-    const voterCounty = v.county_code;
+    const voterCounty = await resolveVoterCountyCode(sb, v);
     if (!voterCounty || !isValidCountyCode(voterCounty)) {
       return {
         ok: false,
         code: "invalid",
-        message: "Please register with your county before participating in this poll.",
+        message:
+          "Please register with your county before participating in this poll (use the national registration flow if you are outside Nairobi).",
       };
     }
     if (bodyCounty && bodyCounty !== voterCounty) {
       return { ok: false, code: "invalid", message: "County does not match your registration." };
     }
     submissionCounty = voterCounty;
-    representativeId = representativeIdForCounty(voterCounty);
+    representativeId = await ensureNationalDirectoryRow(sb, voterCounty);
     if (!representativeId) {
       return { ok: false, code: "invalid", message: "Invalid county." };
     }

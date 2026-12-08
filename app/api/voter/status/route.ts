@@ -17,14 +17,23 @@ export async function GET() {
     const sb = await createSupabaseServiceClient();
     const { data } = await sb
       .from("voters")
-      .select("id, county_code, ward_slug")
+      .select("id, ward_slug")
       .eq("id", voterId)
       .maybeSingle();
     if (data) {
-      const row = data as { county_code?: string | null; ward_slug?: string | null };
+      const row = data as { ward_slug?: string | null };
+      let countyCode: string | null = null;
+      const { data: ext } = await sb
+        .from("voters")
+        .select("county_code")
+        .eq("id", voterId)
+        .maybeSingle();
+      const cc = (ext as { county_code?: string | null } | null)?.county_code;
+      if (cc) countyCode = cc;
+      else if (row.ward_slug) countyCode = "047";
       return NextResponse.json({
         phase: "registered" as const,
-        countyCode: row.county_code ?? "047",
+        ...(countyCode ? { countyCode } : {}),
         wardSlug: row.ward_slug ?? null,
       });
     }
