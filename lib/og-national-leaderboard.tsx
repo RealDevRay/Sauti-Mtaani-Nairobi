@@ -4,6 +4,7 @@ export type OgLeaderRow = {
   rank: number;
   name: string;
   county: string;
+  countyCode?: string;
   pct: string;
   approvalPct: number;
   ratingCount: number;
@@ -177,6 +178,7 @@ export function ogRowsFromRanked(
       rank: r.rank!,
       name: r.representativeName,
       county: r.countyName,
+      countyCode: r.countyCode,
       pct: formatApprovalPct(r.positiveApprovalPct),
       approvalPct: r.positiveApprovalPct ?? 0,
       ratingCount: r.substantive ?? 0,

@@ -34,11 +34,13 @@ function NationalRankingCard({
         <h3 className="text-base font-bold leading-snug text-nairobi-deep dark:text-warm-sand">
           {row.representativeName}
         </h3>
-        <p className="mt-0.5 text-xs font-medium text-text-secondary dark:text-stone-400">{row.countyName}</p>
+        <p className="mt-0.5 text-xs font-medium text-text-secondary dark:text-stone-400">
+          {row.countyCode} · {row.countyName}
+        </p>
         <div
           className="mt-2 h-1.5 overflow-hidden rounded-sm bg-surface-muted dark:bg-white/10"
           role="img"
-          aria-label={`${row.representativeName}, ${row.countyName}: positive approval ${displayPct}`}
+          aria-label={`${row.representativeName}, ${row.countyCode} ${row.countyName}: positive approval ${displayPct}`}
         >
           <div
             className="h-full rounded-sm bg-nairobi-deep transition-[width] dark:bg-warm-sand/90"

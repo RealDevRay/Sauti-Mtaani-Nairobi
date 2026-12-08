@@ -1,6 +1,10 @@
 import type { OgLeaderRow } from "./og-national-leaderboard";
 import { NATIONAL_PERFORMANCE_POLL_TITLE } from "./national-share";
 
+function countyLine(code: string | undefined, name: string): string {
+  return code ? `${code} · ${name}` : name;
+}
+
 export const POSTER_STORY_WIDTH = 1080;
 export const POSTER_STORY_HEIGHT = 1920;
 export const POSTER_STORY_HEIGHT_FALLBACK = 1200;
@@ -143,7 +147,7 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
             marginTop: 2,
           }}
         >
-          {r.county}
+          {countyLine(r.countyCode, r.county)}
         </div>
         <div
           style={{

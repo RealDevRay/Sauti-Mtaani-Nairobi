@@ -10,6 +10,7 @@ describe("ogRowsFromRanked portrait URLs", () => {
           representativeName: "Esther Passaris",
           countyName: "Nairobi",
           countyCode: "047",
+          countySlug: "nairobi",
           positiveApprovalPct: 95.1,
           portraitSources: ["/images/women-reps/047-nairobi.webp"],
         },
@@ -17,5 +18,6 @@ describe("ogRowsFromRanked portrait URLs", () => {
       1
     );
     expect(rows[0].portraitUrl).toBe("https://www.sautimtaani.site/api/og-portrait?code=047");
+    expect(rows[0].countyCode).toBe("047");
   });
 });
