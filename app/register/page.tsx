@@ -7,6 +7,8 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { WardCombobox } from "@/components/WardCombobox";
+import { CountyCombobox } from "@/components/CountyCombobox";
+import { NAIROBI_COUNTY_CODE } from "@/lib/national-constants";
 import { Spinner } from "@/components/Spinner";
 
 export default function RegisterPage() {
@@ -22,7 +24,9 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   // Return leg of the voting flow: back to the poll the resident started.
   const next = safeNextPath(searchParams.get("next"));
+  const nationalScope = searchParams.get("scope") === "national";
   const [lang] = useLang();
+  const [county, setCounty] = useState("");
   const [ward, setWard] = useState("");
   const [ageBand, setAgeBand] = useState("");
   const [gender, setGender] = useState("");
@@ -33,7 +37,11 @@ function RegisterForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!ward) return setError(t(lang, "register.errWard"));
+    if (nationalScope && !county) {
+      return setError(lang === "sw" ? "Chagua kaunti yako." : "Please select your county.");
+    }
+    const effectiveCounty = nationalScope ? county : NAIROBI_COUNTY_CODE;
+    if (effectiveCounty === NAIROBI_COUNTY_CODE && !ward) return setError(t(lang, "register.errWard"));
     if (!ageBand) return setError(t(lang, "register.errAge"));
     if (!gender) return setError(t(lang, "register.errGender"));
     setBusy(true);
@@ -45,7 +53,8 @@ function RegisterForm() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          wardSlug: ward,
+          ...(nationalScope ? { countyCode: effectiveCounty } : {}),
+          ...(effectiveCounty === NAIROBI_COUNTY_CODE ? { wardSlug: ward } : {}),
           ageBand,
           gender,
           firstName: firstName.trim() || undefined,
@@ -88,7 +97,30 @@ function RegisterForm() {
 
       {/* Type-ahead combobox: 100+ wards grouped under 17 constituencies is painful
           to scroll in a native <select> on the phones most residents use. */}
-      <WardCombobox value={ward} onChange={setWard} invalid={error === t(lang, "register.errWard")} />
+      {nationalScope ? (
+        <CountyCombobox
+          value={county}
+          onChange={(code) => {
+            setCounty(code);
+            if (code !== NAIROBI_COUNTY_CODE) setWard("");
+          }}
+          invalid={Boolean(error?.includes("county") || error?.includes("kaunti"))}
+        />
+      ) : null}
+      {(!nationalScope || county === NAIROBI_COUNTY_CODE || county === "") && (
+        <WardCombobox
+          value={ward}
+          onChange={setWard}
+          invalid={error === t(lang, "register.errWard")}
+        />
+      )}
+      {nationalScope && county && county !== NAIROBI_COUNTY_CODE ? (
+        <p className="text-xs text-text-secondary">
+          {lang === "sw"
+            ? "Huduma za taifa za Sauti Mtaani hazihitaji kata ya Nairobi kwa kaunti nyingine."
+            : "National participation does not require a Nairobi ward for counties outside Nairobi."}
+        </p>
+      ) : null}
 
       <fieldset>
         <legend className="label text-xs uppercase tracking-wider text-muted-stone">{t(lang, "register.ageLegend")} *</legend>

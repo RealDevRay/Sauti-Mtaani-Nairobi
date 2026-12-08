@@ -57,6 +57,8 @@ export const submissionBodySchema = z.object({
   }),
   answers: z.array(answerSchema).min(1).max(50),
   receiptExists: z.boolean().optional(),
+  /** National officeholder poll: must match registered voter county (validated server-side). */
+  countyCode: z.string().regex(/^[0-9]{3}$/).optional(),
 }).strict();
 
 /** @deprecated Use submissionBodySchema; voter id is server-bound. */

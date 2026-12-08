@@ -1,6 +1,11 @@
 import { createSupabaseServiceClient } from "./supabase-server";
 import { isServiceRoleConfigured } from "./env";
 import { logError, logInfo } from "./observability";
+import {
+  NATIONAL_PERFORMANCE_POLL_ID,
+  NATIONAL_PERFORMANCE_QUESTION_ID,
+  NATIONAL_RATING_OPTION_IDS,
+} from "./national-constants";
 
 export interface PollOption { id: string; label: string; labelSw?: string; displayOrder: number }
 export interface PollQuestion {
@@ -14,6 +19,10 @@ export interface PollQuestion {
   allowOther: boolean;
   options: PollOption[];
 }
+export type PollScope = "nairobi" | "national";
+export type PollKind = "election_preference" | "officeholder_performance" | "general_survey";
+export type ResultsPresentation = "candidate_ranking" | "county_approval" | "charts";
+
 export interface Poll {
   id: string;
   title: string;
@@ -26,6 +35,9 @@ export interface Poll {
   isPerennial: boolean;
   questions: PollQuestion[];
   ngaaf?: boolean;
+  scope?: PollScope;
+  pollKind?: PollKind;
+  resultsPresentation?: ResultsPresentation;
 }
 
 /**
@@ -231,6 +243,27 @@ const POLL_SW: Record<string, PollSwEntry> = {
       },
       "80000000-0000-4000-8000-000000000002": {
         prompt: "Una imani kiasi gani kwamba mwathirika wa GBV katika mtaa wako anaweza kupata haki ya haraka na ya siri?",
+      },
+    },
+  },
+  [NATIONAL_PERFORMANCE_POLL_ID]: {
+    title: "Ukadiriaji wa Utendaji wa Mawakilishi wa Wanawake 2026",
+    description:
+      "Tathmini utendaji wa Mwakilishi wa Wanawake wa kaunti yako katika kipindi cha 2022–2026.",
+    intro:
+      "Hili ni kura ya hiari ya maoni ya umma. Majibu yako hayajalinganiwa na utendaji wa kulingana na ushahidi wa vyombo vya habari.",
+    questions: {
+      [NATIONAL_PERFORMANCE_QUESTION_ID]: {
+        prompt:
+          "Je, unatathmini vipi utendaji wa Mwakilishi wa Wanawake wa kaunti yako katika kipindi cha 2022–2026?",
+        options: {
+          [NATIONAL_RATING_OPTION_IDS.excellent]: "Nzuri sana",
+          [NATIONAL_RATING_OPTION_IDS.good]: "Nzuri",
+          [NATIONAL_RATING_OPTION_IDS.fair]: "Wastani",
+          [NATIONAL_RATING_OPTION_IDS.poor]: "Mbaya",
+          [NATIONAL_RATING_OPTION_IDS.veryPoor]: "Mbaya sana",
+          [NATIONAL_RATING_OPTION_IDS.insufficient]: "Taarifa haitoshi",
+        },
       },
     },
   },
@@ -531,6 +564,40 @@ const RAW_SEED_POLLS: Poll[] = [
       },
     ],
   },
+  {
+    id: NATIONAL_PERFORMANCE_POLL_ID,
+    title: "Women Representatives Performance Rankings 2026",
+    description:
+      "Rate your county Woman Representative's overall performance during the 2022–2026 assessment period.",
+    intro:
+      "This is a voluntary public opinion poll. Your rating is separate from the documented achievements dashboard, which compiles publicly available evidence.",
+    status: "live",
+    isPerennial: false,
+    ngaaf: false,
+    scope: "national",
+    pollKind: "officeholder_performance",
+    resultsPresentation: "county_approval",
+    questions: [
+      {
+        id: NATIONAL_PERFORMANCE_QUESTION_ID,
+        type: "single_choice",
+        prompt:
+          "How would you rate the overall performance of your county Woman Representative during the 2022–2026 assessment period?",
+        isRequired: true,
+        displayOrder: 0,
+        maxChoices: null,
+        allowOther: false,
+        options: [
+          { id: NATIONAL_RATING_OPTION_IDS.excellent, label: "Excellent", displayOrder: 0 },
+          { id: NATIONAL_RATING_OPTION_IDS.good, label: "Good", displayOrder: 1 },
+          { id: NATIONAL_RATING_OPTION_IDS.fair, label: "Fair", displayOrder: 2 },
+          { id: NATIONAL_RATING_OPTION_IDS.poor, label: "Poor", displayOrder: 3 },
+          { id: NATIONAL_RATING_OPTION_IDS.veryPoor, label: "Very poor", displayOrder: 4 },
+          { id: NATIONAL_RATING_OPTION_IDS.insufficient, label: "Insufficient information", displayOrder: 5 },
+        ],
+      },
+    ],
+  },
 ];
 
 export const SEED_POLLS: Poll[] = (() => {
@@ -553,7 +620,17 @@ export const SEED_POLLS: Poll[] = (() => {
  * already falls back to the `3333…` id prefix.
  */
 export function corePollRows(): {
-  polls: { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean }[];
+  polls: {
+    id: string;
+    title: string;
+    description: string;
+    intro: string;
+    status: string;
+    is_perennial: boolean;
+    scope?: PollScope;
+    poll_kind?: PollKind;
+    results_presentation?: ResultsPresentation;
+  }[];
   questions: { id: string; poll_id: string; type: string; prompt: string; is_required: boolean; display_order: number; max_choices: number | null; allow_other: boolean }[];
   options: { id: string; question_id: string; label: string; display_order: number }[];
 } {
@@ -565,6 +642,9 @@ export function corePollRows(): {
       intro: p.intro,
       status: p.status,
       is_perennial: p.isPerennial,
+      ...(p.scope ? { scope: p.scope } : {}),
+      ...(p.pollKind ? { poll_kind: p.pollKind } : {}),
+      ...(p.resultsPresentation ? { results_presentation: p.resultsPresentation } : {}),
     })),
     questions: RAW_SEED_POLLS.flatMap((p) =>
       p.questions.map((q) => ({
@@ -668,7 +748,19 @@ export async function listPolls(): Promise<Poll[]> {
     // core polls still shows (and can accept votes for) all of them.
     await provisionCorePolls(sb);
     const { data: polls } = await sb.from("polls").select("*").in("status", ["live", "closed"]).order("created_at");
-    const rows = (polls as unknown as { id: string; title: string; description: string; intro: string; status: string; is_perennial: boolean; is_ngaaf?: boolean | null; created_at?: string }[] | null) ?? [];
+    const rows = (polls as unknown as {
+      id: string;
+      title: string;
+      description: string;
+      intro: string;
+      status: string;
+      is_perennial: boolean;
+      is_ngaaf?: boolean | null;
+      scope?: PollScope | null;
+      poll_kind?: PollKind | null;
+      results_presentation?: ResultsPresentation | null;
+      created_at?: string;
+    }[] | null) ?? [];
     if (rows.length === 0) return SEED_POLLS;
     const pollIds = rows.map((p) => p.id);
     // Three queries total, assembled in memory (was N+1: ~17 round trips for 4 polls).
@@ -720,6 +812,9 @@ export async function listPolls(): Promise<Poll[]> {
               p.id.startsWith("6666") ||
               p.id.startsWith("7777") ||
               p.id.startsWith("8888"),
+        scope: p.scope ?? undefined,
+        pollKind: p.poll_kind ?? undefined,
+        resultsPresentation: p.results_presentation ?? undefined,
         questions: qsByPoll.get(p.id) ?? [],
       })
     );

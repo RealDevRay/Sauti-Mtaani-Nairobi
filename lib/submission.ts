@@ -10,6 +10,8 @@ import { submissionBodySchema } from "./validation";
 import { getValidatedVoterUuidFromCookies } from "./voter";
 import { writeAudit } from "./staff";
 import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS } from "./rate-limit";
+import { NATIONAL_ASSESSMENT_TERM, NATIONAL_PERFORMANCE_POLL_ID } from "./national-constants";
+import { isValidCountyCode, representativeIdForCounty } from "./county-codes";
 
 export type SubmissionResult =
   | { ok: true; submissionId: string; flagged: boolean }
@@ -48,7 +50,7 @@ export async function submitPollAtomic(
   if (!parsed.success) {
     return { ok: false, code: "invalid", message: "Invalid submission." };
   }
-  const { pollId, browserSignal, answers } = parsed.data;
+  const { pollId, browserSignal, answers, countyCode: bodyCounty } = parsed.data;
 
   // Validate browser signal shape strictly (malformed -> invalid, never stored raw)
   const normSignalCheck = normalizeBrowserSignal(browserSignal);
@@ -78,7 +80,7 @@ export async function submitPollAtomic(
   // --- Poll state (server-authoritative) ---
   const { data: poll } = await sb
     .from("polls")
-    .select("id, status, opens_at, closes_at")
+    .select("id, status, opens_at, closes_at, scope, poll_kind")
     .eq("id", pollId)
     .single();
   if (!poll || (poll as { status: string }).status !== "live") {
@@ -96,7 +98,7 @@ export async function submitPollAtomic(
   // --- Voter must exist (registered + consented) ---
   const { data: voter } = await sb
     .from("voters")
-    .select("id, ward_slug, age_band, gender")
+    .select("id, ward_slug, age_band, gender, county_code")
     .eq("id", voterUuid)
     .single();
   if (!voter) {
@@ -105,7 +107,38 @@ export async function submitPollAtomic(
     // resident on an error they cannot act on.
     return { ok: false, code: "unregistered", message: "Registration is required before voting." };
   }
-  const v = voter as { id: string; ward_slug: string; age_band: string; gender: string };
+  const v = voter as {
+    id: string;
+    ward_slug: string | null;
+    age_band: string;
+    gender: string;
+    county_code: string | null;
+  };
+
+  const pollMeta = poll as { scope?: string | null; poll_kind?: string | null };
+  const isNationalPerformance =
+    pollId === NATIONAL_PERFORMANCE_POLL_ID || pollMeta.poll_kind === "officeholder_performance";
+
+  let submissionCounty: string | null = null;
+  let representativeId: string | null = null;
+  if (isNationalPerformance) {
+    const voterCounty = v.county_code;
+    if (!voterCounty || !isValidCountyCode(voterCounty)) {
+      return {
+        ok: false,
+        code: "invalid",
+        message: "Please register with your county before participating in this poll.",
+      };
+    }
+    if (bodyCounty && bodyCounty !== voterCounty) {
+      return { ok: false, code: "invalid", message: "County does not match your registration." };
+    }
+    submissionCounty = voterCounty;
+    representativeId = representativeIdForCounty(voterCounty);
+    if (!representativeId) {
+      return { ok: false, code: "invalid", message: "Invalid county." };
+    }
+  }
 
   // --- Rate limit: atomic reservation per IP digest (rolling 60 min) ---
   const subLimits = RATE_LIMIT_DEFAULTS.submission;
@@ -250,6 +283,13 @@ export async function submitPollAtomic(
       ip_digest: ipD,
       browser_digest: brD,
       resubmission_suspected: flagged,
+      ...(isNationalPerformance
+        ? {
+            county_code: submissionCounty,
+            representative_id: representativeId,
+            assessment_term: NATIONAL_ASSESSMENT_TERM,
+          }
+        : {}),
     })
     .select("id")
     .single();

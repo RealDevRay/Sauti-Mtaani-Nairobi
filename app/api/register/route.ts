@@ -4,20 +4,48 @@ import { cookies, headers } from "next/headers";
 import { extractTrustedClientIp, digestForRateLimit } from "@/lib/network";
 import { RATE_LIMIT_LANES, reserveRateLimit, RATE_LIMIT_DEFAULTS, retryAfterHeader } from "@/lib/rate-limit";
 import { getWardInfo, AGE_BANDS, GENDERS } from "@/lib/nairobi-wards";
+import { isValidCountyCode } from "@/lib/county-codes";
+import { womenRepByCountyCode } from "@/lib/women-reps-directory";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { createSupabaseServiceClient } from "@/lib/supabase-server";
 import { VOTER_COOKIE_NAME } from "@/lib/voter";
 
-const schema = z.object({
-  wardSlug: z.string().min(1),
-  ageBand: z.enum(AGE_BANDS as unknown as [string, ...string[]]),
-  gender: z.enum(GENDERS as unknown as [string, ...string[]]),
-  firstName: z
-    .string()
-    .max(60)
-    .regex(/^[A-Za-z'’\-\s]*$/)
-    .optional(),
-});
+const schema = z
+  .object({
+    wardSlug: z.string().min(1).optional(),
+    countyCode: z
+      .string()
+      .regex(/^[0-9]{3}$/)
+      .optional(),
+    ageBand: z.enum(AGE_BANDS as unknown as [string, ...string[]]),
+    gender: z.enum(GENDERS as unknown as [string, ...string[]]),
+    firstName: z
+      .string()
+      .max(60)
+      .regex(/^[A-Za-z'’\-\s]*$/)
+      .optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.wardSlug && !data.countyCode) {
+      ctx.addIssue({ code: "custom", message: "County or ward required", path: ["countyCode"] });
+      return;
+    }
+    const cc = data.countyCode ?? "047";
+    if (cc === "047" && !data.wardSlug) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Nairobi registration requires a ward",
+        path: ["wardSlug"],
+      });
+    }
+    if (cc !== "047" && data.wardSlug) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Ward is only required for Nairobi",
+        path: ["wardSlug"],
+      });
+    }
+  });
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
@@ -25,9 +53,22 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ ok: false, message: "Please check your registration details." }, { status: 400 });
   }
-  const ward = getWardInfo(parsed.data.wardSlug);
-  if (!ward) {
-    return NextResponse.json({ ok: false, message: "Please select a valid Nairobi ward." }, { status: 400 });
+  const countyCode =
+    parsed.data.countyCode ?? (parsed.data.wardSlug ? "047" : null);
+  if (!countyCode || !isValidCountyCode(countyCode)) {
+    return NextResponse.json({ ok: false, message: "Please select a valid county." }, { status: 400 });
+  }
+  const ward = parsed.data.wardSlug ? getWardInfo(parsed.data.wardSlug) : null;
+  if (countyCode === "047") {
+    if (!ward) {
+      return NextResponse.json({ ok: false, message: "Please select a valid Nairobi ward." }, { status: 400 });
+    }
+  } else if (parsed.data.wardSlug) {
+    return NextResponse.json({ ok: false, message: "Ward is only required for Nairobi county." }, { status: 400 });
+  }
+  const countyMeta = womenRepByCountyCode(countyCode);
+  if (!countyMeta) {
+    return NextResponse.json({ ok: false, message: "Please select a valid county." }, { status: 400 });
   }
 
   const cookieUuid = cookies().get(VOTER_COOKIE_NAME)?.value ?? null;
@@ -64,9 +105,10 @@ export async function POST(req: Request) {
     const { error } = await sb.from("voters").upsert(
       {
         id: voterUuid,
-        ward_slug: ward.slug,
-        ward_name: ward.name,
-        constituency: ward.constituency,
+        county_code: countyCode,
+        ward_slug: ward?.slug ?? null,
+        ward_name: ward?.name ?? null,
+        constituency: ward?.constituency ?? null,
         age_band: parsed.data.ageBand,
         gender: parsed.data.gender,
         first_name: parsed.data.firstName?.trim() || null,

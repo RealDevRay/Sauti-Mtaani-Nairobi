@@ -18,6 +18,8 @@ import { useLang } from "@/lib/use-lang";
 import { candidateImageSources } from "@/lib/candidate-images";
 import { LanguageToggle } from "./LanguageToggle";
 import { CandidateThumb } from "./CandidateThumb";
+import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
+import { womenRepByCountyCode, portraitSourcesForRep } from "@/lib/women-reps-directory";
 import { Spinner } from "./Spinner";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/flow";
 import { handleRadioGroupKeyDown } from "@/lib/radio-roving";
@@ -62,7 +64,10 @@ export function PollForm({
   const [error, setError] = useState<string | null>(null);
   const [restored, setRestored] = useState(false);
   const [draft, setDraft] = useState<AnswerDraftState>({ choices: {}, ratings: {}, texts: {}, others: {} });
+  const [voterCounty, setVoterCounty] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement | null>(null);
+  const isNationalPerformance =
+    poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.pollKind === "officeholder_performance";
 
   // Validation failures surface above the submit button — move focus there so
   // residents on long forms (and screen readers) actually encounter the message.
@@ -90,6 +95,14 @@ export function PollForm({
     } catch {
       setNextPoll(remainingPolls[0] ?? null);
     }
+    if (isNationalPerformance) {
+      fetch("/api/voter/status", { credentials: "same-origin" })
+        .then((r) => r.json())
+        .then((data: { countyCode?: string }) => {
+          if (data.countyCode) setVoterCounty(data.countyCode);
+        })
+        .catch(() => undefined);
+    }
     // IndexedDB mirror check (best effort)
     if (hasReceipt !== false) {
       try {
@@ -105,7 +118,7 @@ export function PollForm({
         };
       } catch { /* ignore */ }
     }
-  }, [poll.id, hasReceipt, remainingPolls]);
+  }, [poll.id, hasReceipt, remainingPolls, isNationalPerformance]);
 
   const questions = useMemo(() => orderedQuestions(poll.questions), [poll.questions]);
   const progress = useMemo(() => pollProgress(questions, draft), [questions, draft]);
@@ -159,6 +172,7 @@ export function PollForm({
           browserSignal: signal,
           answers: buildAnswers(questions, draft),
           receiptExists: Boolean(localStorage.getItem(receiptKey(poll.id))),
+          ...(voterCounty ? { countyCode: voterCounty } : {}),
         }),
       });
       const data = await res.json();
@@ -299,6 +313,43 @@ export function PollForm({
           {pollIntro(poll, lang)}
         </div>
       )}
+
+      {isNationalPerformance && voterCounty ? (
+        (() => {
+          const rep = womenRepByCountyCode(voterCounty);
+          if (!rep) return null;
+          return (
+            <div className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-civic-white p-4 dark:border-white/10 dark:bg-white/5 sm:flex-row sm:items-center">
+              <CandidateThumb
+                label={rep.displayName}
+                sources={portraitSourcesForRep(rep)}
+                size="ranking"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">
+                  {lang === "sw" ? "Kaunti yako" : "Your county"}
+                </p>
+                <p className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+                  {rep.displayName}
+                </p>
+                <p className="text-sm text-text-secondary">{rep.county}</p>
+                <Link
+                  href={`/women-representatives/${rep.slug}#evidence`}
+                  className="mt-1 inline-block text-xs font-semibold underline"
+                >
+                  {lang === "sw" ? "Angalia ushahidi uliodokumentishwa" : "View documented evidence profile"}
+                </Link>
+              </div>
+            </div>
+          );
+        })()
+      ) : isNationalPerformance ? (
+        <p className="text-sm text-civic-red">
+          {lang === "sw"
+            ? "Kaunti haijulikani. Tafadhali kamilisha usajili wako na kaunti yako."
+            : "County unknown. Please complete registration with your county."}
+        </p>
+      ) : null}
 
       <div className="space-y-2 border-b border-stone-200/80 pb-4 dark:border-white/10" aria-labelledby="poll-progress-label">
         <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-stone">

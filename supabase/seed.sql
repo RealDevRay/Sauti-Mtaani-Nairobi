@@ -192,3 +192,40 @@ insert into public.question_options(id, question_id, label, display_order) value
 ('90000000-0000-4000-8000-000000001005', '90000000-0000-4000-8000-000000000001', 'Subsidized cooking gas & clean energy for informal settlement households', 4)
 on conflict (id) do nothing;
 
+-- ===== POLL 10: National Women Representatives Performance 2026 (requires migration 013 scope columns) =====
+insert into public.polls (id, title, description, intro, status, is_perennial, scope, poll_kind, results_presentation)
+values (
+  'a1111111-1111-4111-8111-111111111101',
+  'Women Representatives Performance Rankings 2026',
+  'Rate your county Woman Representative''s overall performance during the 2022–2026 assessment period.',
+  'This is a voluntary public opinion poll. Your rating is separate from the documented achievements dashboard.',
+  'live',
+  false,
+  'national',
+  'officeholder_performance',
+  'county_approval'
+)
+on conflict (id) do nothing;
+
+insert into public.questions (id, poll_id, type, prompt, is_required, display_order, max_choices, allow_other)
+values (
+  'a1111111-1111-4111-8111-111111111201',
+  'a1111111-1111-4111-8111-111111111101',
+  'single_choice',
+  'How would you rate the overall performance of your county Woman Representative during the 2022–2026 assessment period?',
+  true,
+  0,
+  null,
+  false
+)
+on conflict (id) do nothing;
+
+insert into public.question_options (id, question_id, label, display_order) values
+  ('a1111111-1111-4111-8111-111111112101', 'a1111111-1111-4111-8111-111111111201', 'Excellent', 0),
+  ('a1111111-1111-4111-8111-111111112102', 'a1111111-1111-4111-8111-111111111201', 'Good', 1),
+  ('a1111111-1111-4111-8111-111111112103', 'a1111111-1111-4111-8111-111111111201', 'Fair', 2),
+  ('a1111111-1111-4111-8111-111111112104', 'a1111111-1111-4111-8111-111111111201', 'Poor', 3),
+  ('a1111111-1111-4111-8111-111111112105', 'a1111111-1111-4111-8111-111111111201', 'Very poor', 4),
+  ('a1111111-1111-4111-8111-111111112106', 'a1111111-1111-4111-8111-111111111201', 'Insufficient information', 5)
+on conflict (id) do nothing;
+

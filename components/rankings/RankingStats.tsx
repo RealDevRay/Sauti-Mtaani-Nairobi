@@ -6,6 +6,8 @@ export interface RankingStatsProps {
   constituencyCount: number;
   wardCount: number;
   lastUpdatedLabel: string | null;
+  constituencyLabel?: string;
+  wardLabel?: string;
 }
 
 export function RankingStats({
@@ -14,6 +16,8 @@ export function RankingStats({
   constituencyCount,
   wardCount,
   lastUpdatedLabel,
+  constituencyLabel,
+  wardLabel,
 }: RankingStatsProps) {
   const items = [
     {
@@ -28,13 +32,13 @@ export function RankingStats({
     },
     {
       value: String(constituencyCount),
-      en: "Constituencies",
-      sw: "Maeneo bunge",
+      en: constituencyLabel ?? "Constituencies",
+      sw: constituencyLabel ?? "Maeneo bunge",
     },
     {
       value: String(wardCount),
-      en: "Wards",
-      sw: "Wodi",
+      en: wardLabel ?? "Wards",
+      sw: wardLabel ?? "Wodi",
     },
   ];
 

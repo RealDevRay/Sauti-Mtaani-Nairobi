@@ -15,9 +15,18 @@ export async function GET() {
   }
   try {
     const sb = await createSupabaseServiceClient();
-    const { data } = await sb.from("voters").select("id").eq("id", voterId).maybeSingle();
+    const { data } = await sb
+      .from("voters")
+      .select("id, county_code, ward_slug")
+      .eq("id", voterId)
+      .maybeSingle();
     if (data) {
-      return NextResponse.json({ phase: "registered" as const });
+      const row = data as { county_code?: string | null; ward_slug?: string | null };
+      return NextResponse.json({
+        phase: "registered" as const,
+        countyCode: row.county_code ?? "047",
+        wardSlug: row.ward_slug ?? null,
+      });
     }
     return NextResponse.json({ phase: "consented" as const });
   } catch {

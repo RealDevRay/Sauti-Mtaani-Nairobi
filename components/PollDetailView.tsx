@@ -47,12 +47,13 @@ export function PollDetailView({
         const res = await fetch("/api/voter/status", { credentials: "same-origin" });
         const data = (await res.json()) as { phase?: string };
         const nextPath = `/polls/${slugRef}`;
+        const scopeQ = poll.scope === "national" ? "&scope=national" : "";
         if (data.phase === "none") {
           router.replace(`/consent?next=${encodeURIComponent(nextPath)}`);
           return;
         }
         if (data.phase === "consented") {
-          router.replace(`/register?next=${encodeURIComponent(nextPath)}`);
+          router.replace(`/register?next=${encodeURIComponent(nextPath)}${scopeQ}`);
           return;
         }
       } catch {
@@ -60,7 +61,7 @@ export function PollDetailView({
       }
       setChecking(false);
     })();
-  }, [slugRef, router, hasReceipt]);
+  }, [slugRef, router, hasReceipt, poll.scope]);
 
   if (checking) {
     return (

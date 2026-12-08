@@ -44,6 +44,19 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="card !p-4 sm:!p-5">
+        <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">National · 2026</p>
+        <h2 className="mt-1 font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+          Women Representatives Performance Rankings
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
+          Voluntary citizen ratings for all 47 counties, separate from the documented achievements dashboard.
+        </p>
+        <Link href="/women-representatives" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-nairobi-deep underline hover:text-civic-orange dark:text-warm-sand">
+          Explore national poll &amp; rankings
+        </Link>
+      </section>
+
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="card !p-4 sm:!p-5">
           <h2 className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
