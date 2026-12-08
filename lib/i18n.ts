@@ -148,8 +148,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "share.menu.more": { en: "More share options…", sw: "Chaguo zingine za kushiriki…" },
   "national.poster.title": { en: "Download rankings poster", sw: "Pakua bango la matokeo" },
   "national.poster.hint": {
-    en: "PNG image · share on WhatsApp or print",
-    sw: "Picha PNG · shiriki WhatsApp au chapisha",
+    en: "1080px PNG for WhatsApp · attach from Share menu on mobile",
+    sw: "PNG 1080px kwa WhatsApp · ongeza kupitia Shiriki kwenye simu",
   },
   "national.poster.topN": { en: "Top {n}", sw: "Bora {n}" },
   "national.rankings.disclaimer": {

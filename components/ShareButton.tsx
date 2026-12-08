@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { NationalAggregatePayload } from "@/lib/national-aggregates";
-import { downloadNationalPoster } from "@/lib/download-national-poster";
+import { shareOrDownloadNationalPoster } from "@/lib/download-national-poster";
 import {
   nationalBallotShareText,
   nationalBallotUrl,
@@ -134,14 +134,14 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
   const onPoster = useCallback(async (top: number) => {
     setPosterError(null);
     setPosterBusy(top);
-    const result = await downloadNationalPoster(top);
+    const result = await shareOrDownloadNationalPoster(top, primaryText);
     setPosterBusy(null);
     if (result.ok) {
       setOpen(false);
     } else {
       setPosterError(result.message);
     }
-  }, []);
+  }, [primaryText]);
 
   const menuItem =
     "flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm font-medium text-nairobi-deep hover:bg-black/5 dark:text-warm-sand dark:hover:bg-white/10";
