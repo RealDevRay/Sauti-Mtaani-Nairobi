@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from "react";
 import { womenRepEntries } from "@/lib/women-reps-directory";
 import { useLang } from "@/lib/use-lang";
 import { t } from "@/lib/i18n";
+import { formatCountyWithCode } from "@/lib/county-display";
 
 export function CountyCombobox({
   value,
@@ -65,14 +66,19 @@ export function CountyCombobox({
               setQ("");
             }}
           >
-            <span className="font-semibold text-nairobi-deep dark:text-warm-sand">{e.county}</span>
+            <span className="font-semibold text-nairobi-deep dark:text-warm-sand">
+              {formatCountyWithCode(e.code, e.county)}
+            </span>
             <span className="text-xs text-text-secondary">{e.displayName}</span>
           </button>
         ))}
       </div>
       {selected ? (
         <p className="text-xs text-text-secondary">
-          {t(lang, "county.selected", { county: selected.county, rep: selected.displayName })}
+          {t(lang, "county.selected", {
+            county: formatCountyWithCode(selected.code, selected.county),
+            rep: selected.displayName,
+          })}
         </p>
       ) : null}
     </div>

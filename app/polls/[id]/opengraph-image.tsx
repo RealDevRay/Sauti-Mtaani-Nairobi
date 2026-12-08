@@ -3,9 +3,7 @@ import { getPoll, listPolls } from "@/lib/polls";
 import { resolvePollRef } from "@/lib/poll-slug";
 import { getPublicAggregate } from "@/lib/aggregates";
 import { isNationalPerformancePoll } from "@/lib/national-constants";
-import { buildNationalAggregate } from "@/lib/national-aggregates";
-import { OgNationalLeaderboardLayout, ogRowsFromRanked } from "@/lib/og-national-leaderboard";
-import { NATIONAL_PERFORMANCE_POLL_TITLE } from "@/lib/national-share";
+import { createNationalPerformanceOgImage } from "@/lib/national-og-image";
 
 export const dynamic = "force-dynamic";
 
@@ -26,19 +24,7 @@ export default async function OpengraphImage({ params }: { params: { id: string 
     if (poll) {
       title = poll.title;
       if (isNationalPerformancePoll(poll)) {
-        const national = await buildNationalAggregate(poll.id);
-        const ogRows = ogRowsFromRanked(national.rows, 5);
-        return new ImageResponse(
-          (
-            <OgNationalLeaderboardLayout
-              title={NATIONAL_PERFORMANCE_POLL_TITLE}
-              subtitle="Rate your county Woman Representative · Vote now"
-              rows={ogRows}
-              footer={`${national.acceptedCount.toLocaleString()} ratings · One vote per person`}
-            />
-          ),
-          size
-        );
+        return createNationalPerformanceOgImage("ballot");
       }
       const agg = await getPublicAggregate(poll.id, 1);
       if (agg && agg.acceptedCount > 0) {

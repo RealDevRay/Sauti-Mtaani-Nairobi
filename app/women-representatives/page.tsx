@@ -4,6 +4,7 @@ import { womenRepEntries, portraitSourcesForRep } from "@/lib/women-reps-directo
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { resolveLang, LANG_COOKIE } from "@/lib/lang-cookie";
 import { t } from "@/lib/i18n";
+import { formatCountyWithCode } from "@/lib/county-display";
 
 export default function WomenRepresentativesHubPage() {
   const lang = resolveLang(cookies().get(LANG_COOKIE)?.value);
@@ -40,9 +41,7 @@ export default function WomenRepresentativesHubPage() {
                 <RepresentativePortrait label={e.displayName} sources={portraitSourcesForRep(e)} />
                 <div className="min-w-0">
                   <p className="font-bold text-nairobi-deep dark:text-warm-sand">{e.displayName}</p>
-                  <p className="text-xs text-text-secondary">
-                    {e.code} · {e.county}
-                  </p>
+                  <p className="text-xs text-text-secondary">{formatCountyWithCode(e.code, e.county)}</p>
                 </div>
               </Link>
             </li>

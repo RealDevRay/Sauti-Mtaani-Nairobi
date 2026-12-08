@@ -21,6 +21,7 @@ import { CandidateThumb } from "./CandidateThumb";
 import { isNationalPerformancePoll } from "@/lib/national-constants";
 import { resultsHref } from "@/lib/poll-slug";
 import { womenRepByCountyCode, portraitSourcesForRep } from "@/lib/women-reps-directory";
+import { formatCountyWithCode } from "@/lib/county-display";
 import { Spinner } from "./Spinner";
 import { NationalPerformanceRubric } from "./NationalPerformanceRubric";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/flow";
@@ -334,7 +335,7 @@ export function PollForm({
                 <p className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
                   {rep.displayName}
                 </p>
-                <p className="text-sm text-text-secondary">{rep.county}</p>
+                <p className="text-sm text-text-secondary">{formatCountyWithCode(rep.code, rep.county)}</p>
               </div>
             </div>
           );

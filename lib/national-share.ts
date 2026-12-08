@@ -15,8 +15,36 @@ export function nationalRankingsUrl(origin = SITE_ORIGIN): string {
   return `${origin}/women-representatives/results`;
 }
 
+/** OG preview URL; pass aggregate `updatedAt` so crawlers refresh when rankings shift. */
+export function nationalRankingsOgImageUrl(origin = SITE_ORIGIN, version?: string): string {
+  const base = `${origin}/women-representatives/results/opengraph-image`;
+  if (!version) return base;
+  return `${base}?v=${encodeURIComponent(version)}`;
+}
+
+/** Stable public entry for share buttons, WhatsApp, and CTAs (redirects to the live ballot). */
+export const NATIONAL_BALLOT_ENTRY_PATH = "/women-representatives/poll";
+
 export function nationalBallotUrl(origin = SITE_ORIGIN): string {
-  return `${origin}/polls/${nationalPollSlug()}`;
+  return `${origin}${NATIONAL_BALLOT_ENTRY_PATH}`;
+}
+
+/** Whether the header Share menu should promote the vote link vs live rankings. */
+export function nationalShareFocus(pathname: string | null | undefined): "page" | "rankings" | "ballot" {
+  if (!pathname) return "page";
+  if (pathname.includes("/women-representatives/results")) return "rankings";
+  const ballotSlugPath = `/polls/${nationalPollSlug()}`;
+  if (
+    pathname === NATIONAL_BALLOT_ENTRY_PATH ||
+    pathname === ballotSlugPath ||
+    pathname.startsWith(`${ballotSlugPath}/`)
+  ) {
+    return "ballot";
+  }
+  if (pathname === "/women-representatives" || pathname.startsWith("/women-representatives/")) {
+    return "ballot";
+  }
+  return "page";
 }
 
 export function topRankedRows(rows: NationalCountyPublicRow[], limit: number) {

@@ -9,6 +9,7 @@ import { RankingStats } from "@/components/rankings/RankingStats";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
 import { t } from "@/lib/i18n";
+import { formatCountyWithCode } from "@/lib/county-display";
 
 function NationalRankingCard({
   row,
@@ -35,7 +36,7 @@ function NationalRankingCard({
           {row.representativeName}
         </h3>
         <p className="mt-0.5 text-xs font-medium text-text-secondary dark:text-stone-400">
-          {row.countyCode} · {row.countyName}
+          {formatCountyWithCode(row.countyCode, row.countyName)}
         </p>
         <div
           className="mt-2 h-1.5 overflow-hidden rounded-sm bg-surface-muted dark:bg-white/10"

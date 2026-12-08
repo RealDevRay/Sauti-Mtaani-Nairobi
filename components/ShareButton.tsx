@@ -8,9 +8,9 @@ import { NationalPosterDownloadButton } from "@/components/NationalPosterDownloa
 import {
   nationalBallotShareText,
   nationalBallotUrl,
-  nationalPollSlug,
   nationalRankingsShareText,
   nationalRankingsUrl,
+  nationalShareFocus,
 } from "@/lib/national-share";
 import { useLang } from "@/lib/use-lang";
 import { t } from "@/lib/i18n";
@@ -18,18 +18,8 @@ import { t } from "@/lib/i18n";
 const DEFAULT_TEXT_EN = "Sauti Mtaani Nairobi — Your voice. Your ward. Your Nairobi.";
 const DEFAULT_TEXT_SW = "Sauti Mtaani Nairobi — Sauti yako. Kata yako. Nairobi yako.";
 
-type ShareFocus = "page" | "rankings" | "ballot";
-
 function whatsAppHref(text: string, url: string) {
   return `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
-}
-
-function shareContext(pathname: string | null): ShareFocus {
-  if (!pathname) return "page";
-  if (pathname.includes("/women-representatives/results")) return "rankings";
-  if (pathname === `/polls/${nationalPollSlug()}` || pathname === "/women-representatives/poll") return "ballot";
-  if (pathname.startsWith("/women-representatives")) return "rankings";
-  return "page";
 }
 
 /**
@@ -48,7 +38,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
   const [posterError, setPosterError] = useState<string | null>(null);
   const [aggregate, setAggregate] = useState<NationalAggregatePayload | null>(null);
 
-  const focus = shareContext(pathname);
+  const focus = nationalShareFocus(pathname);
   const inverted = variant === "inverted";
 
   useEffect(() => {

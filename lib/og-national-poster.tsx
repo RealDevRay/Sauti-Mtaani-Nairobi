@@ -1,9 +1,7 @@
 import type { OgLeaderRow } from "./og-national-leaderboard";
 import { NATIONAL_PERFORMANCE_POLL_TITLE } from "./national-share";
 
-function countyLine(code: string | undefined, name: string): string {
-  return code ? `${code} · ${name}` : name;
-}
+import { formatCountyWithCode } from "@/lib/county-display";
 
 export const POSTER_STORY_WIDTH = 1080;
 export const POSTER_STORY_HEIGHT = 1920;
@@ -147,7 +145,7 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
             marginTop: 2,
           }}
         >
-          {countyLine(r.countyCode, r.county)}
+          {formatCountyWithCode(r.countyCode, r.county)}
         </div>
         <div
           style={{
@@ -210,6 +208,149 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
         >
           POSITIVE APPROVAL
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Landscape share preview (WhatsApp, X, Facebook) — same palette as the downloadable poster. */
+export const OG_SHARE_WIDTH = 1200;
+export const OG_SHARE_HEIGHT = 630;
+export const OG_SHARE_LEADER_COUNT = 3;
+
+export function OgNationalOpenGraphLayout({
+  rows,
+  acceptedCount,
+  asOfDate,
+  variant = "rankings",
+}: {
+  rows: OgLeaderRow[];
+  acceptedCount: number;
+  asOfDate: string;
+  variant?: "rankings" | "ballot";
+}) {
+  const leaders = rows.slice(0, OG_SHARE_LEADER_COUNT);
+  const subtitle =
+    variant === "ballot"
+      ? "Rate your county Woman Representative · One vote per person"
+      : acceptedCount > 0
+        ? `Positive approval · ${acceptedCount.toLocaleString()} citizen ratings`
+        : "Live county rankings · All 47 counties";
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        background: "#F5F0E8",
+        color: "#0A2342",
+        fontFamily: "sans-serif",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          padding: "28px 36px 0",
+          minHeight: 0,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 10,
+          }}
+        >
+          <PosterFaviconMark size={44} />
+          <div
+            style={{
+              display: "flex",
+              padding: "5px 12px",
+              borderRadius: 999,
+              border: "1px solid #10B981",
+              color: "#047857",
+              fontSize: 12,
+              fontWeight: 700,
+              background: "#ECFDF5",
+            }}
+          >
+            LIVE
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            fontSize: 26,
+            fontWeight: 700,
+            lineHeight: 1.12,
+            color: "#0A2342",
+            marginBottom: 6,
+            maxWidth: 1080,
+          }}
+        >
+          {NATIONAL_PERFORMANCE_POLL_TITLE}
+        </div>
+        <div style={{ display: "flex", fontSize: 15, color: "#64748B", marginBottom: 16 }}>{subtitle}</div>
+
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            flex: 1,
+            gap: 12,
+            minHeight: 0,
+            alignItems: "stretch",
+          }}
+        >
+          {leaders.length > 0 ? (
+            leaders.map((r) => (
+              <div key={`${r.rank}-${r.name}`} style={{ display: "flex", flex: 1, minWidth: 0 }}>
+                <SiteRankingCard r={r} density="compact" />
+              </div>
+            ))
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 8,
+                border: "1px dashed #CBD5E1",
+                color: "#64748B",
+                fontSize: 18,
+              }}
+            >
+              Live rankings updating…
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "12px 36px 16px",
+          borderTop: "1px solid #E2E8F0",
+          fontSize: 12,
+          color: "#64748B",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div style={{ display: "flex" }}>{`Updated ${asOfDate}`}</div>
+          <div style={{ display: "flex", fontSize: 11 }}>Voluntary poll · Portraits: KEWOPA</div>
+        </div>
+        <div style={{ display: "flex", fontWeight: 700, color: "#EA580C", fontSize: 14 }}>sautimtaani.site</div>
       </div>
     </div>
   );

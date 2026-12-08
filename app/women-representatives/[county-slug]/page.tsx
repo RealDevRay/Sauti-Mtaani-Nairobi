@@ -5,6 +5,7 @@ import { womenRepBySlug, portraitSourcesForRep } from "@/lib/women-reps-director
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { resolveLang, LANG_COOKIE } from "@/lib/lang-cookie";
 import { t } from "@/lib/i18n";
+import { formatCountyWithCode } from "@/lib/county-display";
 
 export default function CountyRepresentativeProfilePage({
   params,
@@ -26,7 +27,7 @@ export default function CountyRepresentativeProfilePage({
           <p className="text-xs font-bold uppercase tracking-wider text-civic-orange">{t(lang, "womenReps.sectionLabel")}</p>
           <h1 className="mt-1 font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand">{entry.displayName}</h1>
           <p className="text-sm text-text-secondary">
-            Woman Representative · {entry.county} ({entry.code}) · Term 2022–2027
+            Woman Representative · {formatCountyWithCode(entry.code, entry.county)} · Term 2022–2027
           </p>
           <p className="mt-2 text-xs text-text-secondary">
             Parliamentary profile:{" "}

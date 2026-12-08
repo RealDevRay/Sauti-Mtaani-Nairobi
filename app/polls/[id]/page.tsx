@@ -20,12 +20,13 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 
     if (isNationalPerformancePoll(poll)) {
       const pageUrl = `${SITE_ORIGIN}/polls/${canonical}`;
-      const imageUrl = `${SITE_ORIGIN}/polls/${canonical}/opengraph-image`;
+      let imageUrl = `${SITE_ORIGIN}/polls/${canonical}/opengraph-image`;
       let description =
         "Rate your county Woman Representative (2022–2027). One vote per person. See live county rankings on Sauti Mtaani.";
       let title = `${poll.title} — Vote now`;
       try {
         const national = await buildNationalAggregate(poll.id);
+        imageUrl = `${imageUrl}?v=${encodeURIComponent(national.updatedAt)}`;
         const leaders = leaderboardShareLines(national.rows, 3);
         if (leaders.length > 0) {
           title = `Vote now · Live: ${leaders.join(" · ")}`;

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { listPolls } from "@/lib/polls";
 import { canonicalPollSlug } from "@/lib/poll-slug";
+import { NATIONAL_BALLOT_ENTRY_PATH } from "@/lib/national-share";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/women-representatives`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.95,
+    },
+    {
+      url: `${baseUrl}${NATIONAL_BALLOT_ENTRY_PATH}`,
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.95,

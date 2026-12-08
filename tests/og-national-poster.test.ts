@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  OG_SHARE_HEIGHT,
+  OG_SHARE_LEADER_COUNT,
+  OG_SHARE_WIDTH,
   POSTER_FILLED_HEIGHT,
   POSTER_LEADER_COUNT_COMPACT,
   POSTER_MAX_DIM,
@@ -10,6 +13,14 @@ import {
   posterHeightCandidates,
   posterListedCount,
 } from "@/lib/og-national-poster";
+
+describe("OG share dimensions", () => {
+  it("uses landscape 1200×630 with top 3 leaders", () => {
+    expect(OG_SHARE_WIDTH).toBe(1200);
+    expect(OG_SHARE_HEIGHT).toBe(630);
+    expect(OG_SHARE_LEADER_COUNT).toBe(3);
+  });
+});
 
 describe("posterListedCount", () => {
   it("always uses the compact story leader count", () => {
