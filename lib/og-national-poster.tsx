@@ -4,36 +4,31 @@ import { NATIONAL_PERFORMANCE_POLL_TITLE } from "./national-share";
 export const POSTER_STORY_WIDTH = 1080;
 export const POSTER_STORY_HEIGHT = 1920;
 export const POSTER_STORY_HEIGHT_FALLBACK = 1200;
-/** Tight canvas for 8 site-style cards (less empty story space). */
-export const POSTER_TOP8_HEIGHT = 1520;
+/** Leaders on the default (non–top-20) story poster. */
+export const POSTER_LEADER_COUNT_COMPACT = 14;
 
 export const POSTER_WIDTH = POSTER_STORY_WIDTH;
 export const POSTER_MAX_DIM = POSTER_STORY_HEIGHT;
 
 export function posterListedCount(requestedTop: number): number {
-  return requestedTop >= 20 ? 20 : 8;
+  return requestedTop >= 20 ? 20 : POSTER_LEADER_COUNT_COMPACT;
 }
 
 export function posterDimensions(
   listedCount: number,
   height?: number
 ): { width: number; height: number } {
-  const h =
-    height ??
-    (listedCount <= 8 ? POSTER_TOP8_HEIGHT : POSTER_STORY_HEIGHT);
+  const h = height ?? POSTER_STORY_HEIGHT;
+  void listedCount;
   return { width: POSTER_STORY_WIDTH, height: h };
 }
 
 export function posterHeightCandidates(listedCount: number): number[] {
-  if (listedCount <= 8) {
-    return [POSTER_TOP8_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
+  if (listedCount <= POSTER_LEADER_COUNT_COMPACT) {
+    return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
   }
   return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
 }
-
-/** Same proportions as CandidateThumb `ranking` (56×72), scaled for poster. */
-const POSTER_PORTRAIT_W = 100;
-const POSTER_PORTRAIT_H = 128;
 
 function PosterFaviconMark({ size = 48 }: { size?: number }) {
   const font = size < 42 ? 15 : 18;
@@ -58,7 +53,9 @@ function PosterFaviconMark({ size = 48 }: { size?: number }) {
 }
 
 /** Same structure as NationalRankingCard: portrait | body | %. */
-function SiteRankingCard({ r }: { r: OgLeaderRow }) {
+function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "compact" | "dense" }) {
+  const photoW = density === "cozy" ? 100 : density === "compact" ? 88 : 72;
+  const photoH = density === "cozy" ? 128 : density === "compact" ? 112 : 92;
   const barPct = Math.min(100, Math.max(0, r.approvalPct));
   const rankLabel = `#${r.rank}`;
 
@@ -68,8 +65,8 @@ function SiteRankingCard({ r }: { r: OgLeaderRow }) {
         display: "flex",
         flexDirection: "row",
         alignItems: "flex-start",
-        gap: 12,
-        padding: "14px 16px",
+        gap: density === "dense" ? 8 : 10,
+        padding: density === "dense" ? "10px 12px" : "12px 14px",
         borderRadius: 8,
         background: "#FFFFFF",
         border: "1px solid #E2E8F0",
@@ -81,8 +78,8 @@ function SiteRankingCard({ r }: { r: OgLeaderRow }) {
           <div
             style={{
               display: "flex",
-              width: POSTER_PORTRAIT_W,
-              height: POSTER_PORTRAIT_H,
+              width: photoW,
+              height: photoH,
               borderRadius: 6,
               overflow: "hidden",
               border: "1px solid #E2E8F0",
@@ -91,12 +88,12 @@ function SiteRankingCard({ r }: { r: OgLeaderRow }) {
             <img
               src={r.portraitUrl}
               alt=""
-              width={POSTER_PORTRAIT_W}
-              height={POSTER_PORTRAIT_H}
+              width={photoW}
+              height={photoH}
               style={{
                 display: "flex",
-                width: POSTER_PORTRAIT_W,
-                height: POSTER_PORTRAIT_H,
+                width: photoW,
+                height: photoH,
                 objectFit: "cover",
               }}
             />
@@ -105,8 +102,8 @@ function SiteRankingCard({ r }: { r: OgLeaderRow }) {
           <div
             style={{
               display: "flex",
-              width: POSTER_PORTRAIT_W,
-              height: POSTER_PORTRAIT_H,
+              width: photoW,
+              height: photoH,
               borderRadius: 6,
               background: "#F1F5F9",
               alignItems: "center",
@@ -125,7 +122,7 @@ function SiteRankingCard({ r }: { r: OgLeaderRow }) {
         <div
           style={{
             display: "flex",
-            fontSize: 16,
+            fontSize: density === "dense" ? 14 : 15,
             fontWeight: 700,
             color: "#0A2342",
             lineHeight: 1.25,
@@ -133,7 +130,17 @@ function SiteRankingCard({ r }: { r: OgLeaderRow }) {
         >
           {r.name}
         </div>
-        <div style={{ display: "flex", fontSize: 12, fontWeight: 500, color: "#64748B", marginTop: 2 }}>{r.county}</div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: density === "dense" ? 11 : 12,
+            fontWeight: 500,
+            color: "#64748B",
+            marginTop: 2,
+          }}
+        >
+          {r.county}
+        </div>
         <div
           style={{
             display: "flex",
@@ -172,7 +179,17 @@ function SiteRankingCard({ r }: { r: OgLeaderRow }) {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flexShrink: 0 }}>
-        <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: "#0A2342", lineHeight: 1 }}>{r.pct}</div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: density === "dense" ? 22 : 24,
+            fontWeight: 700,
+            color: "#0A2342",
+            lineHeight: 1,
+          }}
+        >
+          {r.pct}
+        </div>
         <div
           style={{
             display: "flex",
@@ -205,6 +222,9 @@ export function OgNationalPosterLayout({
 }) {
   const mid = Math.ceil(rows.length / 2);
   const columns = [rows.slice(0, mid), rows.slice(mid)];
+  const density: "cozy" | "compact" | "dense" =
+    listedCount > POSTER_LEADER_COUNT_COMPACT ? "dense" : listedCount > 8 ? "compact" : "cozy";
+  const gridGap = density === "dense" ? 6 : density === "compact" ? 8 : 10;
 
   return (
     <div
@@ -261,14 +281,14 @@ export function OgNationalPosterLayout({
           {`Top ${listedCount} · positive approval · ${acceptedCount > 0 ? `${acceptedCount.toLocaleString()} citizen ratings` : "Live rankings"}`}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "row", gap: 12 }}>
+        <div style={{ display: "flex", flexDirection: "row", gap: gridGap }}>
           {columns.map((col, colIndex) => (
             <div
               key={`col-${colIndex}`}
-              style={{ display: "flex", flex: 1, flexDirection: "column", gap: 12 }}
+              style={{ display: "flex", flex: 1, flexDirection: "column", gap: gridGap }}
             >
               {col.map((r) => (
-                <SiteRankingCard key={`${r.rank}-${r.name}`} r={r} />
+                <SiteRankingCard key={`${r.rank}-${r.name}`} r={r} density={density} />
               ))}
             </div>
           ))}

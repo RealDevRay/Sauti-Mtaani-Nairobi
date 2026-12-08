@@ -3,8 +3,8 @@ export type PosterTransferResult = { ok: true } | { ok: false; message: string }
 async function fetchNationalPosterBlob(
   top: number
 ): Promise<{ ok: true; blob: Blob; filename: string } | { ok: false; message: string }> {
-  const raw = Math.round(top) || 8;
-  const safeTop = raw <= 10 ? 8 : 20;
+  const raw = Math.round(top) || 14;
+  const safeTop = raw >= 20 ? 20 : 14;
   try {
     const res = await fetch(`/women-representatives/results/poster?top=${safeTop}`, {
       cache: "no-store",
@@ -30,7 +30,7 @@ async function fetchNationalPosterBlob(
       ok: true,
       blob,
       filename:
-        safeTop === 8 ? `sauti-women-reps-story-top-8.png` : `sauti-women-reps-story-top-20.png`,
+        safeTop === 20 ? `sauti-women-reps-story-top-20.png` : `sauti-women-reps-story-top-14.png`,
     };
   } catch {
     return { ok: false, message: "Could not load poster. Check your connection and try again." };
