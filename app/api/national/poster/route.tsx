@@ -41,6 +41,8 @@ export async function GET(req: Request) {
   const headerBlock = 280;
   const height = headerBlock + Math.max(1, rows.length) * rowHeight + 80;
 
+  const filename = `sauti-women-reps-top-${top}.png`;
+
   return new ImageResponse(
     (
       <div
@@ -105,6 +107,13 @@ export async function GET(req: Request) {
         </div>
       </div>
     ),
-    { width: WIDTH, height }
+    {
+      width: WIDTH,
+      height,
+      headers: {
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "public, max-age=60",
+      },
+    }
   );
 }

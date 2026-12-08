@@ -12,9 +12,12 @@ export type PageNavLink = { href: string; labelEn: string; labelSw?: string };
 export function PageContextNav({
   backFallback = "/polls",
   extra = [],
+  sectionHub,
 }: {
   backFallback?: string;
   extra?: PageNavLink[];
+  /** When set, show only Back + this hub link (no Home / Polls crumbs). */
+  sectionHub?: PageNavLink;
 }) {
   const router = useRouter();
   const [lang] = useLang();
@@ -29,7 +32,23 @@ export function PageContextNav({
   }
 
   const linkClass =
-    "rounded-md px-2 py-1 text-xs font-semibold text-text-secondary underline-offset-2 hover:bg-surface-muted hover:text-nairobi-deep hover:underline dark:hover:text-warm-sand";
+    "rounded-md px-2.5 py-1.5 text-sm font-semibold text-text-secondary underline-offset-2 hover:bg-surface-muted hover:text-nairobi-deep hover:underline dark:hover:text-warm-sand";
+
+  if (sectionHub) {
+    return (
+      <nav
+        aria-label={isSw ? "Urambazaji wa ukurasa" : "Page navigation"}
+        className="flex flex-wrap items-center gap-2"
+      >
+        <button type="button" onClick={goBack} className={`${linkClass} border border-transparent`}>
+          {isSw ? "← Rudi" : "← Back"}
+        </button>
+        <Link href={sectionHub.href} className={`${linkClass} text-nairobi-deep dark:text-warm-sand`}>
+          {isSw && sectionHub.labelSw ? sectionHub.labelSw : sectionHub.labelEn}
+        </Link>
+      </nav>
+    );
+  }
 
   return (
     <nav

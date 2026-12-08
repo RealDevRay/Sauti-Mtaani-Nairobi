@@ -1,8 +1,48 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getPoll } from "@/lib/polls";
-import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
+import { NATIONAL_PERFORMANCE_POLL_ID, NATIONAL_RESULTS_PATH } from "@/lib/national-constants";
 import { buildNationalAggregate } from "@/lib/national-aggregates";
 import { LiveNationalResultsView } from "@/components/LiveNationalResultsView";
+import { leaderboardShareLines, NATIONAL_PERFORMANCE_POLL_TITLE, SITE_ORIGIN } from "@/lib/national-share";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const pageUrl = `${SITE_ORIGIN}${NATIONAL_RESULTS_PATH}`;
+  const imageUrl = `${SITE_ORIGIN}/women-representatives/results/opengraph-image`;
+  let description =
+    "Live county-by-county rankings for Kenya Women Representatives 2026. Rate your Woman Representative — one vote per person.";
+  let title = `${NATIONAL_PERFORMANCE_POLL_TITLE} — Live leaderboard`;
+  try {
+    const agg = await buildNationalAggregate();
+    const leaders = leaderboardShareLines(agg.rows, 3);
+    if (leaders.length > 0) {
+      title = `🏆 ${leaders[0]} — ${NATIONAL_PERFORMANCE_POLL_TITLE}`;
+      description = `Live leaderboard: ${leaders.join(" · ")}. ${agg.acceptedCount.toLocaleString()} citizen ratings. Share or download the Top 10 poster.`;
+    }
+  } catch {
+    /* defaults */
+  }
+  return {
+    title,
+    description,
+    alternates: { canonical: pageUrl },
+    openGraph: {
+      title,
+      description,
+      url: pageUrl,
+      type: "website",
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
+  };
+}
 
 export default async function NationalResultsPage() {
   const poll = await getPoll(NATIONAL_PERFORMANCE_POLL_ID);

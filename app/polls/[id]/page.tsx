@@ -4,6 +4,9 @@ import { getPublicAggregate } from "@/lib/aggregates";
 import { PollDetailView } from "@/components/PollDetailView";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { isNationalPerformancePoll } from "@/lib/national-constants";
+import { buildNationalAggregate } from "@/lib/national-aggregates";
+import { leaderboardShareLines, SITE_ORIGIN } from "@/lib/national-share";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +17,41 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
     const poll = resolved ? (polls.find((p) => p.id === resolved) ?? (await getPoll(resolved))) : null;
     if (!poll) return {};
     const canonical = canonicalPollSlug(poll, polls);
+
+    if (isNationalPerformancePoll(poll)) {
+      const pageUrl = `${SITE_ORIGIN}/polls/${canonical}`;
+      const imageUrl = `${SITE_ORIGIN}/polls/${canonical}/opengraph-image`;
+      let description =
+        "Rate your county Woman Representative (2022–2027). One vote per person. See live county rankings on Sauti Mtaani.";
+      let title = `${poll.title} — Vote now`;
+      try {
+        const national = await buildNationalAggregate(poll.id);
+        const leaders = leaderboardShareLines(national.rows, 3);
+        if (leaders.length > 0) {
+          title = `Vote now · Live: ${leaders.join(" · ")}`;
+          description = `${leaders.join(" · ")}. ${national.acceptedCount.toLocaleString()} ratings so far. Add your judgment of Parliament, NGAAF & ground impact.`;
+        }
+      } catch {
+        /* defaults */
+      }
+      return {
+        title,
+        description,
+        alternates: { canonical: pageUrl },
+        openGraph: {
+          title,
+          description,
+          url: pageUrl,
+          images: [{ url: imageUrl, width: 1200, height: 630, alt: poll.title }],
+        },
+        twitter: {
+          card: "summary_large_image",
+          title,
+          description,
+          images: [imageUrl],
+        },
+      };
+    }
 
     let leaderInfo = "";
     try {

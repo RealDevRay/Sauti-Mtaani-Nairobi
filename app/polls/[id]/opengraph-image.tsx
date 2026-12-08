@@ -2,6 +2,12 @@ import { ImageResponse } from "next/og";
 import { getPoll, listPolls } from "@/lib/polls";
 import { resolvePollRef } from "@/lib/poll-slug";
 import { getPublicAggregate } from "@/lib/aggregates";
+import { isNationalPerformancePoll } from "@/lib/national-constants";
+import { buildNationalAggregate } from "@/lib/national-aggregates";
+import { OgNationalLeaderboardLayout, ogRowsFromRanked } from "@/lib/og-national-leaderboard";
+import { NATIONAL_PERFORMANCE_POLL_TITLE } from "@/lib/national-share";
+
+export const dynamic = "force-dynamic";
 
 export const alt = "Sauti Mtaani Nairobi — Official Resident Survey";
 export const size = { width: 1200, height: 630 };
@@ -19,6 +25,21 @@ export default async function OpengraphImage({ params }: { params: { id: string 
     const poll = resolved ? (polls.find((p) => p.id === resolved) ?? (await getPoll(resolved))) : null;
     if (poll) {
       title = poll.title;
+      if (isNationalPerformancePoll(poll)) {
+        const national = await buildNationalAggregate(poll.id);
+        const ogRows = ogRowsFromRanked(national.rows, 5);
+        return new ImageResponse(
+          (
+            <OgNationalLeaderboardLayout
+              title={NATIONAL_PERFORMANCE_POLL_TITLE}
+              subtitle="Rate your county Woman Representative · Vote now"
+              rows={ogRows}
+              footer={`${national.acceptedCount.toLocaleString()} ratings · One vote per person`}
+            />
+          ),
+          size
+        );
+      }
       const agg = await getPublicAggregate(poll.id, 1);
       if (agg && agg.acceptedCount > 0) {
         totalVotes = agg.acceptedCount;

@@ -27,6 +27,7 @@ export interface TabItem {
 export function isActive(href: string, pathname: string): boolean {
   if (href === pathname) return true;
   if (href === "/" || href === "/admin") return false; // index routes: exact only
+  if (href === "/women-representatives") return pathname === href || pathname.startsWith(`${href}/`);
   return pathname.startsWith(`${href}/`);
 }
 

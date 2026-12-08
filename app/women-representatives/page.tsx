@@ -6,11 +6,8 @@ export default function WomenRepresentativesHubPage() {
   const entries = womenRepEntries();
   return (
     <div className="space-y-6">
-      <header className="border-b border-border-subtle pb-4 dark:border-white/10">
-        <h1 className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
-          Women Representatives performance · 2026
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-primary">
+      <section className="border-b border-border-subtle pb-4 dark:border-white/10">
+        <p className="max-w-2xl text-sm leading-relaxed text-text-primary">
           <strong>One question, one vote</strong> per person — your judgment of the full 2022–2026 term:{" "}
           <strong>representation and Parliament</strong>, <strong>NGAAF funds and projects</strong>, and{" "}
           <strong>impact on the ground</strong> for women, youth, and vulnerable groups. The{" "}
@@ -19,16 +16,12 @@ export default function WomenRepresentativesHubPage() {
           </Link>{" "}
           are built only from those votes (not from a separate research file on this site).
         </p>
-        <p className="mt-3 text-sm text-text-secondary">
-          Use <strong className="font-semibold text-text-primary">Vote</strong> or{" "}
-          <strong className="font-semibold text-text-primary">Rankings</strong> in the bar above — one entry for each.
-        </p>
-        <p className="mt-3 text-xs text-text-secondary">
-          <Link href="/women-representatives/about" className="underline">
+        <p className="mt-3 text-sm">
+          <Link href="/women-representatives/about" className="font-semibold underline text-nairobi-deep dark:text-warm-sand">
             How the rankings are calculated
           </Link>
         </p>
-      </header>
+      </section>
 
       <section>
         <h2 className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">County directory</h2>

@@ -8,6 +8,7 @@ import { formatApprovalPct } from "@/lib/national-approval";
 import { RankingStats } from "@/components/rankings/RankingStats";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
+import { NationalShareBar } from "@/components/NationalShareBar";
 
 function NationalRankingCard({
   row,
@@ -111,10 +112,11 @@ export function NationalLiveRanking({
 
   return (
     <div className="space-y-4">
+      <NationalShareBar rows={aggregate.rows} acceptedCount={aggregate.acceptedCount} focus="rankings" />
       <header className="space-y-2 border-b border-border-subtle pb-4 dark:border-white/10">
-        <h1 className="font-serif text-2xl font-bold leading-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+        <h2 className="font-serif text-xl font-bold leading-tight text-nairobi-deep dark:text-warm-sand sm:text-2xl">
           {poll.title}
-        </h1>
+        </h2>
         <p className="text-sm font-semibold text-text-primary">
           2026 · All 47 counties · Assessment {aggregate.assessmentTerm}
           {live ? (

@@ -6,9 +6,9 @@ export default async function NationalPollAboutPage() {
   const threshold = await getNationalRankingEligibilityThreshold();
   return (
     <div className="max-w-2xl space-y-4">
-      <h1 className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+      <h2 className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
         How this poll works
-      </h1>
+      </h2>
       <p className="text-sm leading-relaxed text-text-primary">
         This is a <strong>citizen performance scorecard</strong> in the spirit of public mandate reviews: you
         give <strong>one overall rating</strong> for your county Woman Representative for 2022–2026, thinking about
