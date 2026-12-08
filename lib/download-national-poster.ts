@@ -5,7 +5,10 @@ async function fetchNationalPosterBlob(
 ): Promise<{ ok: true; blob: Blob; filename: string } | { ok: false; message: string }> {
   const safeTop = Math.min(20, Math.max(5, Math.round(top) || 10));
   try {
-    const res = await fetch(`/api/national/poster?top=${safeTop}`, { cache: "no-store", credentials: "same-origin" });
+    const res = await fetch(`/women-representatives/results/poster?top=${safeTop}`, {
+      cache: "no-store",
+      credentials: "same-origin",
+    });
     if (!res.ok) {
       const asJson = res.headers.get("content-type")?.includes("application/json");
       if (asJson) {
