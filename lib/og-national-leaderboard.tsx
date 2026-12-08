@@ -134,8 +134,16 @@ function toAbsolutePortraitUrl(src: string | undefined, siteOrigin: string): str
   }
 }
 
-/** @vercel/og (Satori) cannot decode WebP — use JPEG/PNG sources for poster thumbnails. */
-function pickOgPosterPortraitUrl(sources: string[] | undefined, siteOrigin: string): string | undefined {
+/** Same face as the site card — our API converts local WebP (or KEWOPA) to JPEG for Satori. */
+function pickOgPosterPortraitUrl(
+  countyCode: string | undefined,
+  sources: string[] | undefined,
+  siteOrigin: string
+): string | undefined {
+  if (countyCode && /^\d{3}$/.test(countyCode)) {
+    const origin = siteOrigin.endsWith("/") ? siteOrigin.slice(0, -1) : siteOrigin;
+    return `${origin}/api/og-portrait?code=${countyCode}`;
+  }
   if (!sources?.length) return undefined;
   for (const src of sources) {
     const abs = toAbsolutePortraitUrl(src, siteOrigin);
@@ -153,6 +161,7 @@ export function ogRowsFromRanked(
     countyName: string;
     positiveApprovalPct: number | null;
     substantive?: number;
+    countyCode?: string;
     portraitSources?: string[];
   }[],
   limit: number,
@@ -169,6 +178,6 @@ export function ogRowsFromRanked(
       pct: formatApprovalPct(r.positiveApprovalPct),
       approvalPct: r.positiveApprovalPct ?? 0,
       ratingCount: r.substantive ?? 0,
-      portraitUrl: pickOgPosterPortraitUrl(r.portraitSources, siteOrigin),
+      portraitUrl: pickOgPosterPortraitUrl(r.countyCode, r.portraitSources, siteOrigin),
     }));
 }

@@ -48,8 +48,8 @@ function PosterFaviconMark({ size = 52 }: { size?: number }) {
 }
 
 function StoryCard({ r, size }: { r: OgLeaderRow; size: "md" | "lg" }) {
-  const photo = size === "lg" ? 76 : 58;
-  const rankBox = size === "lg" ? 44 : 38;
+  const photo = size === "lg" ? 104 : 80;
+  const rankBox = size === "lg" ? 48 : 40;
   const barPct = Math.min(100, Math.max(0, r.approvalPct));
   return (
     <div
@@ -58,7 +58,7 @@ function StoryCard({ r, size }: { r: OgLeaderRow; size: "md" | "lg" }) {
         flexDirection: "row",
         alignItems: "stretch",
         gap: size === "lg" ? 12 : 10,
-        padding: size === "lg" ? "10px 12px" : "8px 10px",
+        padding: size === "lg" ? "12px 14px" : "10px 12px",
         borderRadius: 10,
         background: "#FFFFFF",
         border: "2px solid #EA580C",

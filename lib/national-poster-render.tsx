@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 import { buildNationalAggregate } from "@/lib/national-aggregates";
-import { womenRepByCountyCode, womenRepPortraitSources } from "@/lib/women-reps-directory";
 import { ogRowsFromRanked, type OgLeaderRow } from "@/lib/og-national-leaderboard";
 import {
   OgNationalPosterLayout,
@@ -34,15 +33,7 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
     const agg = await buildNationalAggregate();
     asOf = agg.updatedAt.slice(0, 10);
     accepted = agg.acceptedCount;
-    rows = ogRowsFromRanked(
-      agg.rows.map((r) => {
-        const entry = womenRepByCountyCode(r.countyCode);
-        const kewopa = entry ? womenRepPortraitSources(entry) : [];
-        return { ...r, portraitSources: [...kewopa, ...r.portraitSources] };
-      }),
-      listedCount,
-      SITE_ORIGIN
-    );
+    rows = ogRowsFromRanked(agg.rows, listedCount, SITE_ORIGIN);
   } catch (err) {
     logError("poster.aggregate", err);
   }
