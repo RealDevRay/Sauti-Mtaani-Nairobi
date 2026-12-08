@@ -90,4 +90,23 @@ describe("national-approval", () => {
     expect(formatApprovalPct(66.666)).toBe("66.7%");
     expect(formatApprovalPct(null)).toBe("—");
   });
+
+  it("matches launch seed style positive approval (excellent + good) / substantive", () => {
+    const result = computeCountyApproval(
+      {
+        countyCode: "047",
+        accepted: 41,
+        excellent: 30,
+        good: 9,
+        fair: 1,
+        poor: 1,
+        very_poor: 0,
+        insufficient: 0,
+      },
+      1
+    );
+    expect(result.substantive).toBe(41);
+    expect(result.positiveApprovalPct).toBeCloseTo((39 / 41) * 100, 5);
+    expect(formatApprovalPct(result.positiveApprovalPct)).toBe("95.1%");
+  });
 });

@@ -46,9 +46,9 @@ export default function CountyRepresentativeProfilePage({
           come only from residents&apos; poll votes (Excellent, Good, Fair, etc.) — not from this profile page.
         </p>
       </section>
-      <Link href="/women-representatives/poll" className="btn-primary">
-        Rate your Woman Representative
-      </Link>
+      <p className="text-sm text-text-secondary">
+        To rate {entry.displayName}, use <strong>Vote</strong> in the bar above.
+      </p>
     </div>
   );
 }

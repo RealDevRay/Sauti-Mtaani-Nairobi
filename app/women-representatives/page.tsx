@@ -19,15 +19,10 @@ export default function WomenRepresentativesHubPage() {
           </Link>{" "}
           are built only from those votes (not from a separate research file on this site).
         </p>
-        <h2 className="mt-3 text-xs font-bold uppercase tracking-wider text-text-secondary">Your path</h2>
-        <div className="mt-2 flex flex-wrap gap-3">
-          <Link href="/women-representatives/poll" className="btn-primary">
-            Vote now
-          </Link>
-          <Link href="/women-representatives/results" className="btn-secondary">
-            View rankings
-          </Link>
-        </div>
+        <p className="mt-3 text-sm text-text-secondary">
+          Use <strong className="font-semibold text-text-primary">Vote</strong> or{" "}
+          <strong className="font-semibold text-text-primary">Rankings</strong> in the bar above — one entry for each.
+        </p>
         <p className="mt-3 text-xs text-text-secondary">
           <Link href="/women-representatives/about" className="underline">
             How the rankings are calculated

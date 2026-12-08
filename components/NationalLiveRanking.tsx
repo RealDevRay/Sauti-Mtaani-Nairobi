@@ -152,12 +152,11 @@ export function NationalLiveRanking({
       </ol>
       <RankingStats
         lang={lang}
+        variant="national"
         acceptedCount={aggregate.acceptedCount}
         constituencyCount={aggregate.participatingCounties}
         wardCount={aggregate.eligiblePublishedCounties}
         lastUpdatedLabel={lastUpdatedLabel}
-        constituencyLabel={lang === "sw" ? "kaunti zilizoshiriki" : "participating counties"}
-        wardLabel={lang === "sw" ? "matokeo yaliyochapishwa" : "published county results"}
       />
       <p className="text-xs text-text-secondary">
         Positive approval = (Excellent + Good) ÷ substantive ratings. &ldquo;Insufficient information&rdquo; responses

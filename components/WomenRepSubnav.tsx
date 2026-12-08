@@ -2,10 +2,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/use-lang";
+import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
+import { pollSlug } from "@/lib/poll-slug";
+
+const NATIONAL_POLL_SLUG = pollSlug(
+  NATIONAL_PERFORMANCE_POLL_ID,
+  "Women Representatives Performance Rankings 2026"
+);
 
 const LINKS = [
-  { href: "/women-representatives/poll", en: "Vote", sw: "Piga kura" },
-  { href: "/women-representatives/results", en: "Rankings", sw: "Nafasi" },
+  { href: "/women-representatives/poll", en: "Vote", sw: "Piga kura", voteEntry: true as const },
+  { href: "/women-representatives/results", en: "Rankings", sw: "Nafasi", voteEntry: false as const },
 ] as const;
 
 export function WomenRepSubnav() {
@@ -20,7 +27,10 @@ export function WomenRepSubnav() {
     >
       <ul className="flex min-w-max gap-1 p-1.5">
         {LINKS.map((item) => {
-          const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+          const active =
+            pathname === item.href ||
+            pathname?.startsWith(`${item.href}/`) ||
+            (item.voteEntry && pathname === `/polls/${NATIONAL_POLL_SLUG}`);
           return (
             <li key={item.href}>
               <Link
