@@ -10,8 +10,11 @@ import { logError, logWarn } from "../observability";
  */
 
 export const GROQ_DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
-const MAX_USER_CHARS = 2400;
-const MAX_SYSTEM_CHARS = 2400;
+/** Resident-assist FACTS + policy system text can exceed 2.4k; Groq still accepts these sizes. */
+export const GROQ_MAX_USER_CHARS = 3200;
+export const GROQ_MAX_SYSTEM_CHARS = 3200;
+const MAX_USER_CHARS = GROQ_MAX_USER_CHARS;
+const MAX_SYSTEM_CHARS = GROQ_MAX_SYSTEM_CHARS;
 
 export interface GroqJsonRequest {
   model: string;

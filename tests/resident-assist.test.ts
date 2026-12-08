@@ -8,6 +8,7 @@ import {
 import { askAssistant } from "../lib/assist-service";
 import { officeWhatsAppGreeting } from "../lib/office";
 import { RESIDENT_ASSIST_MODEL, SUMMARY_MODEL } from "../lib/ai/models";
+import { GROQ_MAX_SYSTEM_CHARS, GROQ_MAX_USER_CHARS } from "../lib/ai/groq-client";
 
 /** Install a fetch mock for the duration of `fn`, restoring afterwards. */
 async function withMockFetch<T>(
@@ -72,6 +73,17 @@ describe("resident assistant (\"Ask Sauti Mtaani\")", () => {
     const sw = buildAssistPrompt("Nawezaje kushiriki?", "sw");
     expect(en.system).toContain("English");
     expect(sw.system).toContain("Kiswahili");
+  });
+
+  it("keeps Groq prompts within lib/ai/groq-client size limits", () => {
+    for (const lang of ["en", "sw"] as const) {
+      const { system, user } = buildAssistPrompt(
+        "Call me on 0712 345 678 about my ward and the Women Reps poll ratings",
+        lang
+      );
+      expect(system.length).toBeLessThanOrEqual(GROQ_MAX_SYSTEM_CHARS);
+      expect(user.length).toBeLessThanOrEqual(GROQ_MAX_USER_CHARS);
+    }
   });
 
   it("uses the small, fast free-tier-friendly model, not a staff-only model", async () => {

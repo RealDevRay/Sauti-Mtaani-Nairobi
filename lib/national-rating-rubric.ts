@@ -95,14 +95,17 @@ export const NATIONAL_RATING_RUBRIC: Record<
   },
 };
 
-/** One line per rating for resident-assist FACTS block. */
+/** Compact facts for Groq (full rubric lives on the ballot — keep under prompt size limits). */
 export function nationalRubricFactsForAssist(lang: RubricLang): string[] {
-  const block = NATIONAL_RATING_RUBRIC[lang];
-  return [
-    lang === "sw"
-      ? "Kura ya kitaifa 2026 ya Mawakilishi wa Wanawake: swali moja pekee — tathmini ya utendaji wa muhula 2022–2026 (Bunge, NGAAF, miradi, athari jamii)."
-      : "National 2026 Women Representatives poll: one question only — overall performance for 2022–2026 (Parliament, NGAAF, projects, community impact).",
-    ...block.items.map((i) => `${i.label}: ${i.meaning}`),
-    block.aiNote,
-  ];
+  return lang === "sw"
+    ? [
+        "Kura ya Wanawake 2026: swali 1 — tathmini 2022–2026 (Bunge, NGAAF, miradi).",
+        "Nzuri sana/Nzuri = utendaji imara/mzuri; Wastani = mchanganyiko; Mbaya/Mbaya sana = dhaifu; Taarifa haitoshi = hujui (haihesabiwi kwenye % ya kukubalika).",
+        "Nafasi ni kutokana na kura tu, si dossier za AI.",
+      ]
+    : [
+        "Women Reps 2026 poll: one overall 2022–2026 rating (Parliament, NGAAF, projects, community impact).",
+        "Excellent/Good = strong/effective; Fair = mixed; Poor/Very poor = weak/failing; Insufficient information = can't judge (excluded from approval %).",
+        "Rankings come from votes only, not AI-generated dossiers.",
+      ];
 }
