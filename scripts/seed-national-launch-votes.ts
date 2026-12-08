@@ -92,7 +92,7 @@ async function insertVote(countyCode: string, optionId: string) {
   const submissionId = randomUUID();
   const digest = randomBytes(16).toString("hex");
 
-  await sb.from("voters").insert({
+  const { error: voterErr } = await sb.from("voters").insert({
     id: voterId,
     county_code: countyCode,
     ward_slug: countyCode === "047" ? "nairobi-seed-ward" : null,
@@ -100,9 +100,10 @@ async function insertVote(countyCode: string, optionId: string) {
     constituency: countyCode === "047" ? "Seed" : null,
     age_band: "25–34",
     gender: "Prefer not to say",
-    consent_text_version: "seed-launch-2026",
+    consent_text_version: "v1",
     consent_timestamp: new Date().toISOString(),
   });
+  if (voterErr) throw voterErr;
 
   const { error: subErr } = await sb.from("poll_submissions").insert({
     id: submissionId,

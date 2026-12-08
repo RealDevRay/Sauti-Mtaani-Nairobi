@@ -13,7 +13,7 @@ import { pollHref, pollSlug } from "@/lib/poll-slug";
 import { getPollSnippet } from "@/lib/poll-snippets";
 import { PollShareButton } from "./PollShareButton";
 import { PageContextNav } from "@/components/PageContextNav";
-import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
+import { isNationalPerformancePoll, NATIONAL_RESULTS_PATH } from "@/lib/national-constants";
 
 function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): string {
   if (updatedAt === null) return lang === "sw" ? "Moja kwa moja" : "Live";
@@ -79,15 +79,15 @@ export function ResultsDetailView({
   const remaining = agg ? Math.max(0, threshold - agg.acceptedCount) : 0;
   // Single-question candidate polls get the ranked leaderboard treatment
   // (vote bars + shares + stat cards); everything else keeps the charts view.
+  const isNational = isNationalPerformancePoll(poll);
   const isRankingPoll =
-    poll.questions.length === 1 && poll.questions[0]?.type === "single_choice";
-  const isNational = poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.scope === "national";
+    !isNational && poll.questions.length === 1 && poll.questions[0]?.type === "single_choice";
 
   return (
     <>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <PageContextNav
-          backFallback={isNational ? "/women-representatives/results" : "/results"}
+          backFallback={isNational ? NATIONAL_RESULTS_PATH : "/results"}
           extra={
             isNational
               ? [

@@ -15,3 +15,18 @@ export const NATIONAL_ASSESSMENT_TERM = "2022–2027";
 export const NAIROBI_COUNTY_CODE = "047";
 
 export const DEFAULT_NATIONAL_RANKING_THRESHOLD = 1;
+
+/** County-by-county Women Rep leaderboard (not `/results/<slug>` option breakdown). */
+export const NATIONAL_RESULTS_PATH = "/women-representatives/results";
+
+export function isNationalPerformancePoll(poll: {
+  id: string;
+  scope?: string | null;
+  pollKind?: string | null;
+}): boolean {
+  return (
+    poll.id === NATIONAL_PERFORMANCE_POLL_ID ||
+    poll.scope === "national" ||
+    poll.pollKind === "officeholder_performance"
+  );
+}

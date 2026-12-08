@@ -12,7 +12,7 @@ export function WhatsAppButton() {
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [lang] = useLang();
   useEffect(() => {
-    setPortalTarget(document.getElementById("smn-whatsapp-root") ?? document.body);
+    setPortalTarget(document.body);
   }, []);
 
   const text = officeWhatsAppGreeting(lang === "sw" ? "sw" : "en");

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { type Poll } from "@/lib/polls";
 import { pollDescription, pollTitle } from "@/lib/poll-lang";
 import { pollSlug } from "@/lib/poll-slug";
-import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
+import { isNationalPerformancePoll } from "@/lib/national-constants";
+import { resultsHref } from "@/lib/poll-slug";
 import { PollForm } from "@/components/PollForm";
 import { PollShareButton } from "@/components/PollShareButton";
 import { PageContextNav } from "@/components/PageContextNav";
@@ -49,8 +50,7 @@ export function PollDetailView({
         const res = await fetch("/api/voter/status", { credentials: "same-origin" });
         const data = (await res.json()) as { phase?: string };
         const nextPath = `/polls/${slugRef}`;
-        const needsNationalRegister =
-          poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.scope === "national" || poll.pollKind === "officeholder_performance";
+        const needsNationalRegister = isNationalPerformancePoll(poll);
         const scopeQ = needsNationalRegister ? "&scope=national" : "";
         if (data.phase === "none") {
           router.replace(`/consent?next=${encodeURIComponent(nextPath)}`);
@@ -82,15 +82,14 @@ export function PollDetailView({
         <p className="mt-2">
           {poll.status === "closed" ? t(lang, "poll.closedBody") : t(lang, "poll.notYetOpenBody")}
         </p>
-        <Link href={`/results/${slugRef}`} className="btn-secondary mt-4">
+        <Link href={resultsHref(poll)} className="btn-secondary mt-4">
           {t(lang, "poll.viewResults")}
         </Link>
       </div>
     );
   }
 
-  const isNational =
-    poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.scope === "national" || poll.pollKind === "officeholder_performance";
+  const isNational = isNationalPerformancePoll(poll);
 
   return (
     <div className="space-y-6 sm:space-y-8">

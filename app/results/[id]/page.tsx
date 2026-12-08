@@ -1,6 +1,7 @@
 import { getPublicAggregate } from "@/lib/aggregates";
 import { getPoll, listPolls } from "@/lib/polls";
 import { resolvePollRef, canonicalPollSlug } from "@/lib/poll-slug";
+import { isNationalPerformancePoll, NATIONAL_RESULTS_PATH } from "@/lib/national-constants";
 import { getPublicThreshold } from "@/lib/threshold";
 import { MethodologyBlock } from "@/components/MethodologyBlock";
 import { LiveResultsView } from "@/components/LiveResultsView";
@@ -84,6 +85,9 @@ export default async function PollResults({ params }: { params: { id: string } }
   if (!poll) notFound();
 
   const canonical = canonicalPollSlug(poll, polls);
+  if (isNationalPerformancePoll(poll)) {
+    redirect(NATIONAL_RESULTS_PATH);
+  }
   if (params.id.toLowerCase() !== canonical.toLowerCase()) {
     redirect(`/results/${canonical}`);
   }

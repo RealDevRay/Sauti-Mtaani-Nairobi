@@ -80,4 +80,12 @@ describe("slugMap + resolvePollRef", () => {
     expect(pollHref(poll)).toBe("/polls/nairobi-woman-representative-2027-survey");
     expect(resultsHref(poll)).toBe("/results/nairobi-woman-representative-2027-survey");
   });
+
+  it("national performance poll links to county rankings, not option breakdown", () => {
+    const poll = {
+      id: "a1111111-1111-4111-8111-111111111101",
+      title: "Women Representatives Performance Rankings 2026",
+    };
+    expect(resultsHref(poll)).toBe("/women-representatives/results");
+  });
 });

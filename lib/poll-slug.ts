@@ -12,6 +12,8 @@
  * breaks even if titles change how the slug renders.
  */
 
+import { isNationalPerformancePoll, NATIONAL_RESULTS_PATH } from "./national-constants";
+
 const ARTICLE_WORDS = new Set(["a", "an", "the", "of", "and", "or", "to", "in", "on", "for"]);
 
 /**
@@ -69,6 +71,7 @@ export function pollHref(poll: { id: string; title: string }, polls?: { id: stri
 
 /** Canonical shareable results href for a poll. */
 export function resultsHref(poll: { id: string; title: string }, polls?: { id: string; title: string }[]): string {
+  if (isNationalPerformancePoll(poll)) return NATIONAL_RESULTS_PATH;
   return `/results/${canonicalPollSlug(poll, polls)}`;
 }
 

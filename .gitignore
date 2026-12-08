@@ -4,6 +4,7 @@ out/
 .open-next/
 .worker-next/
 dist/
+.env
 .env.local
 .env*.local
 *.log

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { getPollSnippet } from "@/lib/poll-snippets";
+import { resultsHref } from "@/lib/poll-slug";
 
 export interface RemainingPollSummary {
   id: string;
@@ -23,6 +24,7 @@ export function ThanksView({
   remainingPolls?: RemainingPollSummary[];
 }) {
   const [lang] = useLang();
+  const resultsLink = resultsHref({ id: pollId, title: "" });
   // The thanks URL is guessable — only celebrate when this browser actually
   // holds the participation receipt; otherwise route back to the poll.
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
@@ -101,7 +103,7 @@ export function ThanksView({
                 </svg>
                 {meta.action} →
               </Link>
-              <Link href={`/results/${pollSlug ?? pollId}`} className="btn-secondary justify-center py-3 text-center">
+              <Link href={resultsLink} className="btn-secondary justify-center py-3 text-center">
                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
                   <path d="M15.5 2A1.5 1.5 0 0014 3.5v13a1.5 1.5 0 001.5 1.5h1a1.5 1.5 0 001.5-1.5v-13A1.5 1.5 0 0016.5 2h-1zM9.5 6A1.5 1.5 0 008 7.5v9A1.5 1.5 0 009.5 18h1a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0010.5 6h-1zM3.5 10A1.5 1.5 0 002 11.5v5A1.5 1.5 0 003.5 18h1A1.5 1.5 0 006 16.5v-5A1.5 1.5 0 004.5 10h-1z" />
                 </svg>
@@ -116,7 +118,7 @@ export function ThanksView({
             {t(lang, "thanks.allDonePrompt")}
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link href={`/results/${pollSlug ?? pollId}`} className="btn-primary text-center">
+            <Link href={resultsLink} className="btn-primary text-center">
               {t(lang, "thanks.viewResults")}
             </Link>
             <Link href="/results" className="btn-secondary text-center">

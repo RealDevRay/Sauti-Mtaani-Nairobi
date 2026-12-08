@@ -18,7 +18,8 @@ import { useLang } from "@/lib/use-lang";
 import { candidateImageSources } from "@/lib/candidate-images";
 import { LanguageToggle } from "./LanguageToggle";
 import { CandidateThumb } from "./CandidateThumb";
-import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
+import { isNationalPerformancePoll } from "@/lib/national-constants";
+import { resultsHref } from "@/lib/poll-slug";
 import { womenRepByCountyCode, portraitSourcesForRep } from "@/lib/women-reps-directory";
 import { Spinner } from "./Spinner";
 import { NationalPerformanceRubric } from "./NationalPerformanceRubric";
@@ -67,8 +68,8 @@ export function PollForm({
   const [draft, setDraft] = useState<AnswerDraftState>({ choices: {}, ratings: {}, texts: {}, others: {} });
   const [voterCounty, setVoterCounty] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement | null>(null);
-  const isNationalPerformance =
-    poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.pollKind === "officeholder_performance";
+  const isNationalPerformance = isNationalPerformancePoll(poll);
+  const resultsLink = resultsHref(poll);
 
   // Validation failures surface above the submit button — move focus there so
   // residents on long forms (and screen readers) actually encounter the message.
@@ -280,7 +281,7 @@ export function PollForm({
             </Link>
           )}
           <Link
-            href={`/results/${slugRef}`}
+            href={resultsLink}
             className={nextPoll ? "btn-secondary text-center" : "btn-primary text-center"}
           >
             {t(lang, "poll.alreadyLink")}
