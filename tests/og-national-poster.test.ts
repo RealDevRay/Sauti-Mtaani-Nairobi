@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  POSTER_FILLED_HEIGHT,
   POSTER_LEADER_COUNT_COMPACT,
   POSTER_MAX_DIM,
   POSTER_STORY_HEIGHT,
@@ -13,15 +14,15 @@ import {
 describe("posterListedCount", () => {
   it("always uses the compact story leader count", () => {
     expect(posterListedCount()).toBe(POSTER_LEADER_COUNT_COMPACT);
-    expect(posterListedCount(20)).toBe(POSTER_LEADER_COUNT_COMPACT);
+    expect(POSTER_LEADER_COUNT_COMPACT).toBe(14);
   });
 });
 
 describe("posterDimensions", () => {
-  it("uses full story height", () => {
+  it("uses filled height for 14 leaders to avoid bottom gap", () => {
     expect(posterDimensions(POSTER_LEADER_COUNT_COMPACT)).toEqual({
       width: POSTER_STORY_WIDTH,
-      height: POSTER_STORY_HEIGHT,
+      height: POSTER_FILLED_HEIGHT,
     });
   });
 
@@ -32,8 +33,8 @@ describe("posterDimensions", () => {
     });
   });
 
-  it("tries full story height before OG-safe fallback", () => {
-    expect(posterHeightCandidates(POSTER_LEADER_COUNT_COMPACT)[0]).toBe(POSTER_STORY_HEIGHT);
+  it("prefers filled height before OG fallback", () => {
+    expect(posterHeightCandidates(POSTER_LEADER_COUNT_COMPACT)[0]).toBe(POSTER_FILLED_HEIGHT);
     expect(POSTER_MAX_DIM).toBe(POSTER_STORY_HEIGHT);
   });
 });

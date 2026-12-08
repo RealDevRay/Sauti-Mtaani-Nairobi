@@ -4,8 +4,10 @@ import { NATIONAL_PERFORMANCE_POLL_TITLE } from "./national-share";
 export const POSTER_STORY_WIDTH = 1080;
 export const POSTER_STORY_HEIGHT = 1920;
 export const POSTER_STORY_HEIGHT_FALLBACK = 1200;
-/** Leaders on the default (non–top-20) story poster. */
+/** Leaders on the story poster (fills canvas; no top-20 variant). */
 export const POSTER_LEADER_COUNT_COMPACT = 14;
+/** Story height tuned for 14 rows × 2 cols + header/footer (avoids dead band at bottom). */
+export const POSTER_FILLED_HEIGHT = 1720;
 
 export const POSTER_WIDTH = POSTER_STORY_WIDTH;
 export const POSTER_MAX_DIM = POSTER_STORY_HEIGHT;
@@ -18,14 +20,15 @@ export function posterDimensions(
   listedCount: number,
   height?: number
 ): { width: number; height: number } {
-  const h = height ?? POSTER_STORY_HEIGHT;
-  void listedCount;
+  const h =
+    height ??
+    (listedCount >= POSTER_LEADER_COUNT_COMPACT ? POSTER_FILLED_HEIGHT : POSTER_STORY_HEIGHT);
   return { width: POSTER_STORY_WIDTH, height: h };
 }
 
 export function posterHeightCandidates(listedCount: number): number[] {
-  if (listedCount <= POSTER_LEADER_COUNT_COMPACT) {
-    return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
+  if (listedCount >= POSTER_LEADER_COUNT_COMPACT) {
+    return [POSTER_FILLED_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
   }
   return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
 }
@@ -70,6 +73,7 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
         borderRadius: 8,
         background: "#FFFFFF",
         border: "1px solid #E2E8F0",
+        flex: 1,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
@@ -238,7 +242,15 @@ export function OgNationalPosterLayout({
         fontFamily: "sans-serif",
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "22px 24px 12px" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          padding: "22px 24px 0",
+          minHeight: 0,
+        }}
+      >
         <div
           style={{
             display: "flex",
@@ -281,11 +293,26 @@ export function OgNationalPosterLayout({
           {`Positive approval · ${acceptedCount > 0 ? `${acceptedCount.toLocaleString()} citizen ratings` : "Live rankings"}`}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "row", gap: gridGap }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            flex: 1,
+            gap: gridGap,
+            minHeight: 0,
+            paddingBottom: 10,
+          }}
+        >
           {columns.map((col, colIndex) => (
             <div
               key={`col-${colIndex}`}
-              style={{ display: "flex", flex: 1, flexDirection: "column", gap: gridGap }}
+              style={{
+                display: "flex",
+                flex: 1,
+                flexDirection: "column",
+                gap: gridGap,
+                minHeight: 0,
+              }}
             >
               {col.map((r) => (
                 <SiteRankingCard key={`${r.rank}-${r.name}`} r={r} density={density} />

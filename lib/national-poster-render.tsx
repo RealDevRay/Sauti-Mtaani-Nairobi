@@ -40,7 +40,8 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
 
   const filename = "sauti-women-reps-rankings-poster.png";
 
-  const caps = [...new Set([listedCount, 8, 5, 3])].filter((n) => n <= listedCount);
+  // Never drop to fewer leaders on retry — that caused 8-card posters with empty story space.
+  const caps = [listedCount];
   const heights = posterHeightCandidates(listedCount);
   const stripPortraits = (list: OgLeaderRow[]): OgLeaderRow[] =>
     list.map(({ portraitUrl: _p, ...rest }) => rest);
