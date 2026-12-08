@@ -15,11 +15,35 @@ export function nationalRankingsUrl(origin = SITE_ORIGIN): string {
   return `${origin}/women-representatives/results`;
 }
 
+/** Live social card API (avoids Next opengraph-image immutable 1y CDN cache). */
+export const NATIONAL_OG_IMAGE_API_PATH = "/api/og/national-rankings";
+
+function nationalOgImageApiUrl(
+  origin: string,
+  variant: "rankings" | "ballot",
+  version?: string
+): string {
+  const params = new URLSearchParams();
+  if (variant === "ballot") params.set("variant", "ballot");
+  if (version) params.set("v", version);
+  const q = params.toString();
+  return q ? `${origin}${NATIONAL_OG_IMAGE_API_PATH}?${q}` : `${origin}${NATIONAL_OG_IMAGE_API_PATH}`;
+}
+
 /** OG preview URL; pass aggregate `updatedAt` so crawlers refresh when rankings shift. */
 export function nationalRankingsOgImageUrl(origin = SITE_ORIGIN, version?: string): string {
-  const base = `${origin}/women-representatives/results/opengraph-image`;
-  if (!version) return base;
-  return `${base}?v=${encodeURIComponent(version)}`;
+  return nationalOgImageApiUrl(origin, "rankings", version);
+}
+
+export function nationalBallotOgImageUrl(origin = SITE_ORIGIN, version?: string): string {
+  return nationalOgImageApiUrl(origin, "ballot", version);
+}
+
+/** Rankings page URL for share menus — optional bust helps messengers refetch link previews. */
+export function nationalRankingsSharePageUrl(origin = SITE_ORIGIN, cacheBust?: string): string {
+  const base = `${origin}/women-representatives/results`;
+  if (!cacheBust) return base;
+  return `${base}?v=${encodeURIComponent(cacheBust)}`;
 }
 
 /** Stable public entry for share buttons, WhatsApp, and CTAs (redirects to the live ballot). */

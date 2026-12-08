@@ -17,10 +17,10 @@ describe("national share URLs", () => {
 
   it("versions rankings OG image when aggregate updates", () => {
     expect(nationalRankingsOgImageUrl("https://www.sautimtaani.site")).toBe(
-      "https://www.sautimtaani.site/women-representatives/results/opengraph-image"
+      "https://www.sautimtaani.site/api/og/national-rankings"
     );
     expect(nationalRankingsOgImageUrl("https://www.sautimtaani.site", "2026-12-09T12:00:00Z")).toBe(
-      "https://www.sautimtaani.site/women-representatives/results/opengraph-image?v=2026-12-09T12%3A00%3A00Z"
+      "https://www.sautimtaani.site/api/og/national-rankings?v=2026-12-09T12%3A00%3A00Z"
     );
   });
 

@@ -8,6 +8,7 @@ import { NationalPosterDownloadButton } from "@/components/NationalPosterDownloa
 import {
   nationalBallotShareText,
   nationalBallotUrl,
+  nationalRankingsSharePageUrl,
   nationalRankingsShareText,
   nationalRankingsUrl,
   nationalShareFocus,
@@ -73,8 +74,15 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
 
   const pageUrl = typeof window !== "undefined" ? window.location.href : nationalRankingsUrl();
 
-  const rankingsUrl =
+  const rankingsUrlBase =
     typeof window !== "undefined" ? nationalRankingsUrl(window.location.origin) : nationalRankingsUrl();
+  const rankingsUrl =
+    focus === "rankings" && aggregate?.updatedAt
+      ? nationalRankingsSharePageUrl(
+          typeof window !== "undefined" ? window.location.origin : undefined,
+          aggregate.updatedAt
+        )
+      : rankingsUrlBase;
   const ballotUrl =
     typeof window !== "undefined" ? nationalBallotUrl(window.location.origin) : nationalBallotUrl();
 

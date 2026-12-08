@@ -61,3 +61,10 @@ export async function createNationalPerformanceOgImage(
     { width: OG_SHARE_WIDTH, height: OG_SHARE_HEIGHT }
   );
 }
+
+export async function renderNationalPerformanceOgPng(
+  variant: NationalOgVariant = "rankings"
+): Promise<ArrayBuffer> {
+  const image = await createNationalPerformanceOgImage(variant);
+  return image.arrayBuffer();
+}

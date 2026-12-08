@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { isNationalPerformancePoll } from "@/lib/national-constants";
 import { buildNationalAggregate } from "@/lib/national-aggregates";
-import { leaderboardShareLines, SITE_ORIGIN } from "@/lib/national-share";
+import { leaderboardShareLines, nationalBallotOgImageUrl, SITE_ORIGIN } from "@/lib/national-share";
 
 export const dynamic = "force-dynamic";
 
@@ -20,13 +20,13 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 
     if (isNationalPerformancePoll(poll)) {
       const pageUrl = `${SITE_ORIGIN}/polls/${canonical}`;
-      let imageUrl = `${SITE_ORIGIN}/polls/${canonical}/opengraph-image`;
+      let imageUrl = nationalBallotOgImageUrl(SITE_ORIGIN);
       let description =
         "Rate your county Woman Representative (2022–2027). One vote per person. See live county rankings on Sauti Mtaani.";
       let title = `${poll.title} — Vote now`;
       try {
         const national = await buildNationalAggregate(poll.id);
-        imageUrl = `${imageUrl}?v=${encodeURIComponent(national.updatedAt)}`;
+        imageUrl = nationalBallotOgImageUrl(SITE_ORIGIN, national.updatedAt);
         const leaders = leaderboardShareLines(national.rows, 3);
         if (leaders.length > 0) {
           title = `Vote now · Live: ${leaders.join(" · ")}`;
