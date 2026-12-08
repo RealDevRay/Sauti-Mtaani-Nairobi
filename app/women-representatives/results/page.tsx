@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const leaders = leaderboardShareLines(agg.rows, 3);
     if (leaders.length > 0) {
       title = `🏆 ${leaders[0]} — ${NATIONAL_PERFORMANCE_POLL_TITLE}`;
-      description = `Live leaderboard: ${leaders.join(" · ")}. ${agg.acceptedCount.toLocaleString()} citizen ratings. Share or download the Top 10 poster.`;
+      description = `Live leaderboard: ${leaders.join(" · ")}. ${agg.acceptedCount.toLocaleString()} citizen ratings. Share or download a rankings poster.`;
     }
   } catch {
     /* defaults */

@@ -147,9 +147,19 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "national.share.aria": { en: "Share and download", sw: "Shiriki na pakua" },
   "share.menu.more": { en: "More share options…", sw: "Chaguo zingine za kushiriki…" },
   "national.poster.title": { en: "Download rankings poster", sw: "Pakua bango la matokeo" },
+  "national.poster.trigger": { en: "Download poster", sw: "Pakua bango" },
+  "national.poster.choose": { en: "Choose format", sw: "Chagua umbo" },
   "national.poster.hint": {
-    en: "Site-themed PNG (no photos) · Top 10 = 8 leaders · Top 20 = names",
-    sw: "PNG ya tovuti (bila picha) · Bora 10 = wawili 8 · Bora 20 = majina",
+    en: "PNG with site colours — no portrait photos.",
+    sw: "PNG kwa rangi za tovuti — bila picha za uso.",
+  },
+  "national.poster.optionCard": {
+    en: "8 leaders — square card (WhatsApp)",
+    sw: "Wakuu 8 — kadi ya mraba (WhatsApp)",
+  },
+  "national.poster.optionTwenty": {
+    en: "Top 20 — full leaderboard",
+    sw: "Bora 20 — orodha kamili",
   },
   "national.poster.topN": { en: "Top {n}", sw: "Bora {n}" },
   "national.rankings.disclaimer": {

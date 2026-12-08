@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { NationalAggregatePayload } from "@/lib/national-aggregates";
 import { shareOrDownloadNationalPoster } from "@/lib/download-national-poster";
+import { NationalPosterFormatPickerMenu, type PosterTopParam } from "@/components/NationalPosterFormatPicker";
 import {
   nationalBallotShareText,
   nationalBallotUrl,
@@ -131,7 +132,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
     openWhatsApp();
   }, [openWhatsApp, primaryText, primaryUrl]);
 
-  const onPoster = useCallback(async (top: number) => {
+  const onPoster = useCallback(async (top: PosterTopParam) => {
     setPosterError(null);
     setPosterBusy(top);
     const result = await shareOrDownloadNationalPoster(top, primaryText);
@@ -195,26 +196,12 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
               <div className="my-1 border-t border-border-subtle dark:border-white/10" role="separator" />
               {focus === "rankings" ? (
                 <>
-                  <p className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
-                    {t(lang, "national.poster.title")}
-                  </p>
-                  {[10, 20].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      role="menuitem"
-                      disabled={posterBusy !== null}
-                      className={`${menuItem} disabled:opacity-60`}
-                      onClick={() => void onPoster(n)}
-                    >
-                      {posterBusy === n ? "…" : t(lang, "national.poster.topN", { n })}
-                    </button>
-                  ))}
-                  {posterError ? (
-                    <p className="px-3 pb-1 text-xs text-red-700 dark:text-red-300" role="alert">
-                      {posterError}
-                    </p>
-                  ) : null}
+                  <NationalPosterFormatPickerMenu
+                    menuOpen={open}
+                    busy={posterBusy}
+                    error={posterError}
+                    onPick={(top) => void onPoster(top)}
+                  />
                   <button
                     type="button"
                     role="menuitem"
