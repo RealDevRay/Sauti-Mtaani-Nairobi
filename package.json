@@ -21,6 +21,7 @@
     "postinstall": "node scripts/install-pdf-shim.mjs",
     "db:typecheck": "echo \"Apply supabase/migrations/001_init.sql in Supabase SQL editor, then verify RLS\"",
     "db:check": "node scripts/check-supabase.mjs",
+    "db:check-national": "node scripts/check-national-db.mjs",
     "db:seed": "node scripts/seed-supabase.mjs"
   },
   "dependencies": {

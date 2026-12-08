@@ -170,6 +170,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ```bash
 npm run db:check
+npm run db:check-national
 npm run db:seed
 ```
 
@@ -185,6 +186,7 @@ The example address and generated value are placeholders. Do not commit real acc
 | `npm test` | Run the Vitest suite |
 | `npm run build` | Build for production |
 | `npm run db:check` | Database schema and connectivity checks |
+| `npm run db:check-national` | Women Reps migrations 013/014, RPCs, and national vote capture |
 | `npm run db:seed` | Seed application data |
 
 CI is configured in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for pushes and pull requests to `main`. A separate [health-check workflow](.github/workflows/health.yml) documents scheduled checks. Validate the latest test count and workflow status against the current commit.
