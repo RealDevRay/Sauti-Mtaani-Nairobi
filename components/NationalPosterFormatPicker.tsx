@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useLang } from "@/lib/use-lang";
 import { t } from "@/lib/i18n";
 
-/** API `top` query values; posterListedCount maps 10 → 8 rows on the PNG. */
-export const POSTER_TOP_OPTIONS = [10, 20] as const;
+/** API `top` query values (8 leaders vs top 20). */
+export const POSTER_TOP_OPTIONS = [8, 20] as const;
 export type PosterTopParam = (typeof POSTER_TOP_OPTIONS)[number];
 
 type BaseProps = {
@@ -16,7 +16,7 @@ type BaseProps = {
 };
 
 function optionLabel(lang: "en" | "sw", top: PosterTopParam): string {
-  return top === 10 ? t(lang, "national.poster.optionCard") : t(lang, "national.poster.optionTwenty");
+  return top === 8 ? t(lang, "national.poster.optionCard") : t(lang, "national.poster.optionTwenty");
 }
 
 /** One trigger; opens a small panel to pick 8-leader card vs Top 20 list. */

@@ -11,7 +11,8 @@ import {
 } from "@/lib/og-national-poster";
 
 describe("posterListedCount", () => {
-  it("shows 8 leaders for top-10 download and 20 for full story", () => {
+  it("shows 8 or 20 leaders from top query", () => {
+    expect(posterListedCount(8)).toBe(8);
     expect(posterListedCount(10)).toBe(8);
     expect(posterListedCount(20)).toBe(20);
   });

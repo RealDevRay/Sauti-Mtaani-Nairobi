@@ -3,7 +3,8 @@ export type PosterTransferResult = { ok: true } | { ok: false; message: string }
 async function fetchNationalPosterBlob(
   top: number
 ): Promise<{ ok: true; blob: Blob; filename: string } | { ok: false; message: string }> {
-  const safeTop = Math.min(20, Math.max(5, Math.round(top) || 10));
+  const raw = Math.round(top) || 8;
+  const safeTop = raw <= 10 ? 8 : 20;
   try {
     const res = await fetch(`/women-representatives/results/poster?top=${safeTop}`, {
       cache: "no-store",
@@ -25,7 +26,12 @@ async function fetchNationalPosterBlob(
     if (!blob.size) {
       return { ok: false, message: "Poster is empty — try again when rankings are live." };
     }
-    return { ok: true, blob, filename: `sauti-women-reps-top-${safeTop}-whatsapp.png` };
+    return {
+      ok: true,
+      blob,
+      filename:
+        safeTop === 8 ? `sauti-women-reps-story-top-8.png` : `sauti-women-reps-story-top-20.png`,
+    };
   } catch {
     return { ok: false, message: "Could not load poster. Check your connection and try again." };
   }
