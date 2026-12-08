@@ -1,30 +1,39 @@
 import type { OgLeaderRow } from "./og-national-leaderboard";
 import { NATIONAL_PERFORMANCE_POLL_TITLE } from "./national-share";
 
-/** Story-style share image (WhatsApp / IG). Ideal 9:16; renderer may fall back if OG height is capped. */
 export const POSTER_STORY_WIDTH = 1080;
 export const POSTER_STORY_HEIGHT = 1920;
 export const POSTER_STORY_HEIGHT_FALLBACK = 1200;
+/** Tight canvas for 8 site-style cards (less empty story space). */
+export const POSTER_TOP8_HEIGHT = 1520;
 
 export const POSTER_WIDTH = POSTER_STORY_WIDTH;
 export const POSTER_MAX_DIM = POSTER_STORY_HEIGHT;
 
-/** Top-10 download → 8 leaders (fits story with large site-style cards). */
 export function posterListedCount(requestedTop: number): number {
   return requestedTop <= 10 ? 8 : 20;
 }
 
 export function posterDimensions(
   listedCount: number,
-  height: number = POSTER_STORY_HEIGHT
+  height?: number
 ): { width: number; height: number } {
-  void listedCount;
-  return { width: POSTER_STORY_WIDTH, height };
+  const h =
+    height ??
+    (listedCount <= 8 ? POSTER_TOP8_HEIGHT : POSTER_STORY_HEIGHT);
+  return { width: POSTER_STORY_WIDTH, height: h };
 }
 
-export function posterHeightCandidates(): number[] {
+export function posterHeightCandidates(listedCount: number): number[] {
+  if (listedCount <= 8) {
+    return [POSTER_TOP8_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
+  }
   return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
 }
+
+/** Same proportions as CandidateThumb `ranking` (56×72), scaled for poster. */
+const POSTER_PORTRAIT_W = 100;
+const POSTER_PORTRAIT_H = 128;
 
 function PosterFaviconMark({ size = 48 }: { size?: number }) {
   const font = size < 42 ? 15 : 18;
@@ -48,10 +57,8 @@ function PosterFaviconMark({ size = 48 }: { size?: number }) {
   );
 }
 
-/** Matches live rankings cards (NationalRankingCard). */
-function SiteRankingCard({ r, large }: { r: OgLeaderRow; large: boolean }) {
-  const photoW = large ? 88 : 72;
-  const photoH = large ? 112 : 92;
+/** Same structure as NationalRankingCard: portrait | body | %. */
+function SiteRankingCard({ r }: { r: OgLeaderRow }) {
   const barPct = Math.min(100, Math.max(0, r.approvalPct));
   const rankLabel = `#${r.rank}`;
 
@@ -61,32 +68,22 @@ function SiteRankingCard({ r, large }: { r: OgLeaderRow; large: boolean }) {
         display: "flex",
         flexDirection: "row",
         alignItems: "flex-start",
-        gap: large ? 14 : 12,
-        padding: large ? "14px 16px" : "12px 14px",
-        borderRadius: 10,
+        gap: 12,
+        padding: "14px 16px",
+        borderRadius: 8,
         background: "#FFFFFF",
         border: "1px solid #E2E8F0",
-        flex: 1,
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        <div
-          style={{
-            display: "flex",
-            fontSize: 12,
-            fontWeight: 700,
-            color: "#64748B",
-          }}
-        >
-          {rankLabel}
-        </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
+        <div style={{ display: "flex", fontSize: 12, fontWeight: 700, color: "#64748B" }}>{rankLabel}</div>
         {r.portraitUrl ? (
           <div
             style={{
               display: "flex",
-              width: photoW,
-              height: photoH,
-              borderRadius: 8,
+              width: POSTER_PORTRAIT_W,
+              height: POSTER_PORTRAIT_H,
+              borderRadius: 6,
               overflow: "hidden",
               border: "1px solid #E2E8F0",
             }}
@@ -94,12 +91,12 @@ function SiteRankingCard({ r, large }: { r: OgLeaderRow; large: boolean }) {
             <img
               src={r.portraitUrl}
               alt=""
-              width={photoW}
-              height={photoH}
+              width={POSTER_PORTRAIT_W}
+              height={POSTER_PORTRAIT_H}
               style={{
                 display: "flex",
-                width: photoW,
-                height: photoH,
+                width: POSTER_PORTRAIT_W,
+                height: POSTER_PORTRAIT_H,
                 objectFit: "cover",
               }}
             />
@@ -108,9 +105,9 @@ function SiteRankingCard({ r, large }: { r: OgLeaderRow; large: boolean }) {
           <div
             style={{
               display: "flex",
-              width: photoW,
-              height: photoH,
-              borderRadius: 8,
+              width: POSTER_PORTRAIT_W,
+              height: POSTER_PORTRAIT_H,
+              borderRadius: 6,
               background: "#F1F5F9",
               alignItems: "center",
               justifyContent: "center",
@@ -125,49 +122,18 @@ function SiteRankingCard({ r, large }: { r: OgLeaderRow; large: boolean }) {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-        <div style={{ display: "flex", flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <div
-              style={{
-                display: "flex",
-                fontSize: large ? 17 : 15,
-                fontWeight: 700,
-                color: "#0A2342",
-                lineHeight: 1.2,
-              }}
-            >
-              {r.name}
-            </div>
-            <div style={{ display: "flex", fontSize: large ? 13 : 12, fontWeight: 500, color: "#64748B", marginTop: 4 }}>
-              {r.county}
-            </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flexShrink: 0 }}>
-            <div
-              style={{
-                display: "flex",
-                fontSize: large ? 28 : 24,
-                fontWeight: 700,
-                color: "#0A2342",
-                lineHeight: 1,
-              }}
-            >
-              {r.pct}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                fontSize: 9,
-                fontWeight: 600,
-                color: "#64748B",
-                letterSpacing: 0.6,
-                marginTop: 6,
-              }}
-            >
-              POSITIVE APPROVAL
-            </div>
-          </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 16,
+            fontWeight: 700,
+            color: "#0A2342",
+            lineHeight: 1.25,
+          }}
+        >
+          {r.name}
         </div>
+        <div style={{ display: "flex", fontSize: 12, fontWeight: 500, color: "#64748B", marginTop: 2 }}>{r.county}</div>
         <div
           style={{
             display: "flex",
@@ -175,7 +141,7 @@ function SiteRankingCard({ r, large }: { r: OgLeaderRow; large: boolean }) {
             height: 6,
             borderRadius: 2,
             background: "#F1F5F9",
-            marginTop: 10,
+            marginTop: 8,
             overflow: "hidden",
           }}
         >
@@ -188,8 +154,36 @@ function SiteRankingCard({ r, large }: { r: OgLeaderRow; large: boolean }) {
             }}
           />
         </div>
-        <div style={{ display: "flex", fontSize: 12, color: "#64748B", marginTop: 8 }}>
+        <div style={{ display: "flex", fontSize: 12, color: "#64748B", marginTop: 6 }}>
           {r.ratingCount > 0 ? `${r.ratingCount.toLocaleString()} ratings` : "Awaiting responses"}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 12,
+            fontWeight: 600,
+            color: "#0A2342",
+            marginTop: 4,
+            textDecoration: "underline",
+          }}
+        >
+          County profile
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flexShrink: 0 }}>
+        <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: "#0A2342", lineHeight: 1 }}>{r.pct}</div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 10,
+            fontWeight: 600,
+            color: "#64748B",
+            letterSpacing: 0.5,
+            marginTop: 4,
+          }}
+        >
+          POSITIVE APPROVAL
         </div>
       </div>
     </div>
@@ -201,19 +195,16 @@ export function OgNationalPosterLayout({
   rows,
   asOfDate,
   acceptedCount,
-  canvasHeight,
 }: {
   listedCount: number;
   requestedTop: number;
   rows: OgLeaderRow[];
   asOfDate: string;
   acceptedCount: number;
-  canvasHeight: number;
+  canvasHeight?: number;
 }) {
-  const large = listedCount <= 8 && canvasHeight >= POSTER_STORY_HEIGHT_FALLBACK;
   const mid = Math.ceil(rows.length / 2);
   const columns = [rows.slice(0, mid), rows.slice(mid)];
-  const gridGap = large ? 12 : 8;
 
   return (
     <div
@@ -227,24 +218,17 @@ export function OgNationalPosterLayout({
         fontFamily: "sans-serif",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          flex: 1,
-          padding: large ? "24px 28px 16px" : "20px 22px 14px",
-        }}
-      >
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "22px 24px 12px" }}>
         <div
           style={{
             display: "flex",
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 14,
+            marginBottom: 12,
           }}
         >
-          <PosterFaviconMark size={large ? 52 : 46} />
+          <PosterFaviconMark size={50} />
           <div
             style={{
               display: "flex",
@@ -264,41 +248,27 @@ export function OgNationalPosterLayout({
         <div
           style={{
             display: "flex",
-            fontSize: large ? 26 : 22,
+            fontSize: 24,
             fontWeight: 700,
             lineHeight: 1.15,
             color: "#0A2342",
-            marginBottom: 6,
+            marginBottom: 4,
           }}
         >
           {NATIONAL_PERFORMANCE_POLL_TITLE}
         </div>
-        <div style={{ display: "flex", fontSize: 13, color: "#64748B", marginBottom: large ? 16 : 12 }}>
+        <div style={{ display: "flex", fontSize: 13, color: "#64748B", marginBottom: 14 }}>
           {`Top ${listedCount} · positive approval · ${acceptedCount > 0 ? `${acceptedCount.toLocaleString()} citizen ratings` : "Live rankings"}`}
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            flex: 1,
-            gap: gridGap,
-            alignItems: "stretch",
-          }}
-        >
+        <div style={{ display: "flex", flexDirection: "row", gap: 12 }}>
           {columns.map((col, colIndex) => (
             <div
               key={`col-${colIndex}`}
-              style={{
-                display: "flex",
-                flex: 1,
-                flexDirection: "column",
-                gap: gridGap,
-                justifyContent: "space-between",
-              }}
+              style={{ display: "flex", flex: 1, flexDirection: "column", gap: 12 }}
             >
               {col.map((r) => (
-                <SiteRankingCard key={`${r.rank}-${r.name}`} r={r} large={large} />
+                <SiteRankingCard key={`${r.rank}-${r.name}`} r={r} />
               ))}
             </div>
           ))}
@@ -311,7 +281,7 @@ export function OgNationalPosterLayout({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "12px 28px 16px",
+          padding: "12px 24px 14px",
           borderTop: "1px solid #E2E8F0",
           fontSize: 11,
           color: "#64748B",

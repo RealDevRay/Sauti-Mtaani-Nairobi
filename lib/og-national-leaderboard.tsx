@@ -7,6 +7,7 @@ export type OgLeaderRow = {
   pct: string;
   approvalPct: number;
   ratingCount: number;
+  countySlug?: string;
   /** Absolute URL for OG/Satori (local WebP or approved KEWOPA source). */
   portraitUrl?: string;
 };
@@ -162,6 +163,7 @@ export function ogRowsFromRanked(
     positiveApprovalPct: number | null;
     substantive?: number;
     countyCode?: string;
+    countySlug?: string;
     portraitSources?: string[];
   }[],
   limit: number,
@@ -178,6 +180,7 @@ export function ogRowsFromRanked(
       pct: formatApprovalPct(r.positiveApprovalPct),
       approvalPct: r.positiveApprovalPct ?? 0,
       ratingCount: r.substantive ?? 0,
+      countySlug: r.countySlug,
       portraitUrl: pickOgPosterPortraitUrl(r.countyCode, r.portraitSources, siteOrigin),
     }));
 }

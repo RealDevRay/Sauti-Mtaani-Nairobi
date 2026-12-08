@@ -4,6 +4,7 @@ import {
   POSTER_STORY_HEIGHT,
   POSTER_STORY_HEIGHT_FALLBACK,
   POSTER_STORY_WIDTH,
+  POSTER_TOP8_HEIGHT,
   posterDimensions,
   posterHeightCandidates,
   posterListedCount,
@@ -17,8 +18,8 @@ describe("posterListedCount", () => {
 });
 
 describe("posterDimensions", () => {
-  it("targets 1080×1920 story size", () => {
-    expect(posterDimensions(8)).toEqual({ width: POSTER_STORY_WIDTH, height: POSTER_STORY_HEIGHT });
+  it("uses tighter height for top 8 cards", () => {
+    expect(posterDimensions(8)).toEqual({ width: POSTER_STORY_WIDTH, height: POSTER_TOP8_HEIGHT });
     expect(posterDimensions(20)).toEqual({ width: POSTER_STORY_WIDTH, height: POSTER_STORY_HEIGHT });
   });
 
@@ -29,8 +30,9 @@ describe("posterDimensions", () => {
     });
   });
 
-  it("tries full story height before OG-safe fallback", () => {
-    expect(posterHeightCandidates()[0]).toBe(POSTER_STORY_HEIGHT);
+  it("tries top-8 height before fallback", () => {
+    expect(posterHeightCandidates(8)[0]).toBe(POSTER_TOP8_HEIGHT);
+    expect(posterHeightCandidates(20)[0]).toBe(POSTER_STORY_HEIGHT);
     expect(POSTER_MAX_DIM).toBe(POSTER_STORY_HEIGHT);
   });
 });
