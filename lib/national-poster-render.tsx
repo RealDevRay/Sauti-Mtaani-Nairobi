@@ -40,7 +40,7 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
 
   const filename =
     requestedTop <= 10
-      ? `sauti-women-reps-story-top-10.png`
+      ? `sauti-women-reps-story-top-8.png`
       : `sauti-women-reps-story-top-20.png`;
 
   const caps = [...new Set([listedCount, 10, 8, 5, 3])].filter((n) => n <= listedCount);
