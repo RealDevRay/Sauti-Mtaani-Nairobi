@@ -148,19 +148,6 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "share.menu.more": { en: "More share options…", sw: "Chaguo zingine za kushiriki…" },
   "national.poster.title": { en: "Download rankings poster", sw: "Pakua bango la matokeo" },
   "national.poster.trigger": { en: "Download poster", sw: "Pakua bango" },
-  "national.poster.choose": { en: "Choose format", sw: "Chagua umbo" },
-  "national.poster.hint": {
-    en: "Vertical story PNG (1080×1920) · Sauti Mtaani branding · KEWOPA portraits",
-    sw: "PNG wima ya hadithi (1080×1920) · chapa ya Sauti Mtaani · picha za KEWOPA",
-  },
-  "national.poster.optionCard": {
-    en: "Top 14 — story image",
-    sw: "Bora 14 — picha ya hadithi",
-  },
-  "national.poster.optionTwenty": {
-    en: "Top 20 — story image",
-    sw: "Bora 20 — picha ya hadithi",
-  },
   "national.poster.topN": { en: "Top {n}", sw: "Bora {n}" },
   "national.rankings.disclaimer": {
     en: "This is a voluntary online public opinion poll conducted by Sauti Mtaani. Results reflect participating users and are not necessarily representative of all residents or registered voters in Kenya. This is not an official election or a scientifically representative survey.",

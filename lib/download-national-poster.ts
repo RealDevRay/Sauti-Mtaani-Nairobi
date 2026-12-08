@@ -1,15 +1,17 @@
+import { POSTER_LEADER_COUNT_COMPACT } from "@/lib/og-national-poster";
+
 export type PosterTransferResult = { ok: true } | { ok: false; message: string };
 
-async function fetchNationalPosterBlob(
-  top: number
-): Promise<{ ok: true; blob: Blob; filename: string } | { ok: false; message: string }> {
-  const raw = Math.round(top) || 14;
-  const safeTop = raw >= 20 ? 20 : 14;
+const POSTER_FILENAME = "sauti-women-reps-rankings-poster.png";
+
+async function fetchNationalPosterBlob(): Promise<
+  { ok: true; blob: Blob; filename: string } | { ok: false; message: string }
+> {
   try {
-    const res = await fetch(`/women-representatives/results/poster?top=${safeTop}`, {
-      cache: "no-store",
-      credentials: "same-origin",
-    });
+    const res = await fetch(
+      `/women-representatives/results/poster?top=${POSTER_LEADER_COUNT_COMPACT}`,
+      { cache: "no-store", credentials: "same-origin" }
+    );
     if (!res.ok) {
       const asJson = res.headers.get("content-type")?.includes("application/json");
       if (asJson) {
@@ -26,12 +28,7 @@ async function fetchNationalPosterBlob(
     if (!blob.size) {
       return { ok: false, message: "Poster is empty — try again when rankings are live." };
     }
-    return {
-      ok: true,
-      blob,
-      filename:
-        safeTop === 20 ? `sauti-women-reps-story-top-20.png` : `sauti-women-reps-story-top-14.png`,
-    };
+    return { ok: true, blob, filename: POSTER_FILENAME };
   } catch {
     return { ok: false, message: "Could not load poster. Check your connection and try again." };
   }
@@ -49,23 +46,15 @@ function triggerDownload(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-/** Save poster PNG to the device (1080px, WhatsApp-friendly). */
-export async function downloadNationalPoster(top: number): Promise<PosterTransferResult> {
-  const fetched = await fetchNationalPosterBlob(top);
+export async function downloadNationalPoster(): Promise<PosterTransferResult> {
+  const fetched = await fetchNationalPosterBlob();
   if (!fetched.ok) return fetched;
   triggerDownload(fetched.blob, fetched.filename);
   return { ok: true };
 }
 
-/**
- * Prefer attaching the PNG in the system share sheet (WhatsApp on mobile);
- * fall back to download when file share is unavailable (typical desktop).
- */
-export async function shareOrDownloadNationalPoster(
-  top: number,
-  caption: string
-): Promise<PosterTransferResult> {
-  const fetched = await fetchNationalPosterBlob(top);
+export async function shareOrDownloadNationalPoster(caption: string): Promise<PosterTransferResult> {
+  const fetched = await fetchNationalPosterBlob();
   if (!fetched.ok) return fetched;
 
   const file = new File([fetched.blob], fetched.filename, { type: "image/png" });

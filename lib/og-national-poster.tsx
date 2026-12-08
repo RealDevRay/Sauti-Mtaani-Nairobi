@@ -10,8 +10,8 @@ export const POSTER_LEADER_COUNT_COMPACT = 14;
 export const POSTER_WIDTH = POSTER_STORY_WIDTH;
 export const POSTER_MAX_DIM = POSTER_STORY_HEIGHT;
 
-export function posterListedCount(requestedTop: number): number {
-  return requestedTop >= 20 ? 20 : POSTER_LEADER_COUNT_COMPACT;
+export function posterListedCount(_requestedTop?: number): number {
+  return POSTER_LEADER_COUNT_COMPACT;
 }
 
 export function posterDimensions(
@@ -278,7 +278,7 @@ export function OgNationalPosterLayout({
           {NATIONAL_PERFORMANCE_POLL_TITLE}
         </div>
         <div style={{ display: "flex", fontSize: 13, color: "#64748B", marginBottom: 14 }}>
-          {`Top ${listedCount} · positive approval · ${acceptedCount > 0 ? `${acceptedCount.toLocaleString()} citizen ratings` : "Live rankings"}`}
+          {`Positive approval · ${acceptedCount > 0 ? `${acceptedCount.toLocaleString()} citizen ratings` : "Live rankings"}`}
         </div>
 
         <div style={{ display: "flex", flexDirection: "row", gap: gridGap }}>

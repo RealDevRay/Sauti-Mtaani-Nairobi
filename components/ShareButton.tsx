@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { NationalAggregatePayload } from "@/lib/national-aggregates";
 import { shareOrDownloadNationalPoster } from "@/lib/download-national-poster";
-import { NationalPosterFormatPickerMenu, type PosterTopParam } from "@/components/NationalPosterFormatPicker";
+import { NationalPosterDownloadButton } from "@/components/NationalPosterDownloadButton";
 import {
   nationalBallotShareText,
   nationalBallotUrl,
@@ -44,7 +44,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
   const rootRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [posterBusy, setPosterBusy] = useState<number | null>(null);
+  const [posterBusy, setPosterBusy] = useState(false);
   const [posterError, setPosterError] = useState<string | null>(null);
   const [aggregate, setAggregate] = useState<NationalAggregatePayload | null>(null);
 
@@ -132,11 +132,11 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
     openWhatsApp();
   }, [openWhatsApp, primaryText, primaryUrl]);
 
-  const onPoster = useCallback(async (top: PosterTopParam) => {
+  const onPoster = useCallback(async () => {
     setPosterError(null);
-    setPosterBusy(top);
-    const result = await shareOrDownloadNationalPoster(top, primaryText);
-    setPosterBusy(null);
+    setPosterBusy(true);
+    const result = await shareOrDownloadNationalPoster(primaryText);
+    setPosterBusy(false);
     if (result.ok) {
       setOpen(false);
     } else {
@@ -196,11 +196,11 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
               <div className="my-1 border-t border-border-subtle dark:border-white/10" role="separator" />
               {focus === "rankings" ? (
                 <>
-                  <NationalPosterFormatPickerMenu
-                    menuOpen={open}
+                  <NationalPosterDownloadButton
+                    variant="menu"
                     busy={posterBusy}
                     error={posterError}
-                    onPick={(top) => void onPoster(top)}
+                    onClick={() => void onPoster()}
                   />
                   <button
                     type="button"

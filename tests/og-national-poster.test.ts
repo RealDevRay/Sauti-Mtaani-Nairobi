@@ -11,29 +11,29 @@ import {
 } from "@/lib/og-national-poster";
 
 describe("posterListedCount", () => {
-  it("shows 14 leaders on compact story and 20 on full story", () => {
-    expect(posterListedCount(14)).toBe(POSTER_LEADER_COUNT_COMPACT);
-    expect(posterListedCount(8)).toBe(POSTER_LEADER_COUNT_COMPACT);
-    expect(posterListedCount(20)).toBe(20);
+  it("always uses the compact story leader count", () => {
+    expect(posterListedCount()).toBe(POSTER_LEADER_COUNT_COMPACT);
+    expect(posterListedCount(20)).toBe(POSTER_LEADER_COUNT_COMPACT);
   });
 });
 
 describe("posterDimensions", () => {
-  it("uses full story height for compact and top-20 posters", () => {
-    expect(posterDimensions(14)).toEqual({ width: POSTER_STORY_WIDTH, height: POSTER_STORY_HEIGHT });
-    expect(posterDimensions(20)).toEqual({ width: POSTER_STORY_WIDTH, height: POSTER_STORY_HEIGHT });
+  it("uses full story height", () => {
+    expect(posterDimensions(POSTER_LEADER_COUNT_COMPACT)).toEqual({
+      width: POSTER_STORY_WIDTH,
+      height: POSTER_STORY_HEIGHT,
+    });
   });
 
   it("allows shorter fallback height when edge OG caps dimension", () => {
-    expect(posterDimensions(14, POSTER_STORY_HEIGHT_FALLBACK)).toEqual({
+    expect(posterDimensions(POSTER_LEADER_COUNT_COMPACT, POSTER_STORY_HEIGHT_FALLBACK)).toEqual({
       width: POSTER_STORY_WIDTH,
       height: POSTER_STORY_HEIGHT_FALLBACK,
     });
   });
 
   it("tries full story height before OG-safe fallback", () => {
-    expect(posterHeightCandidates(14)[0]).toBe(POSTER_STORY_HEIGHT);
-    expect(posterHeightCandidates(20)[0]).toBe(POSTER_STORY_HEIGHT);
+    expect(posterHeightCandidates(POSTER_LEADER_COUNT_COMPACT)[0]).toBe(POSTER_STORY_HEIGHT);
     expect(POSTER_MAX_DIM).toBe(POSTER_STORY_HEIGHT);
   });
 });

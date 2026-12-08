@@ -10,10 +10,8 @@ import {
 import { SITE_ORIGIN } from "@/lib/national-share";
 import { logError } from "@/lib/observability";
 
-export function parsePosterTop(searchParams: URLSearchParams): number {
-  const raw = Number(searchParams.get("top") ?? 14) || 14;
-  if (raw >= 20) return 20;
-  return 14;
+export function parsePosterTop(_searchParams: URLSearchParams): number {
+  return posterListedCount();
 }
 
 async function imageToBytes(image: ImageResponse): Promise<ArrayBuffer> {
@@ -40,12 +38,9 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
     logError("poster.aggregate", err);
   }
 
-  const filename =
-    requestedTop >= 20
-      ? `sauti-women-reps-story-top-20.png`
-      : `sauti-women-reps-story-top-14.png`;
+  const filename = "sauti-women-reps-rankings-poster.png";
 
-  const caps = [...new Set([listedCount, 14, 8, 5, 3])].filter((n) => n <= listedCount);
+  const caps = [...new Set([listedCount, 8, 5, 3])].filter((n) => n <= listedCount);
   const heights = posterHeightCandidates(listedCount);
   const stripPortraits = (list: OgLeaderRow[]): OgLeaderRow[] =>
     list.map(({ portraitUrl: _p, ...rest }) => rest);

@@ -2,20 +2,19 @@
 
 import { useState } from "react";
 import { downloadNationalPoster } from "@/lib/download-national-poster";
-import { NationalPosterFormatPicker, type PosterTopParam } from "@/components/NationalPosterFormatPicker";
+import { NationalPosterDownloadButton } from "@/components/NationalPosterDownloadButton";
 
-/** Rankings toolbar — one control; pick format after opening. */
 export function NationalRankingPosterDownload() {
-  const [busy, setBusy] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function onDownload(top: PosterTopParam) {
+  async function onDownload() {
     setError(null);
-    setBusy(top);
-    const result = await downloadNationalPoster(top);
-    setBusy(null);
+    setBusy(true);
+    const result = await downloadNationalPoster();
+    setBusy(false);
     if (!result.ok) setError(result.message);
   }
 
-  return <NationalPosterFormatPicker busy={busy} error={error} onPick={(top) => void onDownload(top)} />;
+  return <NationalPosterDownloadButton busy={busy} error={error} onClick={() => void onDownload()} />;
 }
