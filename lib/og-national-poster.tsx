@@ -23,7 +23,7 @@ export function posterDimensions(
 
 /** Taller story first; fall back if the edge OG pipeline rejects the height. */
 export function posterHeightCandidates(): number[] {
-  return [POSTER_STORY_HEIGHT, POSTER_STORY_HEIGHT_FALLBACK];
+  return [POSTER_STORY_HEIGHT_FALLBACK, POSTER_STORY_HEIGHT];
 }
 
 function PosterFaviconMark({ size = 52 }: { size?: number }) {
@@ -64,19 +64,29 @@ function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
       }}
     >
       {r.portraitUrl ? (
-        <img
-          src={r.portraitUrl}
-          alt=""
-          width={photo}
-          height={photo}
+        <div
           style={{
             display: "flex",
             width: photo,
             height: photo,
             borderRadius: 6,
-            objectFit: "cover",
+            overflow: "hidden",
+            flexShrink: 0,
           }}
-        />
+        >
+          <img
+            src={r.portraitUrl}
+            alt=""
+            width={photo}
+            height={photo}
+            style={{
+              display: "flex",
+              width: photo,
+              height: photo,
+              objectFit: "cover",
+            }}
+          />
+        </div>
       ) : (
         <div
           style={{
@@ -95,9 +105,10 @@ function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
           {r.rank}
         </div>
       )}
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
         <div
           style={{
+            display: "flex",
             fontSize: compact ? 12 : 14,
             fontWeight: 800,
             color: "#0A2342",
@@ -106,8 +117,18 @@ function StoryCard({ r, compact }: { r: OgLeaderRow; compact: boolean }) {
         >
           {r.name}
         </div>
-        <div style={{ fontSize: compact ? 10 : 11, color: "#64748B" }}>{r.county}</div>
-        <div style={{ fontSize: compact ? 15 : 18, fontWeight: 800, color: "#EA580C", marginTop: 2 }}>{r.pct}</div>
+        <div style={{ display: "flex", fontSize: compact ? 10 : 11, color: "#64748B" }}>{r.county}</div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: compact ? 15 : 18,
+            fontWeight: 800,
+            color: "#EA580C",
+            marginTop: 2,
+          }}
+        >
+          {r.pct}
+        </div>
       </div>
       <div
         style={{
@@ -182,7 +203,9 @@ export function OgNationalPosterLayout({
                 NAIROBI
               </div>
             </div>
-            <div style={{ fontSize: 11, color: "#F5F0E8", marginTop: 2 }}>Citizen poll · Women Representatives</div>
+            <div style={{ display: "flex", fontSize: 11, color: "#F5F0E8", marginTop: 2 }}>
+              Citizen poll · Women Representatives
+            </div>
           </div>
         </div>
         <div
@@ -211,6 +234,7 @@ export function OgNationalPosterLayout({
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 4 }}>
           <div
             style={{
+              display: "flex",
               fontSize: compact ? 18 : 22,
               fontWeight: 800,
               letterSpacing: 1,
@@ -220,15 +244,34 @@ export function OgNationalPosterLayout({
           >
             WOMEN REPRESENTATIVES
           </div>
-          <div style={{ fontSize: compact ? 16 : 19, fontWeight: 800, letterSpacing: 0.5, color: "#0A2342" }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: compact ? 16 : 19,
+              fontWeight: 800,
+              letterSpacing: 0.5,
+              color: "#0A2342",
+            }}
+          >
             PERFORMANCE RANKINGS
           </div>
-          <div style={{ fontSize: heroYearSize, fontWeight: 800, color: "#EA580C", lineHeight: 1, marginTop: 4 }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: heroYearSize,
+              fontWeight: 800,
+              color: "#EA580C",
+              lineHeight: 1,
+              marginTop: 4,
+            }}
+          >
             2026
           </div>
-          <div style={{ fontSize: compact ? 13 : 15, fontWeight: 700, color: "#EA580C" }}>All 47 counties</div>
-          <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
-            Top {listedCount} · positive approval % · Ranks 1–{listedCount}
+          <div style={{ display: "flex", fontSize: compact ? 13 : 15, fontWeight: 700, color: "#EA580C" }}>
+            All 47 counties
+          </div>
+          <div style={{ display: "flex", fontSize: 11, color: "#64748B", marginTop: 2 }}>
+            {`Top ${listedCount} · positive approval % · Ranks 1–${listedCount}`}
           </div>
         </div>
 

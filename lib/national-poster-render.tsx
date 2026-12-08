@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { buildNationalAggregate } from "@/lib/national-aggregates";
-import { ogRowsFromRanked } from "@/lib/og-national-leaderboard";
+import { womenRepByCountyCode, womenRepPortraitSources } from "@/lib/women-reps-directory";
+import { ogRowsFromRanked, type OgLeaderRow } from "@/lib/og-national-leaderboard";
 import {
   OgNationalPosterLayout,
   posterDimensions,
@@ -33,7 +34,15 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
     const agg = await buildNationalAggregate();
     asOf = agg.updatedAt.slice(0, 10);
     accepted = agg.acceptedCount;
-    rows = ogRowsFromRanked(agg.rows, listedCount, SITE_ORIGIN);
+    rows = ogRowsFromRanked(
+      agg.rows.map((r) => {
+        const entry = womenRepByCountyCode(r.countyCode);
+        const kewopa = entry ? womenRepPortraitSources(entry) : [];
+        return { ...r, portraitSources: [...kewopa, ...r.portraitSources] };
+      }),
+      listedCount,
+      SITE_ORIGIN
+    );
   } catch (err) {
     logError("poster.aggregate", err);
   }
@@ -45,28 +54,33 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
 
   const caps = [...new Set([listedCount, 8, 5, 3])].filter((n) => n <= listedCount);
   const heights = posterHeightCandidates();
+  const stripPortraits = (list: OgLeaderRow[]): OgLeaderRow[] =>
+    list.map(({ portraitUrl: _p, ...rest }) => rest);
+
   let lastErr: unknown;
   for (const cap of caps) {
     const slice = rows.slice(0, cap);
     for (const canvasHeight of heights) {
       const dims = posterDimensions(cap, canvasHeight);
-      try {
-        const image = new ImageResponse(
-          (
-            <OgNationalPosterLayout
-              listedCount={cap}
-              requestedTop={requestedTop}
-              rows={slice}
-              asOfDate={asOf}
-              acceptedCount={accepted}
-              canvasHeight={canvasHeight}
-            />
-          ),
-          { width: dims.width, height: dims.height }
-        );
-        return { bytes: await imageToBytes(image), filename };
-      } catch (err) {
-        lastErr = err;
+      for (const attemptRows of [slice, stripPortraits(slice)]) {
+        try {
+          const image = new ImageResponse(
+            (
+              <OgNationalPosterLayout
+                listedCount={cap}
+                requestedTop={requestedTop}
+                rows={attemptRows}
+                asOfDate={asOf}
+                acceptedCount={accepted}
+                canvasHeight={canvasHeight}
+              />
+            ),
+            { width: dims.width, height: dims.height }
+          );
+          return { bytes: await imageToBytes(image), filename };
+        } catch (err) {
+          lastErr = err;
+        }
       }
     }
   }

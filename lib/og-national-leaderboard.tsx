@@ -118,9 +118,30 @@ export function OgNationalLeaderboardLayout({
 
 function toAbsolutePortraitUrl(src: string | undefined, siteOrigin: string): string | undefined {
   if (!src) return undefined;
-  if (src.startsWith("http://") || src.startsWith("https://")) return src;
-  const path = src.startsWith("/") ? src : `/${src}`;
-  return `${siteOrigin}${path}`;
+  try {
+    if (src.startsWith("http://") || src.startsWith("https://")) return new URL(src).toString();
+    const path = src.startsWith("/") ? src : `/${src}`;
+    const encoded =
+      path
+        .split("/")
+        .map((segment) => (segment ? encodeURIComponent(segment) : ""))
+        .join("/") || "/";
+    return new URL(encoded, siteOrigin.endsWith("/") ? siteOrigin : `${siteOrigin}/`).toString();
+  } catch {
+    return undefined;
+  }
+}
+
+/** @vercel/og (Satori) cannot decode WebP — use JPEG/PNG sources for poster thumbnails. */
+function pickOgPosterPortraitUrl(sources: string[] | undefined, siteOrigin: string): string | undefined {
+  if (!sources?.length) return undefined;
+  for (const src of sources) {
+    const abs = toAbsolutePortraitUrl(src, siteOrigin);
+    if (!abs) continue;
+    if (/\.webp(\?|#|$)/i.test(abs)) continue;
+    return abs;
+  }
+  return undefined;
 }
 
 export function ogRowsFromRanked(
@@ -143,6 +164,6 @@ export function ogRowsFromRanked(
       name: r.representativeName,
       county: r.countyName,
       pct: formatApprovalPct(r.positiveApprovalPct),
-      portraitUrl: toAbsolutePortraitUrl(r.portraitSources?.[0], siteOrigin),
+      portraitUrl: pickOgPosterPortraitUrl(r.portraitSources, siteOrigin),
     }));
 }

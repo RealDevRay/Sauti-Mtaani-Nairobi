@@ -29,8 +29,8 @@ describe("posterDimensions", () => {
     });
   });
 
-  it("exposes height fallbacks tallest first", () => {
-    expect(posterHeightCandidates()[0]).toBe(POSTER_STORY_HEIGHT);
+  it("tries shorter OG-safe height before full story height", () => {
+    expect(posterHeightCandidates()[0]).toBe(POSTER_STORY_HEIGHT_FALLBACK);
     expect(POSTER_MAX_DIM).toBe(POSTER_STORY_HEIGHT);
   });
 });

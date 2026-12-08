@@ -41,7 +41,8 @@ export function womenRepLocalWebpPath(entry: WomenRepEntry): string {
 export function portraitSourcesForRep(entry: WomenRepEntry): string[] {
   const local = womenRepLocalWebpPath(entry);
   if (directory.meta.portraitReuseConsent?.status === "granted") {
-    if (entry.localPortrait) return [entry.localPortrait, local];
+    // Prefer URL-safe `/images/women-reps/` paths (required for OG poster image fetch).
+    if (entry.localPortrait) return [local, entry.localPortrait];
     return [local];
   }
   return [local, ...womenRepPortraitSources(entry)];
