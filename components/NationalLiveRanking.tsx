@@ -7,6 +7,7 @@ import type { NationalAggregatePayload, NationalCountyPublicRow } from "@/lib/na
 import { formatApprovalPct } from "@/lib/national-approval";
 import { RankingStats } from "@/components/rankings/RankingStats";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
+import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
 
 function NationalRankingCard({
   row,
@@ -15,9 +16,10 @@ function NationalRankingCard({
   row: NationalCountyPublicRow;
   voteLabel: (n: number) => string;
 }) {
-  const displayPct = row.published ? formatApprovalPct(row.positiveApprovalPct) : "—";
-  const barPct = row.published && row.positiveApprovalPct != null ? row.positiveApprovalPct : 0;
-  const rankLabel = row.published && row.rank != null ? `#${row.rank}` : "—";
+  const hasScore = row.substantive > 0 && row.positiveApprovalPct != null;
+  const displayPct = hasScore ? formatApprovalPct(row.positiveApprovalPct) : "—";
+  const barPct = hasScore ? row.positiveApprovalPct! : 0;
+  const rankLabel = row.rank != null ? `#${row.rank}` : hasScore ? "·" : "—";
 
   return (
     <article className="flex gap-3 rounded-lg border border-border-subtle bg-civic-white p-3 dark:border-white/10 dark:bg-white/5 sm:p-3.5">
@@ -43,11 +45,9 @@ function NationalRankingCard({
           />
         </div>
         <p className="mt-1.5 text-xs text-text-secondary">
-          {row.published
+          {row.substantive > 0
             ? `${row.substantive} ${voteLabel(row.substantive)}`
-            : row.accepted > 0
-              ? "Awaiting enough responses for publication"
-              : "Awaiting responses"}
+            : "Awaiting responses"}
         </p>
         <Link
           href={`/women-representatives/${row.countySlug}`}
@@ -133,13 +133,16 @@ export function NationalLiveRanking({
         participating users and are not necessarily representative of all residents or registered voters in Kenya.
         This is not an official election or a scientifically representative survey.
       </p>
-      <input
-        type="search"
-        className="input w-full"
-        placeholder={lang === "sw" ? "Tafuta kaunti au mwakilishi" : "Search representative or county"}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <input
+          type="search"
+          className="input w-full sm:max-w-md"
+          placeholder={lang === "sw" ? "Tafuta kaunti au mwakilishi" : "Search representative or county"}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <NationalRankingPosterDownload />
+      </div>
       <ol className="grid list-none gap-3 sm:grid-cols-2">
         {rows.map((row) => (
           <li key={row.countyCode}>
@@ -158,8 +161,7 @@ export function NationalLiveRanking({
       />
       <p className="text-xs text-text-secondary">
         Positive approval = (Excellent + Good) ÷ substantive ratings. &ldquo;Insufficient information&rdquo; responses
-        are reported separately and excluded from the denominator. Counties need at least{" "}
-        100 substantive ratings before percentages are published — see{" "}
+        are reported separately and excluded from the denominator.         Percentages appear from the first substantive rating per county. See{" "}
         <Link href="/women-representatives/about" className="underline">
           how it works
         </Link>

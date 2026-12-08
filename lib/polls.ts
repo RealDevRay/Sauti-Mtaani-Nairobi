@@ -250,13 +250,13 @@ const POLL_SW: Record<string, PollSwEntry> = {
   [NATIONAL_PERFORMANCE_POLL_ID]: {
     title: "Ukadiriaji wa Utendaji wa Mawakilishi wa Wanawake 2026",
     description:
-      "Tathmini utendaji wa Mwakilishi wa Wanawake wa kaunti yako katika kipindi cha 2022–2026.",
+      "Kura ya umma kuhusu athari ya Mwakilishi wa Wanawake — uwakilishi, NGAAF, miradi na huduma kwa wanawake, vijana na wanyonge (2022–2026).",
     intro:
-      "Hili ni kura ya hiari ya maoni ya umma. Majibu yako hayajalinganiwa na utendaji wa kulingana na ushahidi wa vyombo vya habari.",
+      "Kura moja inaonyesha tathmini yako ya muhula mzima: sheria na ukaguzi Bungeni, usambazaji wa NGAAF na miradi kauntini, na athari inayoonekana jamii. Nafasi ni kutokana na kura hizi pekee.",
     questions: {
       [NATIONAL_PERFORMANCE_QUESTION_ID]: {
         prompt:
-          "Je, unatathmini vipi utendaji wa Mwakilishi wa Wanawake wa kaunti yako katika kipindi cha 2022–2026?",
+          "Ukiangalia kazi yake Bungeni na mashinani (ikiwemo NGAAF, miradi, na msaada kwa wanawake, vijana na wanyonge), unatathmini vipi utendaji wa Mwakilishi wa Wanawake wa kaunti yako katika kipindi cha 2022–2026?",
         options: {
           [NATIONAL_RATING_OPTION_IDS.excellent]: "Nzuri sana",
           [NATIONAL_RATING_OPTION_IDS.good]: "Nzuri",
@@ -569,9 +569,9 @@ const RAW_SEED_POLLS: Poll[] = [
     id: NATIONAL_PERFORMANCE_POLL_ID,
     title: "Women Representatives Performance Rankings 2026",
     description:
-      "Rate your county Woman Representative's overall performance during the 2022–2026 assessment period.",
+      "Citizen scorecard on your Woman Rep's impact: representation in Parliament, NGAAF funds and projects, and delivery on the ground (2022–2026).",
     intro:
-      "Voluntary public opinion poll — one rating per person. County rankings on this site are calculated only from votes on this question.",
+      "One rating captures your judgment of the full term — legislation and oversight in Parliament, NGAAF devolution and county projects, and visible community impact. Rankings come from these votes only.",
     status: "live",
     isPerennial: false,
     ngaaf: false,
@@ -583,7 +583,7 @@ const RAW_SEED_POLLS: Poll[] = [
         id: NATIONAL_PERFORMANCE_QUESTION_ID,
         type: "single_choice",
         prompt:
-          "How would you rate the overall performance of your county Woman Representative during the 2022–2026 assessment period?",
+          "Considering her work in Parliament and on the ground (including NGAAF programmes, projects, and support for women, youth, and vulnerable groups), how would you rate your county Woman Representative's overall performance during the 2022–2026 term?",
         isRequired: true,
         displayOrder: 0,
         maxChoices: null,
@@ -723,6 +723,7 @@ async function provisionCorePolls(
     const missingOptions = options.filter((o) => !presentO.has(o.id));
 
     if (missingPolls.length === 0 && missingQuestions.length === 0 && missingOptions.length === 0) {
+      await syncNationalPerformancePollCopy(sb);
       corePollsVerified = true;
       return;
     }
@@ -764,6 +765,7 @@ async function provisionCorePolls(
         logError("polls.core_provision_metadata", metaErr, { pollId: p.id });
       }
     }
+    await syncNationalPerformancePollCopy(sb);
     logInfo("polls.core_provisioned", "Inserted missing core poll rows", {
       polls: missingPolls.length,
       questions: missingQuestions.length,
@@ -772,6 +774,31 @@ async function provisionCorePolls(
     corePollsVerified = true;
   } catch (err) {
     logError("polls.core_provision_failed", err);
+  }
+}
+
+/** Keep national ballot wording aligned with app seed (single source of truth). */
+async function syncNationalPerformancePollCopy(
+  sb: Awaited<ReturnType<typeof createSupabaseServiceClient>>
+): Promise<void> {
+  const poll = RAW_SEED_POLLS.find((p) => p.id === NATIONAL_PERFORMANCE_POLL_ID);
+  const question = poll?.questions[0];
+  if (!poll || !question) return;
+  try {
+    await sb
+      .from("polls")
+      .update({
+        title: poll.title,
+        description: poll.description,
+        intro: poll.intro,
+      })
+      .eq("id", NATIONAL_PERFORMANCE_POLL_ID);
+    await sb
+      .from("questions")
+      .update({ prompt: question.prompt })
+      .eq("id", NATIONAL_PERFORMANCE_QUESTION_ID);
+  } catch (err) {
+    logError("polls.national_copy_sync", err);
   }
 }
 

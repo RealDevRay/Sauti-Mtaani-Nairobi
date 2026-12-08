@@ -97,9 +97,10 @@ export async function buildNationalAggregate(
     const entry = womenRepByCountyCode(r.countyCode);
     acceptedCount += r.accepted;
     if (r.accepted > 0) participating += 1;
-    const published = r.rankEligible;
+    const published = r.substantive > 0 && r.rankEligible;
     if (published) eligiblePublished += 1;
     const repName = entry?.displayName ?? "—";
+    const showScores = r.substantive > 0;
     return {
       ...r,
       countyName: entry?.county ?? r.countyCode,
@@ -108,11 +109,11 @@ export async function buildNationalAggregate(
       representativeName: repName,
       portraitSources: entry ? portraitSourcesForRep(entry) : [],
       published,
-      positiveApprovalPct: published ? r.positiveApprovalPct : null,
-      neutralPct: published ? r.neutralPct : null,
-      negativePct: published ? r.negativePct : null,
+      positiveApprovalPct: showScores ? r.positiveApprovalPct : null,
+      neutralPct: showScores ? r.neutralPct : null,
+      negativePct: showScores ? r.negativePct : null,
       rank: published ? r.rank : null,
-      substantive: published ? r.substantive : r.substantive,
+      substantive: r.substantive,
     };
   });
 

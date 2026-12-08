@@ -20,8 +20,16 @@ export function ResidentAssist() {
 
   const suggestions =
     lang === "sw"
-      ? ["Ninaombaje bursari?", "Ninaombaje ruzuku ya kikundi?", "Nitajuaje ombi langu limekubaliwa?"]
-      : ["How do I apply for a bursary?", "How do I apply for a group grant?", "How do I confirm my approval?"];
+      ? [
+          "Ninaombaje bursari?",
+          "Maana ya 'Nzuri sana' kwenye kura ya Mawakilishi wa Wanawake?",
+          "Nitajuaje ombi langu limekubaliwa?",
+        ]
+      : [
+          "How do I apply for a bursary?",
+          "What does Excellent mean on the Women Reps poll?",
+          "How do I confirm my approval?",
+        ];
 
   async function submit(preset?: string) {
     const q = (preset ?? question).trim();

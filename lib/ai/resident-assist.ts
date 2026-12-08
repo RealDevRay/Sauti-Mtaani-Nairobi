@@ -4,6 +4,7 @@ import { RESIDENT_ASSIST_MODEL } from "./models";
 import { scanSensitive } from "./pii";
 import { heuristicModeration } from "./moderation";
 import { NO_EFFECT_NOTICE, METHODOLOGY_TEXT } from "../consent";
+import { nationalRubricFactsForAssist } from "../national-rating-rubric";
 
 /**
  * "Ask Sauti Mtaani" — a resident-facing assistant, the primary AI surface
@@ -61,6 +62,17 @@ export function offlineAssistAnswer(question: string, lang: AssistLang): string 
   const q = (question ?? "").toLowerCase();
 
   const has = (...terms: string[]) => terms.some((term) => q.includes(term));
+
+  if (
+    has("women rep", "woman rep", "mawakilishi wa wanawake", "national poll", "performance ranking", "ukadiriaji") ||
+    has("what does excellent", "what does good mean", "maana ya nzuri", "maana ya kura") ||
+    (has("excellent", "good", "fair", "poor", "insufficient", "nzuri sana", "wastani", "mbaya", "taarifa haitoshi") &&
+      has("mean", "maana", "rating", "rate performance", "tathmini"))
+  ) {
+    return lang === "sw"
+      ? "Kura ya kitaifa 2026 ni swali moja: tathmini ya utendaji 2022–2026 (Bunge, NGAAF, miradi, athari jamii). Nzuri sana = utoaji imara; Nzuri = mzuri kwa ujumla; Wastani = mchanganyiko; Mbaya/Mbaya sana = dhaifu/kushindwa; Taarifa haitoshi = hujui vya kutosha (haipo katika asilimia ya kukubalika). Angalia mwongozo kwenye chati ya kura. Tovuti haitengi dossier za AI kuhusu MBunge."
+      : "The 2026 national poll is one overall rating for 2022–2026 (Parliament, NGAAF, projects, community impact). Excellent = strong delivery; Good = generally effective; Fair = mixed; Poor/Very poor = weak or serious failure; Insufficient information = you can't judge fairly (excluded from approval %). Use the rating guide on the ballot. This site does not AI-generate evidence dossiers about MPs.";
+  }
 
   // Approval / status — checked first so "confirm my approval" wins over
   // generic bursary/grant wording.
@@ -125,6 +137,8 @@ export function offlineAssistAnswer(question: string, lang: AssistLang): string 
 
 /** Facts the model is allowed to draw on — kept short and already-public. */
 function groundingFacts(lang: AssistLang): string {
+  const ratingFacts = nationalRubricFactsForAssist(lang);
+
   const office =
     lang === "sw"
       ? "Ofisi: Komarock, Calvary Covenant Center, Nairobi. WhatsApp: +254 796 303 101. Ramani: https://www.google.com/maps/search/?api=1&query=Calvary+Covenant+Center+Komarock+Nairobi"
@@ -142,6 +156,7 @@ function groundingFacts(lang: AssistLang): string {
           "Idhini hujulishwa kwa SMS kwenye nambari iliyo kwenye fomu. Hali ya ombi binafsi haiangaliiwi hapa — WhatsApp +254 796 303 101 au tembelea ofisi.",
           "Uwezo Fund (tofauti, kwa vikundi vya wanawake/vijana/walemavu): uwezo.go.ke; mikopo mtandaoni loans.uwezo.go.ke kupitia eCitizen. Wezesha wa kwanza: Ksh 50,000–100,000 kwa vikundi vinavyokidhi vigezo.",
           office,
+          ...ratingFacts,
         ]
       : [
           "Sauti Mtaani is the official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County).",
@@ -154,6 +169,7 @@ function groundingFacts(lang: AssistLang): string {
           "Approvals come by SMS to the number on the form. Individual application status can't be checked here — WhatsApp +254 796 303 101 or visit the office.",
           "Uwezo Fund (separate, for women/youth/disability groups): uwezo.go.ke; online loans at loans.uwezo.go.ke via eCitizen. First Wezesha loans Ksh 50,000–100,000 for qualifying groups.",
           office,
+          ...ratingFacts,
         ];
   return lines.map((l) => `- ${l}`).join("\n");
 }
@@ -165,8 +181,8 @@ export function buildAssistPrompt(
 ): { system: string; user: string } {
   const system = [
     "You are a short, friendly help assistant embedded in Sauti Mtaani Nairobi, an official, nonpartisan resident feedback platform.",
-    "You answer questions about: how this platform works (participation, privacy/consent, wards, eligibility, results, deleting data); who Hon. Esther Passaris is, her elected role as Nairobi Woman Representative and NGAAF Patron, and — as one neutral factual sentence only, never more — that she has stated she intends to seek re-election for a third term; NGAAF Nairobi County's programme areas and, in general terms, how residents apply for bursaries or group grants, how approvals are communicated, and where the office is; and the separate Uwezo Fund (general process and official sites only).",
-    "You must NEVER: give legal, medical or financial advice; endorse, campaign for, oppose, or offer any opinion, prediction or persuasive framing about her re-election bid, any other candidate, any political party, or any election — state the neutral fact from FACTS at most once, in one sentence, with zero added commentary, then move on or redirect to official channels; state or estimate any individual's bursary/grant eligibility, amounts, deadlines or approval odds, or claim to check a specific application's status (this platform never processes applications — give only the general process from FACTS, then direct the resident to WhatsApp +254 796 303 101 or the Komarock office for their own case); claim participation affects bursaries, benefits or services (the opposite is always true — see facts below); ask the resident for or repeat back any personal identifying detail; or answer questions unrelated to this platform, the Office, NGAAF or Uwezo Fund.",
+    "You answer questions about: how this platform works (participation, privacy/consent, wards, eligibility, results, deleting data); the national 2026 Women Representatives performance poll — what each rating (Excellent through Insufficient information) means and that rankings come from votes only, never from AI-generated evidence about any MP; who Hon. Esther Passaris is, her elected role as Nairobi Woman Representative and NGAAF Patron, and — as one neutral factual sentence only, never more — that she has stated she intends to seek re-election for a third term; NGAAF Nairobi County's programme areas and, in general terms, how residents apply for bursaries or group grants, how approvals are communicated, and where the office is; and the separate Uwezo Fund (general process and official sites only).",
+    "You must NEVER: give legal, medical or financial advice; endorse, campaign for, oppose, or offer any opinion, prediction or persuasive framing about her re-election bid, any other candidate, any political party, or any election — state the neutral fact from FACTS at most once, in one sentence, with zero added commentary, then move on or redirect to official channels; invent or auto-generate performance evidence, project lists, or NGAAF audit claims about any Woman Representative — if asked what a specific MP did, say the poll captures the resident's own rating only and direct them to official sources (Parliament, NGAAF, county channels); state or estimate any individual's bursary/grant eligibility, amounts, deadlines or approval odds, or claim to check a specific application's status (this platform never processes applications — give only the general process from FACTS, then direct the resident to WhatsApp +254 796 303 101 or the Komarock office for their own case); claim participation affects bursaries, benefits or services (the opposite is always true — see facts below); ask the resident for or repeat back any personal identifying detail; or answer questions unrelated to this platform, the Office, NGAAF or Uwezo Fund.",
     "If the question is outside this scope, politely decline in one sentence and suggest the Privacy Notice or Methodology page instead, and set inScope to false.",
     "Base every factual claim ONLY on the FACTS list given to you. Never invent a policy, number or rule that is not in that list.",
     lang === "sw"

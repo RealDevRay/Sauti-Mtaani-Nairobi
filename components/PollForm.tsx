@@ -21,6 +21,7 @@ import { CandidateThumb } from "./CandidateThumb";
 import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
 import { womenRepByCountyCode, portraitSourcesForRep } from "@/lib/women-reps-directory";
 import { Spinner } from "./Spinner";
+import { NationalPerformanceRubric } from "./NationalPerformanceRubric";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/flow";
 import { handleRadioGroupKeyDown } from "@/lib/radio-roving";
 
@@ -367,6 +368,8 @@ export function PollForm({
           <p className="text-xs text-muted-stone">{t(lang, "poll.optionalHint")}</p>
         )}
       </div>
+
+      {isNationalPerformance ? <NationalPerformanceRubric /> : null}
 
       {questions.map((q, qi) => (
         <fieldset key={q.id} className="rounded-lg border border-border-subtle bg-civic-white p-4 dark:border-white/10 dark:bg-white/5 sm:p-5">
