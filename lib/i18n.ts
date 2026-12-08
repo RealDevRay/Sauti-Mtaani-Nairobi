@@ -145,6 +145,7 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "national.share.ballotInstead": { en: "Share ballot link instead →", sw: "Shiriki kiungo cha kura badala yake →" },
   "national.share.rankingsInstead": { en: "Share live rankings instead →", sw: "Shiriki viwango badala yake →" },
   "national.share.aria": { en: "Share and download", sw: "Shiriki na pakua" },
+  "share.menu.more": { en: "More share options…", sw: "Chaguo zingine za kushiriki…" },
   "national.poster.title": { en: "Download rankings poster", sw: "Pakua bango la matokeo" },
   "national.poster.hint": {
     en: "PNG image · share on WhatsApp or print",

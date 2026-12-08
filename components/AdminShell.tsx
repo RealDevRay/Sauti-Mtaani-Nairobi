@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { isSupabaseConfigured } from "@/lib/env";
 import { getStaffRoleForUser, type StaffRole } from "@/lib/staff";
 import { TabNav } from "./TabNav";
 import { Badge } from "./Badge";
 import { ADMIN_TABS } from "@/lib/admin-nav";
 
 async function requireStaff(): Promise<{ role: StaffRole | "admin" | null; preview: boolean }> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!isSupabaseConfigured()) {
     return { role: "admin" as const, preview: true };
   }
   const sb = createSupabaseServerClient();

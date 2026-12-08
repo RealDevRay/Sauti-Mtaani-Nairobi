@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
 import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: Request) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!isSupabaseConfigured()) {
     return NextResponse.json({ ok: false, message: "Backend not configured." }, { status: 501 });
   }
   const sb = createSupabaseServerClient();

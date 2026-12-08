@@ -8,7 +8,6 @@ import { formatApprovalPct } from "@/lib/national-approval";
 import { RankingStats } from "@/components/rankings/RankingStats";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
-import { NationalShareBar } from "@/components/NationalShareBar";
 import { t } from "@/lib/i18n";
 
 function NationalRankingCard({
@@ -113,7 +112,6 @@ export function NationalLiveRanking({
 
   return (
     <div className="space-y-4">
-      <NationalShareBar rows={aggregate.rows} acceptedCount={aggregate.acceptedCount} focus="rankings" />
       <header className="space-y-2 border-b border-border-subtle pb-4 dark:border-white/10">
         <h2 className="font-serif text-xl font-bold leading-tight text-nairobi-deep dark:text-warm-sand sm:text-2xl">
           {poll.title}

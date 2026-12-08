@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
+import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient, createSupabaseServiceClient } from "@/lib/supabase-server";
 import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { pollCreateSchema, pollCreateWithQuestionsSchema } from "@/lib/validation";
 import { z } from "zod";
 import { logError } from "@/lib/observability";
 
+export const dynamic = "force-dynamic";
+
 async function staffOr401(min: "editor" | "admin") {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!isSupabaseConfigured()) {
     return { error: NextResponse.json({ ok: false, message: "Backend not configured (preview mode)." }, { status: 501 }) };
   }
   const sb = createSupabaseServerClient();

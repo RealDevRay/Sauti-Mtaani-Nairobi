@@ -17,7 +17,10 @@ export function WomenRepSubnav() {
   const [lang] = useLang();
 
   return (
-    <nav aria-label={t(lang, "womenReps.nav.aria")} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <nav
+      aria-label={t(lang, "womenReps.nav.aria")}
+      className="tab-scroll inline-flex max-w-full items-center gap-1 rounded-xl border border-border-subtle bg-surface-muted/50 p-1 dark:border-white/10 dark:bg-white/5"
+    >
       {LINKS.map((item) => {
         const active =
           pathname === item.href ||
@@ -29,11 +32,12 @@ export function WomenRepSubnav() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={
+            className={[
+              "inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors sm:flex-initial sm:min-w-[10rem]",
               active
-                ? "btn-primary min-h-[52px] justify-center text-center text-base"
-                : "btn-secondary min-h-[52px] justify-center text-center text-base font-bold"
-            }
+                ? "bg-civic-white text-nairobi-deep shadow-sm dark:bg-white/15 dark:text-warm-sand"
+                : "text-muted-stone hover:bg-black/5 hover:text-nairobi-deep dark:text-warm-sand/80 dark:hover:bg-white/10 dark:hover:text-warm-sand",
+            ].join(" ")}
           >
             {label}
           </Link>

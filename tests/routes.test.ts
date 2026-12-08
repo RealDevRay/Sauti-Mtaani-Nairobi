@@ -46,6 +46,11 @@ function req(body: unknown): Request {
   });
 }
 
+function stubSupabaseEnv() {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "test-anon-key";
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   serverUser.value = null;
@@ -54,6 +59,7 @@ beforeEach(() => {
     set: () => undefined,
   } as unknown as ReturnType<typeof cookies>);
   delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 });
 
 describe("requireStaffRole helper", () => {
@@ -65,7 +71,7 @@ describe("requireStaffRole helper", () => {
     });
   });
   it("returns 401 when signed out, 403 below the needed role, ok at the boundary", async () => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    stubSupabaseEnv();
     expect(await requireStaffRole("viewer", async () => null)).toMatchObject({ ok: false, status: 401 });
     expect(await requireStaffRole("editor", async () => "u1", async () => "viewer")).toMatchObject({
       ok: false,
@@ -116,17 +122,17 @@ describe("GET /api/results/[id]", () => {
 describe("POST /api/admin/themes (role boundary + validation)", () => {
   const body = { responseId: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa", themeIds: [] };
   it("401 when signed out", async () => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    stubSupabaseEnv();
     expect((await themesPOST(req(body))).status).toBe(401);
   });
   it("403 for viewer (needs editor)", async () => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    stubSupabaseEnv();
     serverUser.value = { id: "u1" };
     vi.mocked(getStaffRole).mockResolvedValue("viewer");
     expect((await themesPOST(req(body))).status).toBe(403);
   });
   it("400 on invalid body as editor (before any DB write)", async () => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    stubSupabaseEnv();
     serverUser.value = { id: "u1" };
     vi.mocked(getStaffRole).mockResolvedValue("editor");
     expect((await themesPOST(req({ nope: 1 }))).status).toBe(400);

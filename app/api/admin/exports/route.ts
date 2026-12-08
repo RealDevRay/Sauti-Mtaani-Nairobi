@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { getStaffRoleForUser, roleAtLeast, writeAudit } from "@/lib/staff";
 import { getPublicAggregate } from "@/lib/aggregates";
@@ -7,8 +8,10 @@ import { buildPublicExport, toCsv, streamCsv, streamJson, assertExportSafe, asse
 import { getPoll } from "@/lib/polls";
 import { METHODOLOGY_TEXT } from "@/lib/consent";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: Request) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!isSupabaseConfigured()) {
     return NextResponse.json({ ok: false, message: "Backend not configured." }, { status: 501 });
   }
   const sb = createSupabaseServerClient();

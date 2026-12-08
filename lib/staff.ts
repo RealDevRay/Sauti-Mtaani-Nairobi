@@ -1,3 +1,4 @@
+import { isSupabaseConfigured } from "./env";
 import { createSupabaseServiceClient } from "./supabase-server";
 import { logError } from "./observability";
 
@@ -153,7 +154,7 @@ export async function requireStaffRole(
   getUserId: () => Promise<string | null>,
   getRole: (userId: string) => Promise<StaffRole | null> = profileOrAllowlistRole
 ): Promise<StaffGuard> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!isSupabaseConfigured()) {
     return { ok: false, status: 501, message: "Backend not configured." };
   }
   const userId = await getUserId();

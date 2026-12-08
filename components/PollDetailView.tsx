@@ -9,7 +9,6 @@ import { isNationalPerformancePoll } from "@/lib/national-constants";
 import { resultsHref } from "@/lib/poll-slug";
 import { PollForm } from "@/components/PollForm";
 import { PollShareButton } from "@/components/PollShareButton";
-import { NationalBallotShareStrip } from "@/components/NationalBallotShareStrip";
 import { PageContextNav } from "@/components/PageContextNav";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
@@ -114,7 +113,6 @@ export function PollDetailView({
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{pollDescription(poll, lang)}</p>
       </div>
-      {isNational ? <NationalBallotShareStrip /> : null}
       <PollForm
         poll={poll}
         canonicalSlug={slugRef}
