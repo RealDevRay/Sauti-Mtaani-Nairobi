@@ -58,9 +58,17 @@ function PosterFaviconMark({ size = 48 }: { size?: number }) {
 }
 
 /** Same structure as NationalRankingCard: portrait | body | %. */
-function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "compact" | "dense" }) {
-  const photoW = density === "cozy" ? 100 : density === "compact" ? 88 : 72;
-  const photoH = density === "cozy" ? 128 : density === "compact" ? 112 : 92;
+function SiteRankingCard({
+  r,
+  density,
+  fillHeight = false,
+}: {
+  r: OgLeaderRow;
+  density: "cozy" | "compact" | "dense" | "og";
+  fillHeight?: boolean;
+}) {
+  const photoW = density === "og" ? 108 : density === "cozy" ? 100 : density === "compact" ? 88 : 72;
+  const photoH = density === "og" ? 142 : density === "cozy" ? 128 : density === "compact" ? 112 : 92;
   const barPct = Math.min(100, Math.max(0, r.approvalPct));
   const rankLabel = `#${r.rank}`;
 
@@ -69,17 +77,29 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
       style={{
         display: "flex",
         flexDirection: "row",
-        alignItems: "flex-start",
-        gap: density === "dense" ? 8 : 10,
-        padding: density === "dense" ? "10px 12px" : "12px 14px",
-        borderRadius: 8,
+        alignItems: fillHeight ? "center" : "flex-start",
+        gap: density === "dense" ? 8 : density === "og" ? 12 : 10,
+        padding:
+          density === "og" ? "16px 18px" : density === "dense" ? "10px 12px" : "12px 14px",
+        borderRadius: density === "og" ? 10 : 8,
         background: "#FFFFFF",
         border: "1px solid #E2E8F0",
         flex: 1,
+        width: fillHeight ? "100%" : undefined,
+        height: fillHeight ? "100%" : undefined,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
-        <div style={{ display: "flex", fontSize: 12, fontWeight: 700, color: "#64748B" }}>{rankLabel}</div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: density === "og" ? 14 : 12,
+            fontWeight: 700,
+            color: "#64748B",
+          }}
+        >
+          {rankLabel}
+        </div>
         {r.portraitUrl ? (
           <div
             style={{
@@ -128,7 +148,7 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
         <div
           style={{
             display: "flex",
-            fontSize: density === "dense" ? 14 : 15,
+            fontSize: density === "og" ? 17 : density === "dense" ? 14 : 15,
             fontWeight: 700,
             color: "#0A2342",
             lineHeight: 1.25,
@@ -139,7 +159,7 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
         <div
           style={{
             display: "flex",
-            fontSize: density === "dense" ? 11 : 12,
+            fontSize: density === "og" ? 13 : density === "dense" ? 11 : 12,
             fontWeight: 500,
             color: "#64748B",
             marginTop: 2,
@@ -151,10 +171,10 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
           style={{
             display: "flex",
             width: "100%",
-            height: 6,
+            height: density === "og" ? 8 : 6,
             borderRadius: 2,
             background: "#F1F5F9",
-            marginTop: 8,
+            marginTop: density === "og" ? 10 : 8,
             overflow: "hidden",
           }}
         >
@@ -167,28 +187,37 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
             }}
           />
         </div>
-        <div style={{ display: "flex", fontSize: 12, color: "#64748B", marginTop: 6 }}>
-          {r.ratingCount > 0 ? `${r.ratingCount.toLocaleString()} ratings` : "Awaiting responses"}
-        </div>
         <div
           style={{
             display: "flex",
-            fontSize: 12,
-            fontWeight: 600,
-            color: "#0A2342",
-            marginTop: 4,
-            textDecoration: "underline",
+            fontSize: density === "og" ? 13 : 12,
+            color: "#64748B",
+            marginTop: density === "og" ? 8 : 6,
           }}
         >
-          County profile
+          {r.ratingCount > 0 ? `${r.ratingCount.toLocaleString()} ratings` : "Awaiting responses"}
         </div>
+        {density !== "og" ? (
+          <div
+            style={{
+              display: "flex",
+              fontSize: 12,
+              fontWeight: 600,
+              color: "#0A2342",
+              marginTop: 4,
+              textDecoration: "underline",
+            }}
+          >
+            County profile
+          </div>
+        ) : null}
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", flexShrink: 0 }}>
         <div
           style={{
             display: "flex",
-            fontSize: density === "dense" ? 22 : 24,
+            fontSize: density === "og" ? 32 : density === "dense" ? 22 : 24,
             fontWeight: 700,
             color: "#0A2342",
             lineHeight: 1,
@@ -199,7 +228,7 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
         <div
           style={{
             display: "flex",
-            fontSize: 10,
+            fontSize: density === "og" ? 11 : 10,
             fontWeight: 600,
             color: "#64748B",
             letterSpacing: 0.5,
@@ -217,6 +246,9 @@ function SiteRankingCard({ r, density }: { r: OgLeaderRow; density: "cozy" | "co
 export const OG_SHARE_WIDTH = 1200;
 export const OG_SHARE_HEIGHT = 630;
 export const OG_SHARE_LEADER_COUNT = 3;
+/** Fixed card band height — Satori needs explicit px to avoid empty space above the footer. */
+export const OG_SHARE_CARD_ROW_HEIGHT = 445;
+export const OG_SHARE_FOOTER_HEIGHT = 54;
 
 export function OgNationalOpenGraphLayout({
   rows,
@@ -240,8 +272,8 @@ export function OgNationalOpenGraphLayout({
   return (
     <div
       style={{
-        width: "100%",
-        height: "100%",
+        width: OG_SHARE_WIDTH,
+        height: OG_SHARE_HEIGHT,
         display: "flex",
         flexDirection: "column",
         background: "#F5F0E8",
@@ -253,9 +285,8 @@ export function OgNationalOpenGraphLayout({
         style={{
           display: "flex",
           flexDirection: "column",
-          flex: 1,
-          padding: "28px 36px 0",
-          minHeight: 0,
+          padding: "18px 32px 10px",
+          height: OG_SHARE_HEIGHT - OG_SHARE_FOOTER_HEIGHT,
         }}
       >
         <div
@@ -264,10 +295,10 @@ export function OgNationalOpenGraphLayout({
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 10,
+            marginBottom: 8,
           }}
         >
-          <PosterFaviconMark size={44} />
+          <PosterFaviconMark size={48} />
           <div
             style={{
               display: "flex",
@@ -287,32 +318,33 @@ export function OgNationalOpenGraphLayout({
         <div
           style={{
             display: "flex",
-            fontSize: 26,
+            fontSize: 24,
             fontWeight: 700,
-            lineHeight: 1.12,
+            lineHeight: 1.1,
             color: "#0A2342",
-            marginBottom: 6,
-            maxWidth: 1080,
+            marginBottom: 4,
           }}
         >
           {NATIONAL_PERFORMANCE_POLL_TITLE}
         </div>
-        <div style={{ display: "flex", fontSize: 15, color: "#64748B", marginBottom: 16 }}>{subtitle}</div>
+        <div style={{ display: "flex", fontSize: 14, color: "#64748B", marginBottom: 10 }}>{subtitle}</div>
 
         <div
           style={{
             display: "flex",
             flexDirection: "row",
-            flex: 1,
-            gap: 12,
-            minHeight: 0,
+            height: OG_SHARE_CARD_ROW_HEIGHT,
+            gap: 14,
             alignItems: "stretch",
           }}
         >
           {leaders.length > 0 ? (
             leaders.map((r) => (
-              <div key={`${r.rank}-${r.name}`} style={{ display: "flex", flex: 1, minWidth: 0 }}>
-                <SiteRankingCard r={r} density="compact" />
+              <div
+                key={`${r.rank}-${r.name}`}
+                style={{ display: "flex", flex: 1, minWidth: 0, height: OG_SHARE_CARD_ROW_HEIGHT }}
+              >
+                <SiteRankingCard r={r} density="og" fillHeight />
               </div>
             ))
           ) : (
@@ -320,6 +352,7 @@ export function OgNationalOpenGraphLayout({
               style={{
                 display: "flex",
                 flex: 1,
+                height: OG_SHARE_CARD_ROW_HEIGHT,
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: 8,
@@ -340,7 +373,8 @@ export function OgNationalOpenGraphLayout({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "12px 36px 16px",
+          height: OG_SHARE_FOOTER_HEIGHT,
+          padding: "0 32px",
           borderTop: "1px solid #E2E8F0",
           fontSize: 12,
           color: "#64748B",

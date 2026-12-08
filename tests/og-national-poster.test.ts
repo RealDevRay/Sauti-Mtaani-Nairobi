@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  OG_SHARE_CARD_ROW_HEIGHT,
+  OG_SHARE_FOOTER_HEIGHT,
   OG_SHARE_HEIGHT,
   OG_SHARE_LEADER_COUNT,
   OG_SHARE_WIDTH,
@@ -19,6 +21,7 @@ describe("OG share dimensions", () => {
     expect(OG_SHARE_WIDTH).toBe(1200);
     expect(OG_SHARE_HEIGHT).toBe(630);
     expect(OG_SHARE_LEADER_COUNT).toBe(3);
+    expect(OG_SHARE_CARD_ROW_HEIGHT + OG_SHARE_FOOTER_HEIGHT).toBeLessThan(OG_SHARE_HEIGHT);
   });
 });
 
