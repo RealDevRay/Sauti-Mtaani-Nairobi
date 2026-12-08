@@ -803,7 +803,9 @@ async function syncNationalPerformancePollCopy(
 }
 
 export async function listPolls(): Promise<Poll[]> {
-  if (!isServiceRoleConfigured() && !process.env.NEXT_PUBLIC_SUPABASE_URL) return SEED_POLLS;
+  // DB reads always use the service-role client — without it, use in-repo seed
+  // data (CI placeholders must not trigger network calls that hang tests).
+  if (!isServiceRoleConfigured()) return SEED_POLLS;
   try {
     const sb = await createSupabaseServiceClient();
     // Bootstrap before reading so a deployment whose database predates the

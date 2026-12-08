@@ -18,10 +18,6 @@ jobs:
       # >= 16 chars so lib/env.ts validation behaves exactly as in production.
       IP_HASH_SALT: ci-ip-hash-salt-0123456789abcdef
       FINGERPRINT_HASH_SALT: ci-fingerprint-salt-0123456789abcdef
-      # Placeholders only — satisfies build-time Supabase client wiring (no real project).
-      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsYWNlaG9sZGVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NDk5Njg4MDAsImV4cCI6MTk2NTU0NDgwMH0.placeholder-anon
-      SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsYWNlaG9sZGVyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTY0OTk2ODgwMCwiZXhwIjoxOTY1NTQ0ODAwfQ.placeholder-service
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -44,4 +40,9 @@ jobs:
         run: npm test
 
       - name: Production build
+        env:
+          # Placeholders only for Next build — not set during tests (avoids live HTTP to a fake host).
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsYWNlaG9sZGVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NDk5Njg4MDAsImV4cCI6MTk2NTU0NDgwMH0.placeholder-anon
+          SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsYWNlaG9sZGVyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTY0OTk2ODgwMCwiZXhwIjoxOTY1NTQ0ODAwfQ.placeholder-service
         run: npm run build
