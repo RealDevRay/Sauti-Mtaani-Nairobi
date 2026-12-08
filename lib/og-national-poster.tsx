@@ -11,7 +11,7 @@ export const POSTER_WIDTH = POSTER_STORY_WIDTH;
 export const POSTER_MAX_DIM = POSTER_STORY_HEIGHT;
 
 export function posterListedCount(requestedTop: number): number {
-  return requestedTop <= 8 ? 8 : 20;
+  return requestedTop >= 20 ? 20 : 8;
 }
 
 export function posterDimensions(

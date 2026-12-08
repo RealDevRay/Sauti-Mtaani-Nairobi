@@ -41,9 +41,9 @@ export async function renderNationalPosterPng(requestedTop: number): Promise<{
   }
 
   const filename =
-    requestedTop <= 8
-      ? `sauti-women-reps-story-top-8.png`
-      : `sauti-women-reps-story-top-20.png`;
+    requestedTop >= 20
+      ? `sauti-women-reps-story-top-20.png`
+      : `sauti-women-reps-story-top-8.png`;
 
   const caps = [...new Set([listedCount, 8, 5, 3])].filter((n) => n <= listedCount);
   const heights = posterHeightCandidates(listedCount);
