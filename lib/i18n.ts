@@ -148,24 +148,28 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
 
   // --- homepage ---
   "home.heroOverline": {
-    en: "Official Civic Consultation · County of Nairobi",
-    sw: "Mashauriano Rasmi ya Wananchi · Kaunti ya Nairobi",
+    en: "Sauti Mtaani · National · 2026 · All 47 counties",
+    sw: "Sauti Mtaani · Kitaifa · 2026 · Kaunti 47",
   },
   "home.heroTitle": {
-    en: "Shape Your Ward. Decide Your Nairobi.",
-    sw: "Paza Sauti ya Kata Yako. Amua Hatma ya Nairobi.",
+    en: "Women Representatives Performance Rankings",
+    sw: "Ukadiriaji wa Utendaji wa Mawakilishi wa Wanawake",
   },
   "home.heroBody": {
-    en: "Sauti Mtaani Nairobi is the official resident feedback platform for the Office of the Nairobi Woman Representative, Hon. Esther Passaris (NGAAF Patron, Nairobi County). Share your priorities on representation, office responsiveness, NGAAF programmes and ward needs.",
-    sw: "Sauti Mtaani Nairobi ni jukwaa rasmi la maoni ya wakazi la Ofisi ya Mwakilishi wa Wanawake wa Nairobi, Mhe. Esther Passaris (Mlezi wa NGAAF, Kaunti ya Nairobi). Shiriki vipaumbele vyako kuhusu uwakilishi, mwitikio wa ofisi, programu za NGAAF na mahitaji ya kata yako.",
+    en: "Rate your county Woman Representative’s overall performance (2022–2026). One voluntary rating per person, per county — separate from the documented achievements dashboard. Nairobi residents can also use ward and NGAAF polls below.",
+    sw: "Tathmini utendaji wa Mwakilishi wa Wanawake wa kaunti yako (2022–2026). Kura moja ya hiari kwa mtu, kwa kaunti — tofauti na dashibodi ya mafanikio yaliyodokumentishwa. Wakazi wa Nairobi wanaweza pia kutumia kura za kata na NGAAF hapo chini.",
   },
-  "home.takePart": { en: "Take part", sw: "Shiriki" },
-  "home.seeResults": { en: "See live results", sw: "Ona matokeo ya sasa" },
+  "home.takePart": { en: "Rate your Woman Representative", sw: "Tathmini Mwakilishi wako wa Wanawake" },
+  "home.seeResults": { en: "National rankings", sw: "Nafasi za kitaifa" },
+  "home.nairobi2027": {
+    en: "Nairobi only: 2027 preference survey →",
+    sw: "Nairobi pekee: utafiti wa mapendekezo 2027 →",
+  },
   "home.howItWorks": { en: "How it works", sw: "Jinsi inavyofanya kazi" },
   "home.step1": { en: "Read the short consent notice.", sw: "Soma taarifa fupi ya idhini." },
   "home.step2": {
-    en: "Register with ward, age band and gender.",
-    sw: "Jisajili kwa kata, kikundi cha umri na jinsia.",
+    en: "Register with your county (Nairobi wards only if your county is Nairobi), age band and gender.",
+    sw: "Jisajili kwa kaunti yako (kata za Nairobi ikiwa uko Nairobi), kikundi cha umri na jinsia.",
   },
   "home.step3": { en: "Answer a 2–4 question poll.", sw: "Jibu kura yenye maswali 2–4." },
   "home.step4": {

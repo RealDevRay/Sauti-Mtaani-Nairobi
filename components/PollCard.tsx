@@ -6,6 +6,7 @@ import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { pollHref, resultsHref, pollSlug } from "@/lib/poll-slug";
+import { FEATURED_POLL_ID } from "@/lib/featured-poll";
 import { PollShareButton } from "./PollShareButton";
 
 function StatusBadge({
@@ -38,13 +39,23 @@ export function PollCard({ poll }: { poll: Poll }) {
       /* ignore */
     }
   }, [poll.id]);
+  const isFeatured = poll.id === FEATURED_POLL_ID;
   const isNgaaf = poll.ngaaf || poll.id.startsWith("3333");
   const statusKey =
     poll.status === "live" ? "pollcard.statusLive" : poll.status === "closed" ? "pollcard.statusClosed" : "pollcard.statusDraft";
 
   return (
-    <article className="card border-border-subtle transition-colors hover:border-stone-300 dark:hover:border-white/20">
+    <article
+      className={`card transition-colors hover:border-stone-300 dark:hover:border-white/20 ${
+        isFeatured ? "border-l-4 border-l-civic-orange ring-1 ring-civic-orange/20" : "border-border-subtle"
+      }`}
+    >
       <div className="mb-2 flex flex-wrap items-center gap-2">
+        {isFeatured && (
+          <StatusBadge tone="neutral">
+            {lang === "sw" ? "Kura kuu · Kitaifa" : "Featured · National"}
+          </StatusBadge>
+        )}
         {poll.status === "live" && (
           <StatusBadge tone="live">{t(lang, statusKey)}</StatusBadge>
         )}

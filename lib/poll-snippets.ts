@@ -13,6 +13,14 @@ export interface PollSnippetMeta {
 }
 
 export const POLL_SNIPPETS: Record<string, PollSnippetMeta> = {
+  "a1111111-1111-4111-8111-111111111101": {
+    badgeEn: "🇰🇪 NATIONAL · 2026 PERFORMANCE",
+    badgeSw: "🇰🇪 KITAIFA · UTENDAJI 2026",
+    snippetEn: "Rate your county Woman Representative’s overall performance — voluntary ratings for all 47 counties.",
+    snippetSw: "Tathmini utendaji wa Mwakilishi wa Wanawake wa kaunti yako — ukadiriaji wa hiari kwa kaunti 47.",
+    actionEn: "Rate Your Woman Rep",
+    actionSw: "Tathmini Mwakilishi wa Wanawake",
+  },
   // Flagship 2027
   "55555555-5555-4555-8555-555555555555": {
     badgeEn: "🔥 HIGH PROFILE · 2027 SURVEY",

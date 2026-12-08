@@ -25,7 +25,7 @@ export default function Home() {
           {t(lang, "home.heroBody")}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link href="/polls/nairobi-woman-representative-2027-survey" className="btn-primary">
+          <Link href="/women-representatives/poll" className="btn-primary">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
               <path
                 fillRule="evenodd"
@@ -35,26 +35,25 @@ export default function Home() {
             </svg>
             {t(lang, "home.takePart")}
           </Link>
-          <Link href="/results" className="btn-secondary">
+          <Link href="/women-representatives/results" className="btn-secondary">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="mr-2 h-5 w-5">
               <path d="M15.5 2A1.5 1.5 0 0014 3.5v13a1.5 1.5 0 001.5 1.5h1a1.5 1.5 0 001.5-1.5v-13A1.5 1.5 0 0016.5 2h-1zM9.5 6A1.5 1.5 0 008 7.5v9A1.5 1.5 0 009.5 18h1a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0010.5 6h-1zM3.5 10A1.5 1.5 0 002 11.5v5A1.5 1.5 0 003.5 18h1A1.5 1.5 0 006 16.5v-5A1.5 1.5 0 004.5 10h-1z" />
             </svg>
             {t(lang, "home.seeResults")}
           </Link>
         </div>
-      </section>
-
-      <section className="card !p-4 sm:!p-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">National · 2026</p>
-        <h2 className="mt-1 font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
-          Women Representatives Performance Rankings
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
-          Voluntary citizen ratings for all 47 counties, separate from the documented achievements dashboard.
+        <p className="mt-4 text-sm">
+          <Link
+            href="/polls/nairobi-woman-representative-2027-survey"
+            className="font-semibold text-nairobi-deep underline hover:text-civic-orange dark:text-warm-sand"
+          >
+            {t(lang, "home.nairobi2027")}
+          </Link>
+          {" · "}
+          <Link href="/women-representatives/methodology" className="underline text-text-secondary">
+            {lang === "sw" ? "Mbinu" : "Methodology"}
+          </Link>
         </p>
-        <Link href="/women-representatives" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-nairobi-deep underline hover:text-civic-orange dark:text-warm-sand">
-          Explore national poll &amp; rankings
-        </Link>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">

@@ -6,6 +6,7 @@ import {
   NATIONAL_PERFORMANCE_QUESTION_ID,
   NATIONAL_RATING_OPTION_IDS,
 } from "./national-constants";
+import { comparePollsFeaturedFirst } from "./featured-poll";
 
 export interface PollOption { id: string; label: string; labelSw?: string; displayOrder: number }
 export interface PollQuestion {
@@ -603,12 +604,7 @@ const RAW_SEED_POLLS: Poll[] = [
 export const SEED_POLLS: Poll[] = (() => {
   const withLang = RAW_SEED_POLLS.map(withSw);
   // Same featured-first order as the DB path: the 2027 ranking poll leads.
-  const RANKING_FIRST = "55555555-5555-4555-8555-555555555555";
-  return [...withLang].sort((a, b) => {
-    if (a.id === RANKING_FIRST && b.id !== RANKING_FIRST) return -1;
-    if (b.id === RANKING_FIRST && a.id !== RANKING_FIRST) return 1;
-    return 0;
-  });
+  return [...withLang].sort(comparePollsFeaturedFirst);
 })();
 
 /**
@@ -810,14 +806,7 @@ export async function listPolls(): Promise<Poll[]> {
     // Featured-first, then newest: the 2027 ranking poll always leads the
     // /polls page and the homepage hero; drafts never appear (query is
     // already live/closed only).
-    const RANKING_FIRST = "55555555-5555-4555-8555-555555555555";
-    const byDate = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
-      (b.created_at ?? "").localeCompare(a.created_at ?? "");
-    const ordered = [...rows].sort((a, b) => {
-      if (a.id === RANKING_FIRST && b.id !== RANKING_FIRST) return -1;
-      if (b.id === RANKING_FIRST && a.id !== RANKING_FIRST) return 1;
-      return byDate(a, b);
-    });
+    const ordered = [...rows].sort(comparePollsFeaturedFirst);
     return ordered.map((p) =>
       withSw({
         id: p.id,

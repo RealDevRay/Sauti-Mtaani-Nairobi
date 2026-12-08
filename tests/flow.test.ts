@@ -50,13 +50,13 @@ describe("answer draft continuity", () => {
 });
 
 describe("chronological poll sequence", () => {
-  it("first poll in sequence is always the 2027 Nairobi Woman Rep Survey", async () => {
+  it("first poll in sequence is the national Women Representatives performance poll", async () => {
     const { listPolls } = await import("../lib/polls");
     const { canonicalPollSlug } = await import("../lib/poll-slug");
     const polls = await listPolls();
     expect(polls.length).toBeGreaterThan(0);
-    expect(polls[0].id).toBe("55555555-5555-4555-8555-555555555555");
-    expect(canonicalPollSlug(polls[0], polls)).toBe("nairobi-woman-representative-2027-survey");
+    expect(polls[0].id).toBe("a1111111-1111-4111-8111-111111111101");
+    expect(canonicalPollSlug(polls[0], polls)).toBe("women-representatives-performance-rankings-2026");
   });
 
   it("calculates next poll in sequence correctly", async () => {
@@ -73,6 +73,6 @@ describe("chronological poll sequence", () => {
     expect(nextPoll.id).not.toBe(firstPoll.id);
     const nextSlug = canonicalPollSlug(nextPoll, polls);
     expect(nextSlug).toBeTruthy();
-    expect(nextSlug).not.toBe("nairobi-woman-representative-2027-survey");
+    expect(nextSlug).toBe("nairobi-woman-representative-2027-survey");
   });
 });

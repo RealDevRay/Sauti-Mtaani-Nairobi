@@ -127,8 +127,8 @@ describe("core poll provisioning rows", () => {
     expect(t("en", "pollcard.questionsStatusOne", { n: 1, status: "live" })).not.toContain("questions");
   });
 
-  it("leads the polls list with the 2027 ranking poll (featured-first)", () => {
-    expect(SEED_POLLS[0]?.id).toBe(RANKING_POLL_ID);
+  it("leads the polls list with the national performance poll (featured-first)", () => {
+    expect(SEED_POLLS[0]?.id).toBe("a1111111-1111-4111-8111-111111111101");
   });
 
   it("cannot drift from supabase/seed.sql — every id exists in the SQL seed too", () => {

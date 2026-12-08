@@ -18,9 +18,20 @@ interface TickerItem {
 
 const TICKER_ITEMS: TickerItem[] = [
   {
+    id: "national-performance-2026",
+    badgeEn: "National · Live",
+    badgeSw: "Kitaifa · Sasa",
+    badgeType: "live",
+    titleEn: "Women Representatives Performance Rankings 2026",
+    titleSw: "Ukadiriaji wa Utendaji wa Mawakilishi wa Wanawake 2026",
+    subtextEn: "Rate your county Woman Representative — all 47 counties",
+    subtextSw: "Tathmini Mwakilishi wa Wanawake wa kaunti yako — kaunti 47",
+    href: "/women-representatives/poll",
+  },
+  {
     id: "flagship-2027",
-    badgeEn: "Live ballot",
-    badgeSw: "Kura ya sasa",
+    badgeEn: "Nairobi · 2027",
+    badgeSw: "Nairobi · 2027",
     badgeType: "live",
     titleEn: "Nairobi Woman Rep 2027 Survey",
     titleSw: "Utafiti wa Mwakilishi wa Wanawake 2027",
