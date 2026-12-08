@@ -68,6 +68,102 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "register.errAge": { en: "Please select your age band.", sw: "Tafadhali chagua kikundi cha umri." },
   "register.errGender": { en: "Please select your gender.", sw: "Tafadhali chagua jinsia." },
   "register.errNetwork": { en: "Network error. Please try again.", sw: "Hitilafu ya mtandao. Tafadhali jaribu tena." },
+  "register.errCounty": { en: "Please select your county.", sw: "Tafadhali chagua kaunti yako." },
+  "register.subNational": {
+    en: "We ask for your county (anywhere in Kenya), age band and gender. Nairobi County residents also pick their ward and constituency.",
+    sw: "Tunaomba kaunti yako (popote Kenya), kikundi cha umri na jinsia. Wakazi wa Kaunti ya Nairobi pia huchagua kata na eneo bunge.",
+  },
+  "register.nationalCountyHint": {
+    en: "Select your county. You will rate your county’s Woman Representative only — not a candidate from another county.",
+    sw: "Chagua kaunti yako. Utataathmini Mwakilishi wa Wanawake wa kaunti hiyo pekee — si mgombea kutoka kaunti nyingine.",
+  },
+  "register.nationalNonNairobiWardNote": {
+    en: "National participation does not require a Nairobi ward for counties outside Nairobi.",
+    sw: "Huduma za taifa hazihitaji kata ya Nairobi kwa kaunti nyingine.",
+  },
+  "register.submitNational": { en: "Save and continue to the poll", sw: "Hifadhi na endelea kwenye kura" },
+  "register.step": { en: "Step 2 of 2 — Register", sw: "Hatua ya 2 kati ya 2 — Usajili" },
+  "register.rereadConsent": { en: "← Re-read the consent notice", sw: "← Soma tena taarifa ya idhini" },
+
+  // --- county combobox (national) ---
+  "county.label": { en: "County", sw: "Kaunti" },
+  "county.placeholder": { en: "Search county or representative", sw: "Tafuta kaunti au mwakilishi" },
+  "county.listLabel": { en: "Kenya counties", sw: "Kaunti za Kenya" },
+  "county.selected": { en: "Selected: {county} — {rep}", sw: "Umechagua: {county} — {rep}" },
+
+  // --- women reps 2026 section ---
+  "womenReps.sectionLabel": { en: "National · 2026", sw: "Kitaifa · 2026" },
+  "womenReps.sectionTitle": {
+    en: "Women Representatives performance",
+    sw: "Utendaji wa Mawakilishi wa Wanawake",
+  },
+  "womenReps.sectionSub": {
+    en: "One vote per person · All 47 counties · Parliament, NGAAF & ground impact (2022–2027)",
+    sw: "Kura moja kwa mtu · Kaunti 47 · Bunge, NGAAF na athari mashinani (2022–2027)",
+  },
+  "womenReps.nav.vote": { en: "Rate your Woman Rep", sw: "Tathmini Mwakilishi wako" },
+  "womenReps.nav.rankings": { en: "Live rankings", sw: "Viwango hai" },
+  "womenReps.nav.aria": {
+    en: "Women Representatives poll 2026",
+    sw: "Kura ya Mawakilishi wa Wanawake 2026",
+  },
+  "womenReps.hubNavHint": {
+    en: "Rankings are built only from those votes (not from a separate research file on this site).",
+    sw: "Nafasi zinatengenezwa kwa kura hizo tu (si faili tofauti ya utafiti kwenye tovuti hii).",
+  },
+  "womenReps.aboutLink": { en: "How the rankings are calculated", sw: "Jinsi nafasi zinavyohesabiwa" },
+  "womenReps.hubIntro": {
+    en: "One question, one vote per person — your judgment of the full 2022–2026 term: representation and Parliament, NGAAF funds and projects, and impact on the ground. The rankings are built only from those votes.",
+    sw: "Swali moja, kura moja kwa mtu — tathmini yako ya muhula 2022–2026: uwakilishi na Bunge, fedha na miradi ya NGAAF, na athari mashinani. Nafasi zinatengenezwa kwa kura hizo tu.",
+  },
+  "womenReps.rankingsLink": { en: "rankings", sw: "nafasi" },
+  "womenReps.directoryTitle": { en: "County directory", sw: "Orodha ya kaunti" },
+  "womenReps.directoryNote": {
+    en: "Names and photos for orientation only — not performance scores. Portraits courtesy of KEWOPA.",
+    sw: "Majina na picha kwa mwongozo tu — si alama za utendaji. Picha kwa hisani ya KEWOPA.",
+  },
+
+  // --- national share & poster ---
+  "national.share.sectionTitle": {
+    en: "Share the leaderboard & invite votes",
+    sw: "Shiriki viwango na mwaliko wa kura",
+  },
+  "national.share.sectionBody": {
+    en: "Send a WhatsApp link with the top rankings — or invite others to rate their county Woman Rep.",
+    sw: "Tuma kiungo cha WhatsApp chenye nafasi za mwanzo — au waalike wengine kutathmini Mwakilishi wa Wanawake wa kaunti yao.",
+  },
+  "national.share.whatsappRankings": {
+    en: "Share rankings on WhatsApp",
+    sw: "Shiriki viwango kwa WhatsApp",
+  },
+  "national.share.whatsappBallot": {
+    en: "Invite to vote on WhatsApp",
+    sw: "Alika kupiga kura kwa WhatsApp",
+  },
+  "national.share.copyLink": { en: "Copy link", sw: "Nakili kiungo" },
+  "national.share.copied": { en: "Link copied!", sw: "Kimenakiliwa!" },
+  "national.share.ballotInstead": { en: "Share ballot link instead →", sw: "Shiriki kiungo cha kura badala yake →" },
+  "national.share.rankingsInstead": { en: "Share live rankings instead →", sw: "Shiriki viwango badala yake →" },
+  "national.share.aria": { en: "Share and download", sw: "Shiriki na pakua" },
+  "national.poster.title": { en: "Download rankings poster", sw: "Pakua bango la matokeo" },
+  "national.poster.hint": {
+    en: "PNG image · share on WhatsApp or print",
+    sw: "Picha PNG · shiriki WhatsApp au chapisha",
+  },
+  "national.poster.topN": { en: "Top {n}", sw: "Bora {n}" },
+  "national.rankings.disclaimer": {
+    en: "This is a voluntary online public opinion poll conducted by Sauti Mtaani. Results reflect participating users and are not necessarily representative of all residents or registered voters in Kenya. This is not an official election or a scientifically representative survey.",
+    sw: "Hii ni kura ya maoni ya hiari mtandaoni inayoendeshwa na Sauti Mtaani. Matokeo yanaonyesha maoni ya wanaoshiriki na hayawakilishi lazima wakazi wote au wapiga kura waliosajiliwa Kenya. Hii si uchaguzi rasmi wala utafiti wa kisayansi wa maoni.",
+  },
+  "national.rankings.search": {
+    en: "Search representative or county",
+    sw: "Tafuta mwakilishi au kaunti",
+  },
+  "national.rankings.formula": {
+    en: "Positive approval = (Excellent + Good) ÷ substantive ratings. “Insufficient information” responses are excluded from the denominator.",
+    sw: "Idhini chanya = (Bora Sana + Nzuri) ÷ tathmini zenye maana. Majibu ya “Habari za kutosha” hayamo kwenye mgawanyo.",
+  },
+  "national.rankings.howItWorks": { en: "how it works", sw: "jinsi inavyofanya kazi" },
 
   // --- ward combobox ---
   "ward.label": { en: "Ward", sw: "Kata" },

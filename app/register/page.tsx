@@ -9,6 +9,7 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { WardCombobox } from "@/components/WardCombobox";
 import { CountyCombobox } from "@/components/CountyCombobox";
 import { NAIROBI_COUNTY_CODE } from "@/lib/national-constants";
+import { isNationalRegistrationNext } from "@/lib/national-registration-flow";
 import { Spinner } from "@/components/Spinner";
 import { PageContextNav } from "@/components/PageContextNav";
 
@@ -27,8 +28,8 @@ function RegisterForm() {
   const next = safeNextPath(searchParams.get("next"));
   const nationalScope =
     searchParams.get("scope") === "national" ||
-    next.includes("/women-representatives") ||
-    next.includes("women-representatives-performance");
+    searchParams.get("registerScope") === "national" ||
+    isNationalRegistrationNext(next);
   const [lang] = useLang();
   const [county, setCounty] = useState("");
   const [ward, setWard] = useState("");
@@ -42,7 +43,7 @@ function RegisterForm() {
     e.preventDefault();
     setError(null);
     if (nationalScope && !county) {
-      return setError(lang === "sw" ? "Chagua kaunti yako." : "Please select your county.");
+      return setError(t(lang, "register.errCounty"));
     }
     const effectiveCounty = nationalScope ? county : NAIROBI_COUNTY_CODE;
     if (effectiveCounty === NAIROBI_COUNTY_CODE && !ward) return setError(t(lang, "register.errWard"));
@@ -94,28 +95,28 @@ function RegisterForm() {
         }
       />
       <LanguageToggle />
-      <p className="text-xs font-bold uppercase tracking-wider text-muted-stone" aria-label={lang === "sw" ? "Hatua ya 2 kati ya 2" : "Step 2 of 2"}>
-        {lang === "sw" ? "Hatua ya 2 kati ya 2 — Usajili" : "Step 2 of 2 — Register"}
+      <p className="text-xs font-bold uppercase tracking-wider text-muted-stone">
+        {t(lang, "register.step")}
       </p>
       <h1 className="font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
         {t(lang, "register.heading")}
       </h1>
-      <p className="text-sm text-muted-stone">{t(lang, "register.sub")}</p>
+      <p className="text-sm text-muted-stone">
+        {nationalScope ? t(lang, "register.subNational") : t(lang, "register.sub")}
+      </p>
       <p className="text-xs">
         <a className="font-semibold underline text-stone-600 hover:text-nairobi-deep dark:text-stone-300 dark:hover:text-warm-sand" href={`/consent?next=${encodeURIComponent(next)}`}>
-          {lang === "sw" ? "← Soma tena taarifa ya idhini" : "← Re-read the consent notice"}
+          {t(lang, "register.rereadConsent")}
         </a>
       </p>
 
       {/* Type-ahead combobox: 100+ wards grouped under 17 constituencies is painful
           to scroll in a native <select> on the phones most residents use. */}
-      {nationalScope && (
+      {nationalScope ? (
         <p className="rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2 text-xs leading-relaxed text-text-primary dark:border-white/10">
-          {lang === "sw"
-            ? "Chagua kaunti yako. Utataathmini Mwakilishi wa Wanawake wa kaunti hiyo pekee — si mgombea kutoka kaunti nyingine."
-            : "Select your county. You will rate your county’s Woman Representative only — not a candidate from another county."}
+          {t(lang, "register.nationalCountyHint")}
         </p>
-      )}
+      ) : null}
       {nationalScope ? (
         <CountyCombobox
           value={county}
@@ -134,11 +135,7 @@ function RegisterForm() {
         />
       )}
       {nationalScope && county && county !== NAIROBI_COUNTY_CODE ? (
-        <p className="text-xs text-text-secondary">
-          {lang === "sw"
-            ? "Huduma za taifa za Sauti Mtaani hazihitaji kata ya Nairobi kwa kaunti nyingine."
-            : "National participation does not require a Nairobi ward for counties outside Nairobi."}
-        </p>
+        <p className="text-xs text-text-secondary">{t(lang, "register.nationalNonNairobiWardNote")}</p>
       ) : null}
 
       <fieldset>
@@ -217,7 +214,13 @@ function RegisterForm() {
       )}
 
       <button type="submit" disabled={busy} className="btn-primary w-full">
-        {busy ? <Spinner label={t(lang, "register.saving")} /> : t(lang, "register.submit")}
+        {busy ? (
+          <Spinner label={t(lang, "register.saving")} />
+        ) : nationalScope ? (
+          t(lang, "register.submitNational")
+        ) : (
+          t(lang, "register.submit")
+        )}
       </button>
     </form>
   );

@@ -1,0 +1,17 @@
+"use client";
+
+import { useLang } from "@/lib/use-lang";
+import { t } from "@/lib/i18n";
+
+export function WomenRepsSectionHeader() {
+  const [lang] = useLang();
+  return (
+    <div>
+      <p className="text-xs font-bold uppercase tracking-wider text-civic-orange">{t(lang, "womenReps.sectionLabel")}</p>
+      <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+        {t(lang, "womenReps.sectionTitle")}
+      </h1>
+      <p className="mt-1 max-w-2xl text-sm text-text-secondary">{t(lang, "womenReps.sectionSub")}</p>
+    </div>
+  );
+}

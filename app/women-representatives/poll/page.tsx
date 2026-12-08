@@ -15,5 +15,5 @@ export default async function NationalPollEntryPage() {
     );
   }
   const slug = pollSlug(poll.id, poll.title);
-  redirect(`/polls/${slug}?registerScope=national`);
+  redirect(`/polls/${slug}?scope=national`);
 }

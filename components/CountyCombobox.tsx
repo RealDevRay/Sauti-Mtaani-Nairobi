@@ -1,6 +1,8 @@
 "use client";
 import { useId, useMemo, useState } from "react";
 import { womenRepEntries } from "@/lib/women-reps-directory";
+import { useLang } from "@/lib/use-lang";
+import { t } from "@/lib/i18n";
 
 export function CountyCombobox({
   value,
@@ -11,6 +13,7 @@ export function CountyCombobox({
   onChange: (code: string) => void;
   invalid?: boolean;
 }) {
+  const [lang] = useLang();
   const id = useId();
   const [q, setQ] = useState("");
   const entries = useMemo(() => womenRepEntries(), []);
@@ -30,13 +33,13 @@ export function CountyCombobox({
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="label text-xs uppercase tracking-wider text-muted-stone">
-        County *
+        {t(lang, "county.label")} *
       </label>
       <input
         id={id}
         type="search"
         className="input w-full"
-        placeholder="Search county or representative"
+        placeholder={t(lang, "county.placeholder")}
         value={q}
         onChange={(e) => setQ(e.target.value)}
         autoComplete="off"
@@ -46,7 +49,7 @@ export function CountyCombobox({
           invalid ? "border-civic-red" : "border-border-subtle dark:border-white/10"
         }`}
         role="listbox"
-        aria-label="Kenya counties"
+        aria-label={t(lang, "county.listLabel")}
       >
         {filtered.map((e) => (
           <button
@@ -69,7 +72,7 @@ export function CountyCombobox({
       </div>
       {selected ? (
         <p className="text-xs text-text-secondary">
-          Selected: <span className="font-semibold">{selected.county}</span> — {selected.displayName}
+          {t(lang, "county.selected", { county: selected.county, rep: selected.displayName })}
         </p>
       ) : null}
     </div>

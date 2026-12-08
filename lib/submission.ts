@@ -120,6 +120,15 @@ export async function submitPollAtomic(
 
   const isNationalPerformance = pollId === NATIONAL_PERFORMANCE_POLL_ID;
 
+  if (!isNationalPerformance && !v.ward_slug) {
+    return {
+      ok: false,
+      code: "invalid",
+      message:
+        "Nairobi ward registration is required for this poll. Please register with your ward and constituency.",
+    };
+  }
+
   let submissionCounty: string | null = null;
   let representativeId: string | null = null;
   if (isNationalPerformance) {

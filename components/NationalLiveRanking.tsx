@@ -9,6 +9,7 @@ import { RankingStats } from "@/components/rankings/RankingStats";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
 import { NationalShareBar } from "@/components/NationalShareBar";
+import { t } from "@/lib/i18n";
 
 function NationalRankingCard({
   row,
@@ -131,15 +132,13 @@ export function NationalLiveRanking({
         </p>
       </header>
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-        This is a voluntary online public opinion poll conducted by Sauti Mtaani. Results reflect the views of
-        participating users and are not necessarily representative of all residents or registered voters in Kenya.
-        This is not an official election or a scientifically representative survey.
+        {t(lang, "national.rankings.disclaimer")}
       </p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <input
           type="search"
           className="input w-full sm:max-w-md"
-          placeholder={lang === "sw" ? "Tafuta kaunti au mwakilishi" : "Search representative or county"}
+          placeholder={t(lang, "national.rankings.search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -161,10 +160,9 @@ export function NationalLiveRanking({
         lastUpdatedLabel={lastUpdatedLabel}
       />
       <p className="text-xs text-text-secondary">
-        Positive approval = (Excellent + Good) ÷ substantive ratings. &ldquo;Insufficient information&rdquo; responses
-        are reported separately and excluded from the denominator.         Percentages appear from the first substantive rating per county. See{" "}
+        {t(lang, "national.rankings.formula")}{" "}
         <Link href="/women-representatives/about" className="underline">
-          how it works
+          {t(lang, "national.rankings.howItWorks")}
         </Link>
         .
       </p>

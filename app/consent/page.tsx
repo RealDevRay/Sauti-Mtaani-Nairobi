@@ -3,6 +3,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { consentNotice, consentSections } from "@/lib/consent";
 import { safeNextPath } from "@/lib/flow";
+import { registrationScopeSuffix } from "@/lib/national-registration-flow";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -47,7 +48,7 @@ function ConsentForm() {
       if (!res.ok) {
         // Offline / unconfigured: allow continuing; registration will persist consent server-side.
       }
-      router.push(`/register?next=${encodeURIComponent(next)}`);
+      router.push(`/register?next=${encodeURIComponent(next)}${registrationScopeSuffix(next, searchParams)}`);
     } finally {
       setBusy(false);
     }

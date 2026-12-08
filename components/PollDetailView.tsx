@@ -54,7 +54,7 @@ export function PollDetailView({
         const needsNationalRegister = isNationalPerformancePoll(poll);
         const scopeQ = needsNationalRegister ? "&scope=national" : "";
         if (data.phase === "none") {
-          router.replace(`/consent?next=${encodeURIComponent(nextPath)}`);
+          router.replace(`/consent?next=${encodeURIComponent(nextPath)}${scopeQ}`);
           return;
         }
         if (data.phase === "consented") {
