@@ -1,48 +1,46 @@
 import Link from "next/link";
-import { womenRepEntries } from "@/lib/women-reps-directory";
+import { womenRepEntries, portraitSourcesForRep } from "@/lib/women-reps-directory";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
-import { portraitSourcesForRep } from "@/lib/women-reps-directory";
 
 export default function WomenRepresentativesHubPage() {
   const entries = womenRepEntries();
   return (
     <div className="space-y-6">
       <header className="border-b border-border-subtle pb-4 dark:border-white/10">
-        <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">Sauti Mtaani</p>
-        <h1 className="font-serif text-2xl font-bold uppercase tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
-          Women Representatives Performance Rankings
+        <h1 className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand sm:text-3xl">
+          Women Representatives performance · 2026
         </h1>
-        <p className="mt-1 text-sm font-semibold">2026 · All 47 Counties</p>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-text-primary">
-          Two separate public experiences: a voluntary citizen performance poll and a documented achievements
-          dashboard compiled from publicly available sources. They are never blended into a single unexplained
-          score.
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-primary">
+          <strong>One question, one vote</strong> per person: rate your county Woman Representative. The{" "}
+          <Link href="/women-representatives/results" className="font-semibold underline">
+            rankings
+          </Link>{" "}
+          are built only from those votes — nothing else on this site feeds the percentages.
         </p>
-        <div className="mt-4 flex flex-wrap gap-3">
+        <h2 className="mt-3 text-xs font-bold uppercase tracking-wider text-text-secondary">Your path</h2>
+        <div className="mt-2 flex flex-wrap gap-3">
           <Link href="/women-representatives/poll" className="btn-primary">
-            Take the poll
+            Vote now
           </Link>
           <Link href="/women-representatives/results" className="btn-secondary">
-            Citizen rankings
-          </Link>
-          <Link href="/women-representatives/evidence" className="btn-secondary">
-            Evidence dashboard
-          </Link>
-          <Link href="/women-representatives/methodology" className="btn-secondary">
-            Methodology
+            View rankings
           </Link>
         </div>
+        <p className="mt-3 text-xs text-text-secondary">
+          <Link href="/women-representatives/about" className="underline">
+            How the rankings are calculated
+          </Link>
+        </p>
       </header>
 
       <section>
-        <h2 className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">Directory</h2>
+        <h2 className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">County directory</h2>
         <p className="mt-1 text-xs text-text-secondary">
-          Officeholder names are a verified seed as of 8 December 2026 — not a performance ranking. Representative
-          photographs courtesy of{" "}
+          Names and photos for orientation only — not performance scores. Portraits courtesy of{" "}
           <a href="https://www.kewopa.org/women-representatives/" className="underline" rel="noopener noreferrer">
             KEWOPA
-          </a>{" "}
-          (reuse authorised for this civic platform).
+          </a>
+          .
         </p>
         <ul className="mt-4 grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((e) => (

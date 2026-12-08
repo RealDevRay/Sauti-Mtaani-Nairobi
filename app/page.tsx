@@ -50,8 +50,8 @@ export default function Home() {
             {t(lang, "home.nairobi2027")}
           </Link>
           {" · "}
-          <Link href="/women-representatives/methodology" className="underline text-text-secondary">
-            {lang === "sw" ? "Mbinu" : "Methodology"}
+          <Link href="/women-representatives/about" className="underline text-text-secondary">
+            {lang === "sw" ? "Jinsi inavyofanya kazi" : "How rankings work"}
           </Link>
         </p>
       </section>

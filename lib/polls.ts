@@ -571,7 +571,7 @@ const RAW_SEED_POLLS: Poll[] = [
     description:
       "Rate your county Woman Representative's overall performance during the 2022–2026 assessment period.",
     intro:
-      "This is a voluntary public opinion poll. Your rating is separate from the documented achievements dashboard, which compiles publicly available evidence.",
+      "Voluntary public opinion poll — one rating per person. County rankings on this site are calculated only from votes on this question.",
     status: "live",
     isPerennial: false,
     ngaaf: false,

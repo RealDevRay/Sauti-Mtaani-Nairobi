@@ -37,31 +37,14 @@ export default function CountyRepresentativeProfilePage({
         </div>
       </div>
       <section className="card space-y-2 text-sm">
-        <h2 className="font-bold">Citizen poll results</h2>
+        <h2 className="font-bold">Rankings for {entry.county}</h2>
         <p className="text-text-secondary">
-          County approval percentages appear on the{" "}
+          Percentages on the{" "}
           <Link href="/women-representatives/results" className="underline">
-            national rankings
+            rankings page
           </Link>{" "}
-          once eligibility thresholds are met. They are separate from documented achievements below.
+          come only from residents&apos; poll votes (Excellent, Good, Fair, etc.) — not from this profile page.
         </p>
-      </section>
-      <section id="evidence" className="card scroll-mt-24 space-y-2 text-sm">
-        <h2 className="font-bold">Documented evidence (read-only)</h2>
-        <p className="text-xs font-medium text-text-secondary">
-          No questions to answer here — this section is for published research records only. To rate performance, use the
-          poll ballot.
-        </p>
-        <p className="text-text-secondary">
-          Verified evidence records for this county will appear here as research imports are approved. Unverified
-          material is not published.
-        </p>
-        {entry.code === "047" ? (
-          <p className="text-xs text-text-secondary">
-            Nairobi (Esther Passaris) dossier research is tracked in the evidence register — publication pending
-            independent source verification per financial year and constituency.
-          </p>
-        ) : null}
       </section>
       <Link href="/women-representatives/poll" className="btn-primary">
         Rate your Woman Representative

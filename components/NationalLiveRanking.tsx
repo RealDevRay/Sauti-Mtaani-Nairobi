@@ -53,7 +53,7 @@ function NationalRankingCard({
           href={`/women-representatives/${row.countySlug}`}
           className="mt-1 inline-block text-xs font-semibold underline text-nairobi-deep dark:text-warm-sand"
         >
-          Evidence profile
+          County profile
         </Link>
       </div>
       <div className="shrink-0 text-right">
@@ -125,8 +125,7 @@ export function NationalLiveRanking({
           ) : null}
         </p>
         <p className="text-sm text-text-secondary">
-          {aggregate.acceptedCount.toLocaleString()} accepted responses · Citizen ratings only (not the evidence
-          dashboard).
+          {aggregate.acceptedCount.toLocaleString()} accepted votes · Rankings use this poll only.
         </p>
       </header>
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
@@ -161,8 +160,8 @@ export function NationalLiveRanking({
         Positive approval = (Excellent + Good) ÷ substantive ratings. &ldquo;Insufficient information&rdquo; responses
         are reported separately and excluded from the denominator. Counties need at least{" "}
         100 substantive ratings before percentages are published — see{" "}
-        <Link href="/women-representatives/methodology" className="underline">
-          methodology
+        <Link href="/women-representatives/about" className="underline">
+          how it works
         </Link>
         .
       </p>
