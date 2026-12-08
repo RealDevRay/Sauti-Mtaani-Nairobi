@@ -22,19 +22,38 @@ html {
 }
 
 body {
-  @apply bg-warm-sand text-charcoal antialiased dark:bg-charcoal dark:text-warm-sand;
+  @apply bg-warm-sand text-text-primary antialiased dark:bg-charcoal dark:text-warm-sand;
+}
+
+.content-width {
+  @apply mx-auto w-full min-w-0 max-w-content px-4 sm:px-6;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Fixed FAB: portal + class avoids drift when charts widen the page after hydration. */
 .smn-whatsapp-fab {
   position: fixed;
-  z-index: 9999;
+  z-index: 40;
   inset: auto;
-  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
-  right: max(1.25rem, env(safe-area-inset-right, 0px));
-  width: 3.5rem;
-  height: 3.5rem;
+  bottom: max(4.75rem, calc(env(safe-area-inset-bottom, 0px) + 3.25rem));
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  width: 3rem;
+  height: 3rem;
   margin: 0;
+}
+
+.smn-participation-bar {
+  position: fixed;
+  z-index: 35;
+  inset: auto 0 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.smn-fixed-bottom-spacer {
+  height: max(3.75rem, calc(2.75rem + env(safe-area-inset-bottom, 0px)));
 }
 
 :focus-visible {
@@ -49,7 +68,7 @@ body {
 }
 
 .card-interactive {
-  @apply card hover:shadow-md hover:-translate-y-0.5 transition-all;
+  @apply card transition-shadow hover:shadow-md;
 }
 
 .tab-scroll {
@@ -88,7 +107,7 @@ body {
 }
 
 .card {
-  @apply rounded-lg bg-civic-white shadow-sm border border-stone-200/90 p-5 sm:p-6 transition-shadow dark:bg-white/5 dark:border-white/10;
+  @apply rounded-lg border border-border-subtle bg-civic-white p-5 shadow-sm transition-shadow dark:border-white/10 dark:bg-white/5 sm:p-6;
 }
 
 .input {

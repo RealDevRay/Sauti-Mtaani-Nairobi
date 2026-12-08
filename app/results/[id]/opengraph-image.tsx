@@ -67,22 +67,22 @@ export default async function OpengraphImage({ params }: { params: { id: string 
           <div
             style={{
               padding: "8px 20px",
-              borderRadius: "9999px",
-              background: "rgba(16, 185, 129, 0.2)",
-              border: "2px solid #10B981",
-              color: "#34D399",
-              fontSize: 20,
+              borderRadius: "6px",
+              background: "rgba(234, 88, 12, 0.15)",
+              border: "2px solid #EA580C",
+              color: "#FDBA74",
+              fontSize: 18,
               fontWeight: 700,
-              textTransform: "uppercase",
+              letterSpacing: 1,
             }}
           >
-            📊 Live Results & Rankings
+            Live survey results
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "14px", margin: "12px 0" }}>
-          <div style={{ fontSize: 22, fontWeight: 700, color: "#FB923C", textTransform: "uppercase", letterSpacing: 2 }}>
-            Real-Time Resident Tally
+          <div style={{ fontSize: 20, fontWeight: 600, color: "#EA580C", letterSpacing: 1 }}>
+            Voluntary online responses
           </div>
           <div
             style={{
@@ -108,10 +108,9 @@ export default async function OpengraphImage({ params }: { params: { id: string 
                 marginTop: "6px",
               }}
             >
-              <span style={{ fontSize: 32 }}>🏆</span>
               <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: 18, color: "#34D399", fontWeight: 700, textTransform: "uppercase" }}>
-                  Current Poll Leader
+                <span style={{ fontSize: 16, color: "#FDBA74", fontWeight: 600 }}>
+                  Leading response
                 </span>
                 <span style={{ fontSize: 30, fontWeight: 800, color: "#FFFFFF" }}>
                   {leaderName} ({leaderPct}% · {totalVotes} total votes)

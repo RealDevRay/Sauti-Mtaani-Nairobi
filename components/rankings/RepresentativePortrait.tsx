@@ -1,0 +1,1 @@
+export { RepresentativePortrait } from "@/components/CandidateThumb";

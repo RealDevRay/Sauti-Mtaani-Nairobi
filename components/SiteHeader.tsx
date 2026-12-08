@@ -10,35 +10,43 @@ import { useLang } from "@/lib/use-lang";
 export function SiteHeader() {
   const [lang] = useLang();
   return (
-    <header className="bg-gradient-to-br from-nairobi-deep to-[#071A33] text-white shadow-md">
-      <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <Link href="/" className="flex items-start gap-3">
-            <BrandMark className="-mt-1 shrink-0" />
-            <span className="block">
-              <span className="block text-2xl font-extrabold tracking-wide">SAUTI MTAANI</span>
-              <span className="block text-lg font-bold tracking-[0.2em] text-brand-orange">NAIROBI</span>
-              <span className="mt-1 block text-sm italic text-warm-sand">
+    <header className="border-b border-header-navy bg-header-navy text-white">
+      <div className="content-width flex flex-col gap-2 py-2.5">
+        <div className="flex flex-col gap-2.5 max-sm:gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          <Link href="/" className="flex min-w-0 max-w-full items-center gap-2.5">
+            <BrandMark className="h-9 w-9 shrink-0" />
+            <span className="min-w-0">
+              <span className="block text-base font-bold leading-tight tracking-wide text-white sm:text-lg">
+                SAUTI MTAANI{" "}
+                <span className="text-brand-orange">NAIROBI</span>
+              </span>
+              <span className="mt-0.5 block text-xs italic leading-snug text-warm-sand/90">
                 {t(lang, "header.tagline")}
               </span>
             </span>
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <LanguageToggle variant="inverted" />
+          <div className="flex w-full shrink-0 items-center justify-end gap-1.5 sm:w-auto">
+            <LanguageToggle variant="inverted" className="max-sm:[&_button]:min-h-[36px] max-sm:[&_button]:px-3 max-sm:[&_button]:text-xs" />
             <ShareButton variant="inverted" />
           </div>
         </div>
-        <p className="mt-3 border-t border-white/20 pt-3 text-sm leading-relaxed text-warm-sand">
-          {t(lang, "header.office")}
-          <br />
-          {t(lang, "header.passaris")}
-          <br />
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-office-orange" aria-hidden="true" />
+        <p className="border-t border-white/15 pt-2 text-[11px] leading-snug text-warm-sand/90 sm:text-xs">
+          <span>{t(lang, "header.office")}</span>
+          <span className="mx-1.5 hidden text-white/40 sm:inline" aria-hidden="true">
+            ·
+          </span>
+          <span className="block sm:inline">{t(lang, "header.passaris")}</span>
+          <span className="mx-1.5 hidden text-white/40 sm:inline" aria-hidden="true">
+            ·
+          </span>
+          <span className="mt-0.5 block sm:mt-0 sm:inline">
+            <span className="inline-block h-1.5 w-1.5 translate-y-[-1px] rounded-full bg-office-orange align-middle" aria-hidden="true" />{" "}
             {t(lang, "header.ngaafPatron")}
           </span>
         </p>
-        <div className="mt-3">
+      </div>
+      <div className="border-t border-white/10 bg-nairobi-deep/80">
+        <div className="content-width py-1">
           <TabNav
             ariaLabel="Primary"
             variant="inverted"
@@ -46,7 +54,7 @@ export function SiteHeader() {
               {
                 href: "/",
                 icon: (
-                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                     <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
                   </svg>
                 ),

@@ -37,6 +37,7 @@ export function ResultsDetailView({
   live = false,
   updatedAt = null,
   refreshFailed = false,
+  refreshOffline = false,
   onRetry,
   remainingPolls = [],
 }: {
@@ -46,6 +47,7 @@ export function ResultsDetailView({
   live?: boolean;
   updatedAt?: number | null;
   refreshFailed?: boolean;
+  refreshOffline?: boolean;
   onRetry?: () => void;
   remainingPolls?: RemainingPollSummary[];
 }) {
@@ -97,7 +99,7 @@ export function ResultsDetailView({
           </span>
         )}
         {voted && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-nairobi-deep px-2.5 py-0.5 text-xs font-medium text-white">
+          <span className="inline-flex items-center gap-1 rounded border border-nairobi-deep bg-nairobi-deep px-2.5 py-0.5 text-xs font-medium text-white">
             <span aria-hidden="true">✓</span> {lang === "sw" ? "Ulishiriki" : "You voted"}
           </span>
         )}
@@ -145,14 +147,20 @@ export function ResultsDetailView({
           </p>
         </div>
       )}
-      {refreshFailed && (
-        <p role="status" className="text-xs text-muted-stone">
-          {lang === "sw" ? "Kuburudisha kiotomatiki kumeshindwa — unaona takwimu za hivi punde." : "Auto-refresh failed — showing the latest loaded figures."}{" "}
+      {refreshFailed && agg && (
+        <p role="status" className="rounded-md border border-border-subtle bg-surface-muted/80 px-3 py-2 text-xs text-text-secondary dark:border-white/10 dark:bg-white/5">
+          {refreshOffline
+            ? lang === "sw"
+              ? "Hatuwezi kufikia hifadhidata kwa sasa — unaona matokeo ya mwisho yaliyopakiwa."
+              : "Results service is temporarily unavailable — showing the last loaded figures."
+            : lang === "sw"
+              ? "Ubora wa mtandao umeshuka — unaona takwimu za hivi punde zilizopakiwa."
+              : "Auto-refresh failed — showing the latest loaded figures."}{" "}
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="font-semibold underline hover:text-nairobi-deep dark:hover:text-warm-sand"
+              className="font-semibold text-nairobi-deep underline hover:text-civic-orange dark:text-warm-sand"
             >
               {lang === "sw" ? "Jaribu tena" : "Retry now"}
             </button>
@@ -164,7 +172,7 @@ export function ResultsDetailView({
           <ResultsExplainer pollId={poll.id} />
           {isRankingPoll ? (
             <>
-              <LiveRanking poll={poll} agg={agg} live={live} />
+              <LiveRanking poll={poll} agg={agg} live={live} updatedAt={updatedAt} />
               {/* Full per-option table below the leaderboard so residents and
                   staff also get the exact counts behind the bars. */}
               <ResultsCharts poll={poll} aggregate={agg} />
@@ -185,13 +193,11 @@ export function ResultsDetailView({
       )}
 
       {nextPoll && (
-        <div className="mt-8 rounded-xl border-2 border-civic-orange/30 bg-gradient-to-br from-civic-orange/5 via-warm-sand/40 to-transparent p-5 text-left shadow-sm dark:border-civic-orange/40 dark:bg-white/5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-civic-orange px-3 py-0.5 text-xs font-bold text-white shadow-sm">
-              {getPollSnippet(nextPoll.id, lang).badge}
-            </span>
-          </div>
-          <h2 className="mt-2.5 text-lg font-bold text-nairobi-deep dark:text-warm-sand">
+        <div className="card mt-8 border-l-4 border-l-civic-orange !p-4 sm:!p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-civic-orange">
+            {getPollSnippet(nextPoll.id, lang).badge}
+          </p>
+          <h2 className="mt-1.5 font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
             {lang === "sw" ? (nextPoll.titleSw ?? nextPoll.title) : nextPoll.title}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted-stone font-medium">

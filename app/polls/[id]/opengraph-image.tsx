@@ -50,43 +50,42 @@ export default async function OpengraphImage({ params }: { params: { id: string 
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "54px 64px",
-          background: "#0A2342",
+          background: "#0B2039",
           color: "#F5F0E8",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <span style={{ fontSize: 32, fontWeight: 800, color: "#FFFFFF", letterSpacing: 2 }}>
+            <span style={{ fontSize: 30, fontWeight: 800, color: "#FFFFFF", letterSpacing: 2 }}>
               SAUTI MTAANI
             </span>
-            <span style={{ fontSize: 32, fontWeight: 800, color: "#EA580C", letterSpacing: 3 }}>
+            <span style={{ fontSize: 30, fontWeight: 800, color: "#EA580C", letterSpacing: 2 }}>
               NAIROBI
             </span>
           </div>
           <div
             style={{
-              padding: "8px 20px",
-              borderRadius: "9999px",
-              background: "rgba(234, 88, 12, 0.2)",
+              padding: "8px 16px",
+              borderRadius: "6px",
+              background: "rgba(234, 88, 12, 0.15)",
               border: "2px solid #EA580C",
-              color: "#FB923C",
-              fontSize: 20,
-              fontWeight: 700,
-              textTransform: "uppercase",
+              color: "#FDBA74",
+              fontSize: 17,
+              fontWeight: 600,
             }}
           >
-            ● Voting Open Live
+            Voting open
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "14px", margin: "12px 0" }}>
-          <div style={{ fontSize: 22, fontWeight: 700, color: "#FB923C", textTransform: "uppercase", letterSpacing: 2 }}>
-            Resident Opinion Survey
+          <div style={{ fontSize: 19, fontWeight: 600, color: "#EA580C", letterSpacing: 1 }}>
+            Voluntary resident survey
           </div>
           <div
             style={{
-              fontSize: title.length > 45 ? 44 : 54,
+              fontSize: title.length > 45 ? 42 : 50,
               fontWeight: 800,
               lineHeight: 1.15,
               color: "#FFFFFF",
@@ -99,28 +98,23 @@ export default async function OpengraphImage({ params }: { params: { id: string 
             <div
               style={{
                 display: "flex",
-                alignItems: "center",
-                gap: "14px",
-                padding: "16px 24px",
-                borderRadius: "14px",
-                background: "rgba(255, 255, 255, 0.08)",
-                border: "2px solid #10B981",
+                flexDirection: "column",
+                gap: "6px",
+                padding: "14px 20px",
+                borderRadius: "8px",
+                background: "rgba(255, 255, 255, 0.06)",
+                border: "1px solid rgba(255, 255, 255, 0.2)",
                 marginTop: "6px",
               }}
             >
-              <span style={{ fontSize: 32 }}>🏆</span>
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: 18, color: "#34D399", fontWeight: 700, textTransform: "uppercase" }}>
-                  Current Poll Leader
-                </span>
-                <span style={{ fontSize: 30, fontWeight: 800, color: "#FFFFFF" }}>
-                  {leaderName} ({leaderPct}% · {totalVotes} total votes)
-                </span>
-              </div>
+              <span style={{ fontSize: 15, color: "#FDBA74", fontWeight: 600 }}>Leading response so far</span>
+              <span style={{ fontSize: 26, fontWeight: 700, color: "#FFFFFF" }}>
+                {leaderName} ({leaderPct}% of {totalVotes} responses)
+              </span>
             </div>
           ) : (
-            <div style={{ fontSize: 26, color: "#94A3B8" }}>
-              Have your say · 1 vote per browser · 17 Constituencies · 85 Wards
+            <div style={{ fontSize: 22, color: "#CBD5E1", lineHeight: 1.4 }}>
+              Share your ward priorities · One response per browser · Nairobi County
             </div>
           )}
         </div>
@@ -134,10 +128,10 @@ export default async function OpengraphImage({ params }: { params: { id: string 
             borderTop: "1px solid rgba(255, 255, 255, 0.15)",
           }}
         >
-          <div style={{ fontSize: 20, color: "#E2E8F0" }}>
+          <div style={{ fontSize: 18, color: "#E2E8F0" }}>
             Office of the Nairobi Woman Representative · Hon. Esther Passaris
           </div>
-          <div style={{ fontSize: 20, color: "#EA580C", fontWeight: 700 }}>
+          <div style={{ fontSize: 18, color: "#EA580C", fontWeight: 700 }}>
             sautimtaani.site
           </div>
         </div>

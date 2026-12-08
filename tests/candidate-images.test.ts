@@ -1,7 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { candidateImageLabels, candidateImageSources } from "../lib/candidate-images";
+import {
+  candidateImageLabels,
+  candidateImageSources,
+  splitCandidateLabel,
+} from "../lib/candidate-images";
 import { SEED_POLLS } from "../lib/polls";
 
 /**
@@ -26,6 +30,14 @@ describe("candidate thumbnails (drift guard)", () => {
       const existing = files.filter((f) => existsSync(join(PUBLIC_CANDIDATES_DIR, f)));
       expect(existing.length, `${label}: none of [${files.join(", ")}] exist in public/candidates/`).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it("splits ballot labels into name and party subtitle", () => {
+    expect(splitCandidateLabel("Esther Passaris — ODM")).toEqual({
+      name: "Esther Passaris",
+      subtitle: "ODM",
+    });
+    expect(splitCandidateLabel("Plain Name")).toEqual({ name: "Plain Name", subtitle: null });
   });
 
   it("maps only labels that are actual options of the 2027 ranking ballot", () => {

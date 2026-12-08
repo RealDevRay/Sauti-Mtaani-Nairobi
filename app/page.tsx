@@ -11,18 +11,17 @@ const STEP_KEYS = ["home.step1", "home.step2", "home.step3", "home.step4"] as co
 export default function Home() {
   const [lang] = useLang();
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PollTicker />
 
-      <section className="card p-6 sm:p-8">
-        <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-muted-stone dark:text-stone-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-civic-orange" aria-hidden="true" />
-          <span>{t(lang, "home.heroOverline")}</span>
-        </div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-4xl">
+      <section className="border-b border-border-subtle pb-6 dark:border-white/10">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+          {t(lang, "home.heroOverline")}
+        </p>
+        <h1 className="mt-2 font-serif text-[1.65rem] font-bold leading-tight tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-[2rem]">
           {t(lang, "home.heroTitle")}
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-stone-700 dark:text-stone-300">
+        <p className="mt-3 max-w-3xl text-base leading-relaxed text-text-primary dark:text-stone-300">
           {t(lang, "home.heroBody")}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -45,8 +44,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="grid gap-5 sm:grid-cols-2">
-        <div className="card">
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="card !p-4 sm:!p-5">
           <h2 className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">
             {t(lang, "home.howItWorks")}
           </h2>

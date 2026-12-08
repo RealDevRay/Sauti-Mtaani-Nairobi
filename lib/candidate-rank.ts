@@ -13,7 +13,9 @@
  *   never NaN.
  * - `barPct` is relative to the current leader (a single-vote leader is 100%),
  *   floored to an integer and raised to a 2% minimum for any candidate with at
- *   least one vote, so a non-zero tally never renders an invisible bar.
+ *   least one vote — legacy leader-relative bars only.
+ * - `shareBarPct` is the true vote share (same numeric basis as `share`), for
+ *   absolute progress bars in ranking cards.
  */
 export interface RankedCandidate {
   label: string;
@@ -22,6 +24,8 @@ export interface RankedCandidate {
   share: number;
   /** Bar width as a percentage of the leader, 0–100. */
   barPct: number;
+  /** Bar width from actual vote share, 0–100. */
+  shareBarPct: number;
 }
 
 export function rankCandidates(candidates: { label: string; votes: number }[]): RankedCandidate[] {
@@ -32,12 +36,16 @@ export function rankCandidates(candidates: { label: string; votes: number }[]): 
   const total = ordered.reduce((sum, c) => sum + c.votes, 0);
   const leaderVotes = ordered.length > 0 ? ordered[0].votes : 0;
 
-  return ordered.map(({ label, votes }) => ({
-    label,
-    votes,
-    share: total > 0 ? (votes / total) * 100 : 0,
-    barPct: leaderVotes > 0 && votes > 0 ? Math.max(2, Math.floor((votes / leaderVotes) * 100)) : 0,
-  }));
+  return ordered.map(({ label, votes }) => {
+    const share = total > 0 ? (votes / total) * 100 : 0;
+    return {
+      label,
+      votes,
+      share,
+      barPct: leaderVotes > 0 && votes > 0 ? Math.max(2, Math.floor((votes / leaderVotes) * 100)) : 0,
+      shareBarPct: total > 0 ? share : 0,
+    };
+  });
 }
 
 /** Percentage for display, always shown ("0.0%" before the first vote). */

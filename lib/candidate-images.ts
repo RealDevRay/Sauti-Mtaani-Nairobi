@@ -44,6 +44,15 @@ export function candidateImageLabels(): string[] {
  * Initials from the name half of a label ("Esther Passaris — ODM" -> "EP").
  * Used as the fallback thumbnail when no file has been dropped in yet.
  */
+/** Split ballot label into display name and party/subtitle (" — " separator). */
+export function splitCandidateLabel(label: string): { name: string; subtitle: string | null } {
+  const idx = label.indexOf("—");
+  if (idx === -1) return { name: label.trim(), subtitle: null };
+  const name = label.slice(0, idx).trim();
+  const subtitle = label.slice(idx + 1).trim();
+  return { name: name || label.trim(), subtitle: subtitle || null };
+}
+
 export function candidateInitials(label: string): string {
   const name = label.split("—")[0] ?? label;
   const words = name.trim().split(/\s+/).filter(Boolean);

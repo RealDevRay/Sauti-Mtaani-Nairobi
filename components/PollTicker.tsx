@@ -19,19 +19,19 @@ interface TickerItem {
 const TICKER_ITEMS: TickerItem[] = [
   {
     id: "flagship-2027",
-    badgeEn: "LIVE BALLOT",
-    badgeSw: "KURA YA SASA",
+    badgeEn: "Live ballot",
+    badgeSw: "Kura ya sasa",
     badgeType: "live",
     titleEn: "Nairobi Woman Rep 2027 Survey",
     titleSw: "Utafiti wa Mwakilishi wa Wanawake 2027",
-    subtextEn: "Live candidate rankings across 17 constituencies · Esther Passaris leading",
-    subtextSw: "Matokeo ya moja kwa moja ya wagombea katika maeneo bunge 17",
+    subtextEn: "Voluntary preference survey across Nairobi constituencies",
+    subtextSw: "Utafiti wa hiari wa mapendekezo katika maeneo bunge ya Nairobi",
     href: "/polls/nairobi-woman-representative-2027-survey",
   },
   {
     id: "ngaaf-empowerment",
-    badgeEn: "NGAAF PRIORITY",
-    badgeSw: "KIPAUMBELE CHA NGAAF",
+    badgeEn: "NGAAF priority",
+    badgeSw: "Kipaumbele cha NGAAF",
     badgeType: "ngaaf",
     titleEn: "NGAAF Economic Empowerment: Equipment vs Grants",
     titleSw: "Uwezeshaji wa Kiuchumi: Vifaa dhidi ya Ruzuku",
@@ -41,8 +41,8 @@ const TICKER_ITEMS: TickerItem[] = [
   },
   {
     id: "period-poverty",
-    badgeEn: "PUBLIC EDUCATION",
-    badgeSw: "ELIMU YA UMMA",
+    badgeEn: "Public education",
+    badgeSw: "Elimu ya umma",
     badgeType: "policy",
     titleEn: "Sanitary Towels in Nairobi Public Schools",
     titleSw: "Ugawaji wa Taulo za Usafi Shuleni Nairobi",
@@ -52,8 +52,8 @@ const TICKER_ITEMS: TickerItem[] = [
   },
   {
     id: "gbv-support",
-    badgeEn: "COMMUNITY WELFARE",
-    badgeSw: "USTAWI WA JAMII",
+    badgeEn: "Community welfare",
+    badgeSw: "Ustawi wa jamii",
     badgeType: "ngaaf",
     titleEn: "Tackling GBV: Where Should Resources Go?",
     titleSw: "Kupambana na GBV: Rasilimali Zipelekwe Wapi?",
@@ -63,8 +63,8 @@ const TICKER_ITEMS: TickerItem[] = [
   },
   {
     id: "parliamentary-advocacy",
-    badgeEn: "PARLIAMENT",
-    badgeSw: "BUNGE",
+    badgeEn: "Parliament",
+    badgeSw: "Bunge",
     badgeType: "parliament",
     titleEn: "National Assembly Priorities for Nairobi",
     titleSw: "Vipaumbele vya Bunge kwa Kaunti ya Nairobi",
@@ -91,78 +91,70 @@ export function PollTicker() {
   const isSw = lang === "sw";
 
   const badgeStyles = {
-    live: "bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
-    ngaaf: "bg-pink-50 text-pink-800 border-pink-200 dark:bg-pink-950/50 dark:text-pink-300 dark:border-pink-800",
-    policy: "bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800",
-    parliament: "bg-stone-100 text-stone-800 border-stone-300 dark:bg-white/10 dark:text-warm-sand dark:border-white/20",
+    live: "bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
+    ngaaf: "bg-pink-50 text-pink-900 border-pink-200 dark:bg-pink-950/50 dark:text-pink-300 dark:border-pink-800",
+    policy: "bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800",
+    parliament: "bg-surface-muted text-text-primary border-border-subtle dark:bg-white/10 dark:text-warm-sand dark:border-white/20",
   }[current.badgeType];
+
+  const pause = () => setIsPaused(true);
+  const resume = () => setIsPaused(false);
 
   return (
     <div
       role="region"
-      aria-label="High profile and new polls ticker"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="relative overflow-hidden rounded-lg border border-stone-200/90 bg-white p-3 shadow-sm transition-colors dark:border-white/10 dark:bg-white/5 sm:p-3.5"
+      aria-label={isSw ? "Kura zinazojulikana" : "Featured polls"}
+      aria-live="polite"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
+      className="rounded-lg border border-border-subtle bg-civic-white dark:border-white/10 dark:bg-white/5"
     >
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        {/* Left: Indicator & Content */}
-        <div className="flex items-start gap-3 sm:items-center">
-          <div className="flex items-center gap-1.5 pt-0.5 sm:pt-0">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
-            </span>
-            <span
-              className={`rounded-full border px-2 py-0.5 text-[11px] font-bold tracking-wider ${badgeStyles}`}
-            >
-              {isSw ? current.badgeSw : current.badgeEn}
-            </span>
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <Link
-              href={current.href}
-              className="group block font-bold text-nairobi-deep transition-colors hover:text-civic-orange dark:text-warm-sand dark:hover:text-civic-orange"
-            >
-              <span className="text-sm sm:text-base">
-                {isSw ? current.titleSw : current.titleEn}
-              </span>
-              <span className="ml-2 hidden text-xs font-normal text-muted-stone dark:text-gray-400 md:inline">
-                · {isSw ? current.subtextSw : current.subtextEn}
-              </span>
-            </Link>
-          </div>
+      <div className="flex flex-col gap-3 p-3 sm:p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`rounded border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${badgeStyles}`}
+          >
+            {isSw ? current.badgeSw : current.badgeEn}
+          </span>
+          <span className="h-2 w-2 rounded-full bg-civic-orange" aria-hidden="true" title={isPaused ? (isSw ? "Imesimama" : "Paused") : undefined} />
         </div>
 
-        {/* Right: Actions & Dots */}
-        <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <div className="flex items-center gap-1">
+        <div className="min-w-0 space-y-1">
+          <Link
+            href={current.href}
+            className="block text-base font-bold leading-snug text-nairobi-deep hover:text-civic-orange dark:text-warm-sand dark:hover:text-civic-orange sm:text-lg"
+          >
+            {isSw ? current.titleSw : current.titleEn}
+          </Link>
+          <p className="text-sm leading-relaxed text-text-secondary dark:text-stone-400">
+            {isSw ? current.subtextSw : current.subtextEn}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 dark:border-white/10">
+          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={isSw ? "Kura zingine" : "Other polls"}>
             {TICKER_ITEMS.map((item, i) => (
               <button
                 key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
                 onClick={() => setIndex(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={`h-1.5 transition-all rounded-full ${
+                aria-label={`${isSw ? "Nenda kwa" : "Go to"} ${isSw ? item.titleSw : item.titleEn}`}
+                className={`h-2 rounded-full transition-[width] ${
                   i === index
-                    ? "w-4 bg-nairobi-deep dark:bg-warm-sand"
-                    : "w-1.5 bg-stone-300 hover:bg-stone-400 dark:bg-stone-600 dark:hover:bg-stone-500"
+                    ? "w-6 bg-nairobi-deep dark:bg-warm-sand"
+                    : "w-2 bg-stone-300 hover:bg-stone-400 dark:bg-stone-600"
                 }`}
               />
             ))}
           </div>
 
-          <Link
-            href={current.href}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-nairobi-deep px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-civic-orange dark:bg-white/10 dark:text-warm-sand dark:hover:bg-civic-orange dark:hover:text-white"
-          >
-            <span>{isSw ? "Piga Kura" : "Vote Now"}</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="h-3.5 w-3.5"
-            >
+          <Link href={current.href} className="btn-primary inline-flex min-h-[40px] px-4 py-2 text-sm">
+            <span>{isSw ? "Piga kura" : "Vote now"}</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="ml-1.5 h-4 w-4">
               <path
                 fillRule="evenodd"
                 d="M3 10a.75.75 0 01.75-.75h10.638L11.29 6.15a.75.75 0 111.02-1.1l4.5 4.25a.75.75 0 010 1.1l-4.5 4.25a.75.75 0 11-1.02-1.1l3.098-2.85H3.75A.75.75 0 013 10z"

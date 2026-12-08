@@ -82,6 +82,17 @@ describe("rankCandidates (vote-driven leaderboard)", () => {
     expect(rankCandidates(ballot).every((r) => r.barPct === 0)).toBe(true);
   });
 
+  it("shareBarPct reflects actual vote share for absolute progress bars", () => {
+    const rows = rankCandidates([
+      { label: "A", votes: 893 },
+      { label: "B", votes: 107 },
+    ]);
+    expect(rows[0]!.shareBarPct).toBeCloseTo(89.3, 1);
+    expect(rows[1]!.shareBarPct).toBeCloseTo(10.7, 1);
+    expect(rows[0]!.shareBarPct + rows[1]!.shareBarPct).toBeCloseTo(100, 5);
+    expect(rankCandidates(ballot).every((r) => r.shareBarPct === 0)).toBe(true);
+  });
+
   it("handles an empty ballot without NaN", () => {
     expect(rankCandidates([])).toEqual([]);
   });

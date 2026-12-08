@@ -6,12 +6,6 @@ import { ResultsDetailView } from "@/components/ResultsDetailView";
 
 const REFRESH_MS = 30000;
 
-/**
- * Live results wrapper: fetches the public aggregate immediately on mount,
- * then every 30s (tab visible only) so counts move without a manual refresh.
- * Stale data stays on screen on failure — a live page must never blank itself
- * because one poll failed.
- */
 export interface RemainingPollSummary {
   id: string;
   slug: string;
@@ -19,6 +13,16 @@ export interface RemainingPollSummary {
   titleSw?: string;
 }
 
+type ResultsApiPayload = {
+  ok: boolean;
+  aggregate?: PollAggregate | null;
+  offline?: boolean;
+};
+
+/**
+ * Live results wrapper: fetches the public aggregate immediately on mount,
+ * then every 30s (tab visible only). Stale data stays on screen on failure.
+ */
 export function LiveResultsView({
   poll,
   initialAgg,
@@ -32,7 +36,8 @@ export function LiveResultsView({
 }) {
   const [agg, setAgg] = useState<PollAggregate | null>(initialAgg);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const [refreshOffline, setRefreshOffline] = useState(false);
 
   const refresh = useCallback(
     async (opts?: { manual?: boolean }) => {
@@ -44,34 +49,37 @@ export function LiveResultsView({
         return;
       try {
         const res = await fetch(`/api/results/${poll.id}`, { cache: "no-store" });
-        const data = (await res.json().catch(() => null)) as
-          | { ok: boolean; aggregate?: PollAggregate | null }
-          | null;
+        const data = (await res.json().catch(() => null)) as ResultsApiPayload | null;
         if (data?.ok && "aggregate" in data) {
-          setAgg(data.aggregate ?? null);
-          setUpdatedAt(Date.now());
-          setFailed(false);
+          if (data.aggregate) {
+            setAgg(data.aggregate);
+            setUpdatedAt(Date.now());
+            setRefreshFailed(false);
+            setRefreshOffline(false);
+          } else if (data.offline) {
+            setRefreshOffline(true);
+            setRefreshFailed(true);
+          } else {
+            setAgg(null);
+            setUpdatedAt(Date.now());
+            setRefreshFailed(false);
+            setRefreshOffline(false);
+          }
         } else {
-          setFailed(true);
+          setRefreshFailed(true);
         }
       } catch {
-        setFailed(true);
+        setRefreshFailed(true);
       }
     },
     [poll.id]
   );
 
-  // Keep the "Live · Xs ago" badge honest for the SSR aggregate: stamp it on
-  // mount (never during render — server/client clocks differ) instead of
-  // leaving it generic until the first 30s tick.
   useEffect(() => {
     if (initialAgg && updatedAt === null) setUpdatedAt(Date.now());
-    // Only run once per poll — refresh() is stable via useCallback on poll.id.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poll.id]);
 
-  // Closed polls still get one immediate fetch (final tally) plus manual
-  // retry, but no 30s interval or visibility listeners — the count is final.
   const isLive = poll.status === "live";
   useEffect(() => {
     void refresh();
@@ -97,7 +105,8 @@ export function LiveResultsView({
       threshold={threshold}
       live
       updatedAt={updatedAt}
-      refreshFailed={failed}
+      refreshFailed={refreshFailed}
+      refreshOffline={refreshOffline}
       onRetry={() => void refresh({ manual: true })}
       remainingPolls={remainingPolls}
     />

@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { ParticipationNotice } from "@/components/ParticipationNotice";
 import { AuthRedirectListener } from "@/components/AuthRedirectListener";
 import { resolveLang, LANG_COOKIE } from "@/lib/lang-cookie";
 import { t } from "@/lib/i18n";
@@ -52,11 +53,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SiteHeader />
         <AuthRedirectListener />
-        <main id="main" className="mx-auto w-full min-w-0 max-w-4xl overflow-x-clip px-4 pb-24 pt-6 sm:px-6">
+        <main id="main" className="content-width overflow-x-clip pb-28 pt-5 sm:pb-32 sm:pt-6">
           {children}
         </main>
         <SiteFooter />
-        {/* Official office WhatsApp chat, floating on every page. */}
+        {/* Reserves scroll space so footer links stay above the fixed participation bar */}
+        <div className="smn-fixed-bottom-spacer" aria-hidden="true" />
+        <ParticipationNotice />
         <WhatsAppButton />
       </body>
     </html>

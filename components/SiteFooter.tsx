@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
-import { noEffectNotice } from "@/lib/consent";
 
 export function SiteFooter() {
   const [lang] = useLang();
@@ -13,7 +12,7 @@ export function SiteFooter() {
   const contact = process.env.NEXT_PUBLIC_CONTROLLER_CONTACT ?? "";
   return (
     <footer className="bg-nairobi-deep text-sm text-warm-sand">
-      <div className="mx-auto grid max-w-4xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6">
+      <div className="content-width grid gap-6 py-8 sm:grid-cols-2">
         <div>
           <p className="font-bold text-white">Sauti Mtaani Nairobi</p>
           <p className="mt-1 italic">{t(lang, "footer.tagline")}</p>
@@ -40,8 +39,8 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-white/20">
-        <p className="mx-auto max-w-4xl px-4 py-4 text-sm leading-relaxed sm:px-6">
-          {noEffectNotice(lang)} {t(lang, "footer.resultsCaveat")}
+        <p className="content-width py-4 text-sm leading-relaxed text-warm-sand/90">
+          {t(lang, "footer.resultsCaveat")}
         </p>
       </div>
     </footer>

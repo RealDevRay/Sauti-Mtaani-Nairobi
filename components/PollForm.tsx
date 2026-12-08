@@ -309,14 +309,14 @@ export function PollForm({
           </span>
         </div>
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200/70 dark:bg-white/10"
+          className="h-1.5 w-full overflow-hidden rounded-sm bg-surface-muted dark:bg-white/10"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={progress.total}
           aria-valuenow={progress.answered}
           aria-labelledby="poll-progress-label"
         >
-          <div className="h-1.5 rounded-full bg-nairobi-deep dark:bg-warm-sand transition-all" style={{ width: `${progress.percent}%` }} />
+          <div className="h-1.5 rounded-sm bg-nairobi-deep transition-[width] dark:bg-warm-sand" style={{ width: `${progress.percent}%` }} />
         </div>
         {progress.requiredTotal < progress.total && (
           <p className="text-xs text-muted-stone">{t(lang, "poll.optionalHint")}</p>
@@ -324,7 +324,7 @@ export function PollForm({
       </div>
 
       {questions.map((q, qi) => (
-        <fieldset key={q.id} className="rounded-lg border border-stone-200/90 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 sm:p-6">
+        <fieldset key={q.id} className="rounded-lg border border-border-subtle bg-civic-white p-4 dark:border-white/10 dark:bg-white/5 sm:p-5">
           <legend className="sr-only">
             {questionPrompt(q, lang)}
             {q.isRequired ? ` (${t(lang, "common.required")})` : ` (${t(lang, "common.optional")})`}
@@ -359,8 +359,8 @@ export function PollForm({
                     key={o.id}
                     className={`relative flex min-h-[48px] cursor-pointer items-center gap-3.5 rounded-lg border px-4 py-3 text-[15px] transition-all ${
                       checked
-                        ? "border-nairobi-deep bg-nairobi-deep/[0.04] shadow-sm ring-1 ring-nairobi-deep/15 dark:border-warm-sand dark:bg-white/10 dark:ring-white/20 font-medium text-nairobi-deep dark:text-warm-sand"
-                        : "border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/50 dark:border-white/10 dark:bg-transparent dark:hover:bg-white/5 text-charcoal dark:text-warm-sand"
+                        ? "border-nairobi-deep bg-nairobi-deep/[0.04] ring-1 ring-nairobi-deep/15 dark:border-warm-sand dark:bg-white/10 dark:ring-white/20 font-medium text-nairobi-deep dark:text-warm-sand"
+                        : "border-border-subtle bg-civic-white hover:border-stone-300 hover:bg-surface-muted/60 dark:border-white/10 dark:bg-transparent dark:hover:bg-white/5 text-text-primary dark:text-warm-sand"
                     }`}
                   >
                     <input
@@ -520,7 +520,7 @@ export function PollForm({
           ref={errorRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800 focus-visible:outline-none"
+          className="rounded-lg border border-civic-error/30 bg-red-50 p-3 text-sm font-semibold text-civic-error focus-visible:outline-none dark:bg-red-950/30 dark:text-red-300"
         >
           {error}
         </div>

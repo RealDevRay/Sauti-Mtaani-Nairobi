@@ -96,7 +96,7 @@ export function PollDetailView({
         <h1 className="mt-2.5 font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
           {pollTitle(poll, lang)}
         </h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-stone">{pollDescription(poll, lang)}</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{pollDescription(poll, lang)}</p>
       </div>
       <PollForm
         poll={poll}

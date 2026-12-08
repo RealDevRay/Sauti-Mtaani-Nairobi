@@ -13,9 +13,9 @@ export interface ResultsListItem {
 function ResultsCard({ item }: { item: ResultsListItem }) {
   const [lang] = useLang();
   return (
-    <article className="card">
-      <h2 className="font-bold text-nairobi-deep">{pollTitle(item.poll, lang)}</h2>
-      <p className="mt-1 text-sm text-muted-stone">
+    <article className="card border-border-subtle">
+      <h2 className="font-serif text-lg font-bold text-nairobi-deep dark:text-warm-sand">{pollTitle(item.poll, lang)}</h2>
+      <p className="mt-1 text-sm text-text-secondary">
         {item.count === null
           ? t(lang, "results.acceptedResponsesUnknown")
           : t(lang, "results.acceptedResponses", { n: item.count })}
@@ -31,8 +31,8 @@ export function ResultsList({ items }: { items: ResultsListItem[] }) {
   const [lang] = useLang();
   return (
     <>
-      <h1 className="text-2xl font-extrabold text-nairobi-deep">{t(lang, "results.heading")}</h1>
-      <p className="text-sm leading-relaxed">{t(lang, "results.privacyBody")}</p>
+      <h1 className="font-serif text-2xl font-bold text-nairobi-deep dark:text-warm-sand">{t(lang, "results.heading")}</h1>
+      <p className="text-sm leading-relaxed text-text-secondary">{t(lang, "results.privacyBody")}</p>
       {items.map((item) => (
         <ResultsCard key={item.poll.id} item={item} />
       ))}
