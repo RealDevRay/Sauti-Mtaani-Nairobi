@@ -41,7 +41,15 @@ export async function POST(req: Request) {
 
   if (!result.ok) {
     const status =
-      result.code === "duplicate" ? 409 : result.code === "rate_limited" ? 429 : result.code === "closed" || result.code === "unregistered" ? 403 : 400;
+      result.code === "duplicate"
+        ? 409
+        : result.code === "rate_limited"
+          ? 429
+          : result.code === "closed" || result.code === "unregistered"
+            ? 403
+            : result.code === "server"
+              ? 503
+              : 400;
     // Never leak internals.
     const errRes = NextResponse.json({ ok: false, code: result.code, message: result.message }, { status });
     if (result.code === "rate_limited" && result.retryAfter) {

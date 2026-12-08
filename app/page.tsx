@@ -18,7 +18,7 @@ export default function Home() {
         <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
           {t(lang, "home.heroOverline")}
         </p>
-        <h1 className="mt-2 font-serif text-[1.65rem] font-bold leading-tight tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-[2rem]">
+        <h1 className="mt-2 font-serif text-[1.85rem] font-bold leading-tight tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-[2.25rem]">
           {t(lang, "home.heroTitle")}
         </h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-text-primary dark:text-stone-300">

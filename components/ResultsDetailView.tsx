@@ -12,6 +12,8 @@ import { useLang } from "@/lib/use-lang";
 import { pollHref, pollSlug } from "@/lib/poll-slug";
 import { getPollSnippet } from "@/lib/poll-snippets";
 import { PollShareButton } from "./PollShareButton";
+import { PageContextNav } from "@/components/PageContextNav";
+import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
 
 function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): string {
   if (updatedAt === null) return lang === "sw" ? "Moja kwa moja" : "Live";
@@ -79,13 +81,22 @@ export function ResultsDetailView({
   // (vote bars + shares + stat cards); everything else keeps the charts view.
   const isRankingPoll =
     poll.questions.length === 1 && poll.questions[0]?.type === "single_choice";
+  const isNational = poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.scope === "national";
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/results" className="text-xs font-semibold uppercase tracking-wider text-muted-stone hover:text-nairobi-deep dark:hover:text-warm-sand">
-          ← {t(lang, "results.backToAll")}
-        </Link>
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+        <PageContextNav
+          backFallback={isNational ? "/women-representatives/results" : "/results"}
+          extra={
+            isNational
+              ? [
+                  { href: "/women-representatives", labelEn: "Women Reps 2026", labelSw: "Wanawake 2026" },
+                  { href: "/women-representatives/poll", labelEn: "Rate performance", labelSw: "Tathmini" },
+                ]
+              : [{ href: "/polls", labelEn: "Polls", labelSw: "Kura" }]
+          }
+        />
         <PollShareButton title={pollTitle(poll, lang)} slug={pollSlug(poll.id, poll.title)} />
       </div>
       <div className="flex flex-wrap items-center gap-2.5">

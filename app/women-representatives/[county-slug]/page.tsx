@@ -46,8 +46,12 @@ export default function CountyRepresentativeProfilePage({
           once eligibility thresholds are met. They are separate from documented achievements below.
         </p>
       </section>
-      <section className="card space-y-2 text-sm">
-        <h2 className="font-bold">Documented evidence</h2>
+      <section id="evidence" className="card scroll-mt-24 space-y-2 text-sm">
+        <h2 className="font-bold">Documented evidence (read-only)</h2>
+        <p className="text-xs font-medium text-text-secondary">
+          No questions to answer here — this section is for published research records only. To rate performance, use the
+          poll ballot.
+        </p>
         <p className="text-text-secondary">
           Verified evidence records for this county will appear here as research imports are approved. Unverified
           material is not published.

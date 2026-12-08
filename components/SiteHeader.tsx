@@ -61,6 +61,7 @@ export function SiteHeader() {
                 ariaLabel: "Home",
                 ariaLabelSw: "Nyumbani",
               },
+              { href: "/women-representatives", label: "Women Reps 2026", labelSw: "Wanawake 2026" },
               { href: "/polls", label: "Polls", labelSw: "Kura" },
               { href: "/results", label: "Live results", labelSw: "Matokeo ya Moja kwa Moja" },
               { href: "/about", label: "About", labelSw: "Kuhusu" },

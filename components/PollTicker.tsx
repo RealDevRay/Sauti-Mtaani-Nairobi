@@ -120,9 +120,9 @@ export function PollTicker() {
       onMouseLeave={resume}
       onFocus={pause}
       onBlur={resume}
-      className="rounded-lg border border-border-subtle bg-civic-white dark:border-white/10 dark:bg-white/5"
+      className="overflow-hidden rounded-lg border border-border-subtle border-l-4 border-l-civic-orange bg-civic-white shadow-sm dark:border-white/10 dark:bg-white/5"
     >
-      <div className="flex flex-col gap-3 p-3 sm:p-4">
+      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`rounded border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${badgeStyles}`}
@@ -132,10 +132,13 @@ export function PollTicker() {
           <span className="h-2 w-2 rounded-full bg-civic-orange" aria-hidden="true" title={isPaused ? (isSw ? "Imesimama" : "Paused") : undefined} />
         </div>
 
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+            {isSw ? "Kura inayopendekezwa" : "Featured poll"}
+          </p>
           <Link
             href={current.href}
-            className="block text-base font-bold leading-snug text-nairobi-deep hover:text-civic-orange dark:text-warm-sand dark:hover:text-civic-orange sm:text-lg"
+            className="block font-serif text-lg font-bold leading-snug text-nairobi-deep hover:text-civic-orange dark:text-warm-sand dark:hover:text-civic-orange sm:text-xl"
           >
             {isSw ? current.titleSw : current.titleEn}
           </Link>
@@ -144,7 +147,7 @@ export function PollTicker() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 dark:border-white/10">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 dark:border-white/10 sm:w-auto sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
           <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={isSw ? "Kura zingine" : "Other polls"}>
             {TICKER_ITEMS.map((item, i) => (
               <button

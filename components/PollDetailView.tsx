@@ -8,6 +8,7 @@ import { pollSlug } from "@/lib/poll-slug";
 import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
 import { PollForm } from "@/components/PollForm";
 import { PollShareButton } from "@/components/PollShareButton";
+import { PageContextNav } from "@/components/PageContextNav";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 
@@ -88,13 +89,24 @@ export function PollDetailView({
     );
   }
 
+  const isNational =
+    poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.scope === "national" || poll.pollKind === "officeholder_performance";
+
   return (
     <div className="space-y-6 sm:space-y-8">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/polls" className="text-xs font-semibold uppercase tracking-wider text-muted-stone hover:text-nairobi-deep dark:hover:text-warm-sand">
-            ← {t(lang, "poll.backToAll")}
-          </Link>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+          <PageContextNav
+            backFallback={isNational ? "/women-representatives/poll" : "/polls"}
+            extra={
+              isNational
+                ? [
+                    { href: "/women-representatives", labelEn: "Women Reps 2026", labelSw: "Wanawake 2026" },
+                    { href: "/women-representatives/results", labelEn: "Rankings", labelSw: "Nafasi" },
+                  ]
+                : [{ href: "/results", labelEn: "Live results", labelSw: "Matokeo" }]
+            }
+          />
           <PollShareButton title={pollTitle(poll, lang)} slug={slugRef} />
         </div>
         <h1 className="mt-2.5 font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">

@@ -9,9 +9,11 @@ import { officeWhatsAppGreeting, officeWhatsAppLink } from "@/lib/office";
  * Portaled to document.body so late-loading charts cannot clip or shift fixed positioning.
  */
 export function WhatsAppButton() {
-  const [mounted, setMounted] = useState(false);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   const [lang] = useLang();
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setPortalTarget(document.getElementById("smn-whatsapp-root") ?? document.body);
+  }, []);
 
   const text = officeWhatsAppGreeting(lang === "sw" ? "sw" : "en");
   const href = officeWhatsAppLink(text);
@@ -32,6 +34,6 @@ export function WhatsAppButton() {
     </a>
   );
 
-  if (!mounted) return null;
-  return createPortal(fab, document.body);
+  if (!portalTarget) return null;
+  return createPortal(fab, portalTarget);
 }

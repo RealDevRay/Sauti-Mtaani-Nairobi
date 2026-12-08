@@ -60,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Reserves scroll space so footer links stay above the fixed participation bar */}
         <div className="smn-fixed-bottom-spacer" aria-hidden="true" />
         <ParticipationNotice />
+        <div id="smn-whatsapp-root" className="contents" aria-hidden="true" />
         <WhatsAppButton />
       </body>
     </html>

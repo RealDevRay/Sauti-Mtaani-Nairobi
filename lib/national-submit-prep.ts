@@ -34,11 +34,13 @@ export async function ensureNationalDirectoryRow(
   const entry = womenRepByCountyCode(countyCode);
   if (!entry) return null;
   try {
-    await sb.from("counties").upsert(
+    const { error: countyErr } = await sb.from("counties").upsert(
       { code: entry.code, slug: entry.slug, name: entry.county },
       { onConflict: "code" }
     );
-    await sb.from("women_representatives").upsert(
+    if (countyErr) return null;
+
+    const { error: repErr } = await sb.from("women_representatives").upsert(
       {
         id: entry.repId,
         county_code: entry.code,
@@ -51,8 +53,16 @@ export async function ensureNationalDirectoryRow(
       },
       { onConflict: "id" }
     );
+    if (repErr) {
+      const { data: existing } = await sb
+        .from("women_representatives")
+        .select("id")
+        .eq("id", entry.repId)
+        .maybeSingle();
+      if (!existing) return null;
+    }
+    return entry.repId;
   } catch {
-    /* schema not migrated yet — caller may still persist county-only if allowed */
+    return null;
   }
-  return entry.repId;
 }

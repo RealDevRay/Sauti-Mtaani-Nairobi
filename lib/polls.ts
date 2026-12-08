@@ -710,29 +710,47 @@ async function provisionCorePolls(
 
     const present = new Set(((existing as { id: string }[] | null) ?? []).map((r) => r.id));
     const missingPolls = polls.filter((p) => !present.has(p.id));
-    if (missingPolls.length === 0) {
+
+    const { data: existingQs } = await sb.from("questions").select("id").in("poll_id", polls.map((p) => p.id));
+    const presentQ = new Set(((existingQs as { id: string }[] | null) ?? []).map((r) => r.id));
+    const missingQuestions = questions.filter((q) => !presentQ.has(q.id));
+
+    const qIdsToCheck = questions.map((q) => q.id);
+    const { data: existingOpts } = qIdsToCheck.length
+      ? await sb.from("question_options").select("id").in("question_id", qIdsToCheck)
+      : { data: [] };
+    const presentO = new Set(((existingOpts as { id: string }[] | null) ?? []).map((r) => r.id));
+    const missingOptions = options.filter((o) => !presentO.has(o.id));
+
+    if (missingPolls.length === 0 && missingQuestions.length === 0 && missingOptions.length === 0) {
       corePollsVerified = true;
       return;
     }
 
-    const missingIds = new Set(missingPolls.map((p) => p.id));
-    const missingQuestions = questions.filter((q) => missingIds.has(q.poll_id));
-    const questionIds = new Set(missingQuestions.map((q) => q.id));
-    const missingOptions = options.filter((o) => questionIds.has(o.question_id));
-
     // Order matters: questions reference polls, options reference questions.
     const basicPolls = missingPolls.map(({ scope, poll_kind, results_presentation, ...rest }) => rest);
     const results = [
-      await sb.from("polls").upsert(basicPolls, { onConflict: "id", ignoreDuplicates: true }),
-      await sb.from("questions").upsert(missingQuestions, { onConflict: "id", ignoreDuplicates: true }),
-      await sb.from("question_options").upsert(missingOptions, { onConflict: "id", ignoreDuplicates: true }),
+      basicPolls.length
+        ? await sb.from("polls").upsert(basicPolls, { onConflict: "id", ignoreDuplicates: true })
+        : { error: null },
+      missingQuestions.length
+        ? await sb.from("questions").upsert(missingQuestions, { onConflict: "id", ignoreDuplicates: true })
+        : { error: null },
+      missingOptions.length
+        ? await sb.from("question_options").upsert(missingOptions, { onConflict: "id", ignoreDuplicates: true })
+        : { error: null },
     ];
     const failure = results.find((r) => r.error);
     if (failure?.error) {
-      logError("polls.core_provision_failed", failure.error, { missingPolls: missingPolls.length });
+      logError("polls.core_provision_failed", failure.error, {
+        missingPolls: missingPolls.length,
+        missingQuestions: missingQuestions.length,
+        missingOptions: missingOptions.length,
+      });
       return;
     }
-    for (const p of missingPolls) {
+    const metaPolls = polls.filter((p) => present.has(p.id) || missingPolls.some((m) => m.id === p.id));
+    for (const p of metaPolls) {
       if (!p.scope && !p.poll_kind && !p.results_presentation) continue;
       const { error: metaErr } = await sb
         .from("polls")
@@ -746,7 +764,7 @@ async function provisionCorePolls(
         logError("polls.core_provision_metadata", metaErr, { pollId: p.id });
       }
     }
-    logInfo("polls.core_provisioned", "Inserted missing core polls", {
+    logInfo("polls.core_provisioned", "Inserted missing core poll rows", {
       polls: missingPolls.length,
       questions: missingQuestions.length,
       options: missingOptions.length,

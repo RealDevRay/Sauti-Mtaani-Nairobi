@@ -24,12 +24,5 @@ export default async function NationalResultsPage() {
     );
   }
 
-  return (
-    <div className="space-y-4">
-      <Link href="/women-representatives" className="text-xs font-semibold uppercase tracking-wider text-muted-stone">
-        ← Women Representatives 2026
-      </Link>
-      <LiveNationalResultsView poll={poll} initialAggregate={initial} />
-    </div>
-  );
+  return <LiveNationalResultsView poll={poll} initialAggregate={initial} />;
 }

@@ -333,11 +333,16 @@ export function PollForm({
                   {rep.displayName}
                 </p>
                 <p className="text-sm text-text-secondary">{rep.county}</p>
+                <p className="mt-2 text-xs text-text-secondary">
+                  {lang === "sw"
+                    ? "Ushahidi ulioandikwa ni ukurasa wa kusoma tu — hakuna fomu ya kujaza hapo. Piga kura hapa chini."
+                    : "The evidence profile is read-only research with sources — not a form. Cast your rating below."}
+                </p>
                 <Link
                   href={`/women-representatives/${rep.slug}#evidence`}
                   className="mt-1 inline-block text-xs font-semibold underline"
                 >
-                  {lang === "sw" ? "Angalia ushahidi uliodokumentishwa" : "View documented evidence profile"}
+                  {lang === "sw" ? "Fungua wasifu wa ushahidi" : "Open read-only evidence dossier"}
                 </Link>
               </div>
             </div>

@@ -24,6 +24,14 @@ export default function NationalEvidenceHubPage() {
         Documented achievements are compiled from publicly available sources. Public documentation varies across
         counties, and missing evidence should not be interpreted as absence of work.
       </p>
+      <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-950 dark:border-sky-900/40 dark:bg-sky-950/30 dark:text-sky-100">
+        This hub is <strong>read-only</strong> — there are no boxes or questions to fill in. To rate your Woman
+        Representative, use the{" "}
+        <Link href="/women-representatives/poll" className="font-semibold underline">
+          performance poll
+        </Link>
+        .
+      </p>
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
         Research ingestion is in progress on this branch. Unverified leads are withheld from publication. Open a
         county profile to see published records when available.

@@ -10,6 +10,7 @@ import { WardCombobox } from "@/components/WardCombobox";
 import { CountyCombobox } from "@/components/CountyCombobox";
 import { NAIROBI_COUNTY_CODE } from "@/lib/national-constants";
 import { Spinner } from "@/components/Spinner";
+import { PageContextNav } from "@/components/PageContextNav";
 
 export default function RegisterPage() {
   return (
@@ -84,6 +85,14 @@ function RegisterForm() {
 
   return (
     <form onSubmit={submit} className="card space-y-5">
+      <PageContextNav
+        backFallback={`/consent?next=${encodeURIComponent(next)}`}
+        extra={
+          nationalScope
+            ? [{ href: "/women-representatives/poll", labelEn: "Women Reps poll", labelSw: "Kura ya wanawake" }]
+            : undefined
+        }
+      />
       <LanguageToggle />
       <p className="text-xs font-bold uppercase tracking-wider text-muted-stone" aria-label={lang === "sw" ? "Hatua ya 2 kati ya 2" : "Step 2 of 2"}>
         {lang === "sw" ? "Hatua ya 2 kati ya 2 — Usajili" : "Step 2 of 2 — Register"}

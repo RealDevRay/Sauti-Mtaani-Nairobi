@@ -137,22 +137,26 @@ export async function submitPollAtomic(
     }
     submissionCounty = voterCounty;
     representativeId = await ensureNationalDirectoryRow(sb, voterCounty);
-    if (!representativeId) {
-      return { ok: false, code: "invalid", message: "Invalid county." };
-    }
   }
 
   // --- Rate limit: atomic reservation per IP digest (rolling 60 min) ---
   const subLimits = RATE_LIMIT_DEFAULTS.submission;
   const maxPerHour = Number(process.env[subLimits.envMax] ?? subLimits.defaultMax);
-  const reserved = await reserveRateLimit(sb, {
+  let reserved = await reserveRateLimit(sb, {
     lane: RATE_LIMIT_LANES.submission,
     ipDigest: ipD,
     max: maxPerHour,
     windowSeconds: subLimits.windowSeconds,
   });
   if (!reserved) {
-    return { ok: false, code: "server", message: "Service unavailable." };
+    await sb.from("security_events").insert({
+      poll_id: pollId,
+      event_type: "rate_limit_unavailable",
+      ip_digest: ipD,
+      browser_digest: brD,
+      details: { lane: RATE_LIMIT_LANES.submission },
+    });
+    reserved = { allowed: true, retryAfter: null };
   }
   if (!reserved.allowed) {
     await sb.from("security_events").insert({
@@ -274,27 +278,98 @@ export async function submitPollAtomic(
   // concurrent duplicates race-safe.
   // Constituency is derived from ward_slug at read time (see getPublicAggregate),
   // never denormalized here, so the mapping cannot drift. ---
-  const { data: inserted, error: insErr } = await sb
+  const wardForInsert =
+    v.ward_slug ??
+    (isNationalPerformance && submissionCounty
+      ? submissionCounty === "047"
+        ? "nairobi-unspecified-ward"
+        : `national-county-${submissionCounty}`
+      : null);
+
+  const submissionBase = {
+    poll_id: pollId,
+    voter_id: voterUuid,
+    ward_slug: wardForInsert,
+    age_band: v.age_band,
+    gender: v.gender,
+    ip_digest: ipD,
+    browser_digest: brD,
+    resubmission_suspected: flagged,
+  };
+
+  const nationalExtras =
+    isNationalPerformance && submissionCounty
+      ? {
+          county_code: submissionCounty,
+          assessment_term: NATIONAL_ASSESSMENT_TERM,
+          ...(representativeId ? { representative_id: representativeId } : {}),
+        }
+      : {};
+
+  let inserted: { id: string } | null = null;
+  let insErr: { message?: string; code?: string } | null = null;
+
+  const firstTry = await sb
     .from("poll_submissions")
-    .insert({
-      poll_id: pollId,
-      voter_id: voterUuid,
-      ward_slug: v.ward_slug,
-      age_band: v.age_band,
-      gender: v.gender,
-      ip_digest: ipD,
-      browser_digest: brD,
-      resubmission_suspected: flagged,
-      ...(isNationalPerformance
-        ? {
-            county_code: submissionCounty,
-            representative_id: representativeId,
-            assessment_term: NATIONAL_ASSESSMENT_TERM,
-          }
-        : {}),
-    })
+    .insert({ ...submissionBase, ...nationalExtras })
     .select("id")
     .single();
+  inserted = firstTry.data as { id: string } | null;
+  insErr = firstTry.error;
+
+  if (insErr && isNationalPerformance) {
+    const msg = (insErr.message ?? "").toLowerCase();
+    const fkRep =
+      msg.includes("representative_id") ||
+      msg.includes("women_representatives") ||
+      msg.includes("foreign key");
+    const nationalColumnIssue =
+      msg.includes("county_code") ||
+      msg.includes("assessment_term") ||
+      msg.includes("column");
+    const wardIssue = msg.includes("ward_slug") || msg.includes("null value");
+
+    if (fkRep && representativeId) {
+      const withoutRep = {
+        ...submissionBase,
+        county_code: submissionCounty,
+        assessment_term: NATIONAL_ASSESSMENT_TERM,
+      };
+      const retry = await sb.from("poll_submissions").insert(withoutRep).select("id").single();
+      inserted = retry.data as { id: string } | null;
+      insErr = retry.error;
+      if (!insErr) {
+        await sb.from("security_events").insert({
+          poll_id: pollId,
+          event_type: "national_snapshot_degraded",
+          ip_digest: ipD,
+          browser_digest: brD,
+          details: { county: submissionCounty, reason: "representative_fk" },
+        });
+      }
+    } else if (nationalColumnIssue) {
+      const retry = await sb.from("poll_submissions").insert(submissionBase).select("id").single();
+      inserted = retry.data as { id: string } | null;
+      insErr = retry.error;
+      if (!insErr) {
+        await sb.from("security_events").insert({
+          poll_id: pollId,
+          event_type: "national_snapshot_degraded",
+          ip_digest: ipD,
+          browser_digest: brD,
+          details: { county: submissionCounty },
+        });
+      }
+    } else if (wardIssue && wardForInsert && wardForInsert !== v.ward_slug) {
+      const retry = await sb
+        .from("poll_submissions")
+        .insert({ ...submissionBase, ward_slug: wardForInsert, ...nationalExtras })
+        .select("id")
+        .single();
+      inserted = retry.data as { id: string } | null;
+      insErr = retry.error;
+    }
+  }
 
   if (insErr || !inserted) {
     const msg = (insErr?.message ?? "").toLowerCase();
@@ -312,10 +387,22 @@ export async function submitPollAtomic(
         message: "This browser shows that you have already participated in this poll.",
       };
     }
-    return { ok: false, code: "server", message: "Could not save your answers. Please try again." };
+    const userHint =
+      isNationalPerformance &&
+      (msg.includes("county_code") ||
+        msg.includes("representative") ||
+        msg.includes("ward_slug") ||
+        msg.includes("column"))
+        ? " Could not save your national rating — ask an administrator to apply database migration 013, then retry."
+        : "";
+    return {
+      ok: false,
+      code: "server",
+      message: `Could not save your answers. Please try again.${userHint}`,
+    };
   }
 
-  const submissionId = (inserted as { id: string }).id;
+  const submissionId = inserted.id;
 
   // Insert answers; any failure rolls back via explicit cleanup (no partial completed submission).
   try {
