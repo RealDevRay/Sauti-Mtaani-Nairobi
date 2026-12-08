@@ -24,7 +24,10 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   // Return leg of the voting flow: back to the poll the resident started.
   const next = safeNextPath(searchParams.get("next"));
-  const nationalScope = searchParams.get("scope") === "national";
+  const nationalScope =
+    searchParams.get("scope") === "national" ||
+    next.includes("/women-representatives") ||
+    next.includes("women-representatives-performance");
   const [lang] = useLang();
   const [county, setCounty] = useState("");
   const [ward, setWard] = useState("");
@@ -97,6 +100,13 @@ function RegisterForm() {
 
       {/* Type-ahead combobox: 100+ wards grouped under 17 constituencies is painful
           to scroll in a native <select> on the phones most residents use. */}
+      {nationalScope && (
+        <p className="rounded-lg border border-border-subtle bg-surface-muted/50 px-3 py-2 text-xs leading-relaxed text-text-primary dark:border-white/10">
+          {lang === "sw"
+            ? "Chagua kaunti yako. Utataathmini Mwakilishi wa Wanawake wa kaunti hiyo pekee — si mgombea kutoka kaunti nyingine."
+            : "Select your county. You will rate your county’s Woman Representative only — not a candidate from another county."}
+        </p>
+      )}
       {nationalScope ? (
         <CountyCombobox
           value={county}
@@ -107,7 +117,7 @@ function RegisterForm() {
           invalid={Boolean(error?.includes("county") || error?.includes("kaunti"))}
         />
       ) : null}
-      {(!nationalScope || county === NAIROBI_COUNTY_CODE || county === "") && (
+      {(!nationalScope || county === NAIROBI_COUNTY_CODE) && (
         <WardCombobox
           value={ward}
           onChange={setWard}

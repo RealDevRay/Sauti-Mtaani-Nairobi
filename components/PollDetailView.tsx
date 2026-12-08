@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type Poll } from "@/lib/polls";
 import { pollDescription, pollTitle } from "@/lib/poll-lang";
 import { pollSlug } from "@/lib/poll-slug";
+import { NATIONAL_PERFORMANCE_POLL_ID } from "@/lib/national-constants";
 import { PollForm } from "@/components/PollForm";
 import { PollShareButton } from "@/components/PollShareButton";
 import { t } from "@/lib/i18n";
@@ -47,7 +48,9 @@ export function PollDetailView({
         const res = await fetch("/api/voter/status", { credentials: "same-origin" });
         const data = (await res.json()) as { phase?: string };
         const nextPath = `/polls/${slugRef}`;
-        const scopeQ = poll.scope === "national" ? "&scope=national" : "";
+        const needsNationalRegister =
+          poll.id === NATIONAL_PERFORMANCE_POLL_ID || poll.scope === "national" || poll.pollKind === "officeholder_performance";
+        const scopeQ = needsNationalRegister ? "&scope=national" : "";
         if (data.phase === "none") {
           router.replace(`/consent?next=${encodeURIComponent(nextPath)}`);
           return;
@@ -61,7 +64,7 @@ export function PollDetailView({
       }
       setChecking(false);
     })();
-  }, [slugRef, router, hasReceipt, poll.scope]);
+  }, [slugRef, router, hasReceipt, poll.scope, poll.pollKind, poll.id]);
 
   if (checking) {
     return (
