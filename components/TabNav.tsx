@@ -15,6 +15,7 @@ export interface TabItem {
   /** Optional accessible label when tab is icon-only */
   ariaLabel?: string;
   ariaLabelSw?: string;
+  desktopOnly?: boolean;
   /** Optional count badge, e.g. pending review items. */
   badge?: number;
 }
@@ -65,8 +66,10 @@ export function TabNav({
             onClick={onNavigate}
             aria-current={active ? (item.href === pathname ? "page" : "location") : undefined}
             aria-label={accessibleName}
+            title={item.icon && !displayLabel ? accessibleName : undefined}
             className={[
-              "inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold leading-snug transition-colors",
+              "min-h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold leading-snug transition-colors",
+              item.desktopOnly ? "hidden min-w-11 justify-center md:inline-flex" : "inline-flex min-w-0",
               primary ? "border border-white/15 md:border-transparent" : "justify-center",
               active
                 ? primary

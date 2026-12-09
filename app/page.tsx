@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { ResidentAssist } from "@/components/ResidentAssist";
 import { OfficeHelp } from "@/components/OfficeHelp";
-import { FeaturedPolls } from "@/components/FeaturedPolls";
+import { PollTicker } from "@/components/PollTicker";
 
 const STEP_KEYS = ["home.step1", "home.step2", "home.step3", "home.step4"] as const;
 
@@ -12,6 +12,7 @@ export default function Home() {
   const [lang] = useLang();
   return (
     <div className="space-y-6">
+      <PollTicker />
       <section className="border-b border-border-subtle pb-6 dark:border-white/10">
         <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
           {t(lang, "home.heroOverline")}
@@ -46,8 +47,6 @@ export default function Home() {
           </Link>
         </p>
       </section>
-
-      <FeaturedPolls />
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="card !p-4 sm:!p-5">

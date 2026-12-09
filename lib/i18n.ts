@@ -342,6 +342,10 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "home.takePart": { en: "Rate your Woman Representative", sw: "Tathmini Mwakilishi wako wa Wanawake" },
   "home.seeResults": { en: "National rankings", sw: "Nafasi za kitaifa" },
   "home.featuredPolls": { en: "Featured polls", sw: "Kura zilizoteuliwa" },
+  "home.tickerPrevious": { en: "Previous featured poll", sw: "Kura iliyotangulia" },
+  "home.tickerNext": { en: "Next featured poll", sw: "Kura inayofuata" },
+  "home.tickerPause": { en: "Pause featured polls", sw: "Sitisha mzunguko wa kura" },
+  "home.tickerPlay": { en: "Play featured polls", sw: "Anzisha mzunguko wa kura" },
   "home.howItWorks": { en: "How it works", sw: "Jinsi inavyofanya kazi" },
   "home.step1": { en: "Read the short consent notice.", sw: "Soma taarifa fupi ya idhini." },
   "home.step2": {
