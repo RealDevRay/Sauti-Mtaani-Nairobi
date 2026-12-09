@@ -1,15 +1,18 @@
 "use client";
 
 import { useLang } from "@/lib/use-lang";
+import type { Lang } from "@/lib/i18n";
 import { NATIONAL_RATING_RUBRIC } from "@/lib/national-rating-rubric";
 
 /**
  * Visible rating guide on the national ballot so residents know what Excellent / Good / etc. mean.
  */
-export function NationalPerformanceRubric({ defaultOpen = true }: { defaultOpen?: boolean }) {
-  const [lang] = useLang();
-  const l = lang === "sw" ? "sw" : "en";
-  const block = NATIONAL_RATING_RUBRIC[l];
+export function NationalPerformanceRubric({ defaultOpen = true, initialLang }: {
+  defaultOpen?: boolean;
+  initialLang?: Lang;
+}) {
+  const [lang] = useLang(initialLang);
+  const block = NATIONAL_RATING_RUBRIC[lang];
 
   return (
     <details

@@ -20,24 +20,21 @@ function getSnapshot(): Lang {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (isLang(raw)) return raw;
-    const fromCookie = readLangCookieFromDocument();
-    if (fromCookie) return fromCookie;
-    return DEFAULT_LANG;
+  } catch {
+    // Some browsers block local storage while still allowing cookies.
+  }
+  try {
+    return readLangCookieFromDocument() ?? DEFAULT_LANG;
   } catch {
     return DEFAULT_LANG;
   }
-}
-
-/** Server render is always English, then hydrate to the resident's saved choice. */
-function getServerSnapshot(): Lang {
-  return DEFAULT_LANG;
 }
 
 export function setLang(lang: Lang) {
   try {
     window.localStorage.setItem(STORAGE_KEY, lang);
   } catch {
-    // Private-mode storage failure: keep the in-memory default.
+    // The language cookie also stores this preference.
   }
   writeLangCookie(lang);
   listeners.forEach((cb) => cb());
@@ -48,7 +45,7 @@ export function setLang(lang: Lang) {
  * entry and a listener set, so a toggle anywhere on the page updates every
  * component immediately (no reload, no context provider needed).
  */
-export function useLang(): [Lang, (lang: Lang) => void] {
-  const lang = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+export function useLang(initialLang: Lang = DEFAULT_LANG): [Lang, (lang: Lang) => void] {
+  const lang = useSyncExternalStore(subscribe, getSnapshot, () => initialLang);
   return [lang, setLang];
 }

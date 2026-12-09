@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getPoll } from "@/lib/polls";
 import { NATIONAL_PERFORMANCE_POLL_ID, NATIONAL_RESULTS_PATH } from "@/lib/national-constants";
 import { buildNationalAggregate } from "@/lib/national-aggregates";
 import { LiveNationalResultsView } from "@/components/LiveNationalResultsView";
+import { LANG_COOKIE, resolveLang } from "@/lib/lang-cookie";
 import {
   leaderboardShareLines,
   NATIONAL_PERFORMANCE_POLL_TITLE,
@@ -51,6 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NationalResultsPage() {
+  const initialLang = resolveLang(cookies().get(LANG_COOKIE)?.value);
   const poll = await getPoll(NATIONAL_PERFORMANCE_POLL_ID);
   let initial = null;
   try {
@@ -70,5 +73,5 @@ export default async function NationalResultsPage() {
     );
   }
 
-  return <LiveNationalResultsView poll={poll} initialAggregate={initial} />;
+  return <LiveNationalResultsView poll={poll} initialAggregate={initial} initialLang={initialLang} />;
 }

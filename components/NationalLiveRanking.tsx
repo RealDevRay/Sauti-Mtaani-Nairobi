@@ -1,28 +1,29 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { useLang } from "@/lib/use-lang";
 import type { Poll } from "@/lib/polls";
+import { pollTitle } from "@/lib/poll-lang";
 import type { NationalAggregatePayload, NationalCountyPublicRow } from "@/lib/national-aggregates";
 import { formatApprovalPct, orderRankedCounties } from "@/lib/national-approval";
 import { RankingStats } from "@/components/rankings/RankingStats";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
-import { t } from "@/lib/i18n";
+import { t, type Lang } from "@/lib/i18n";
 import { formatCountyWithCode } from "@/lib/county-display";
 
 function NationalRankingCard({
   row,
   rankLabel,
-  voteLabel,
+  lang,
 }: {
   row: NationalCountyPublicRow;
   rankLabel: string;
-  voteLabel: (n: number) => string;
+  lang: Lang;
 }) {
   const hasScore = row.substantive > 0 && row.positiveApprovalPct != null;
   const displayPct = hasScore ? formatApprovalPct(row.positiveApprovalPct) : "—";
   const barPct = hasScore ? row.positiveApprovalPct! : 0;
+  const approvalLabel = t(lang, "national.rankings.approval");
 
   return (
     <article className="flex gap-3 rounded-lg border border-border-subtle bg-civic-white p-3 dark:border-white/10 dark:bg-white/5 sm:p-3.5">
@@ -42,7 +43,7 @@ function NationalRankingCard({
         <div
           className="mt-2 h-1.5 overflow-hidden rounded-sm bg-surface-muted dark:bg-white/10"
           role="img"
-          aria-label={`${row.representativeName}, ${row.countyCode} ${row.countyName}: positive approval ${displayPct}`}
+          aria-label={`${row.representativeName}, ${row.countyCode} ${row.countyName}, ${approvalLabel} ${displayPct}`}
         >
           <div
             className="h-full rounded-sm bg-nairobi-deep transition-[width] dark:bg-warm-sand/90"
@@ -51,14 +52,17 @@ function NationalRankingCard({
         </div>
         <p className="mt-1.5 text-xs text-text-secondary">
           {row.substantive > 0
-            ? `${row.substantive} ${voteLabel(row.substantive)}`
-            : "Awaiting responses"}
+            ? t(lang, "national.rankings.positiveCount", {
+                positive: row.excellent + row.good,
+                total: row.substantive,
+              })
+            : t(lang, "national.rankings.awaitingResponses")}
         </p>
         <Link
           href={`/women-representatives/${row.countySlug}`}
           className="mt-1 inline-block text-xs font-semibold underline text-nairobi-deep dark:text-warm-sand"
         >
-          County profile
+          {t(lang, "national.rankings.countyProfile")}
         </Link>
       </div>
       <div className="shrink-0 text-right">
@@ -66,7 +70,7 @@ function NationalRankingCard({
           {displayPct}
         </p>
         {row.published ? (
-          <p className="mt-1 text-[10px] uppercase tracking-wide text-text-secondary">Positive approval</p>
+          <p className="mt-1 max-w-28 text-[10px] uppercase tracking-wide text-text-secondary">{approvalLabel}</p>
         ) : null}
       </div>
     </article>
@@ -76,19 +80,17 @@ function NationalRankingCard({
 export function NationalLiveRanking({
   poll,
   aggregate,
+  lang,
   live = false,
   updatedAt = null,
 }: {
   poll: Poll;
   aggregate: NationalAggregatePayload;
+  lang: Lang;
   live?: boolean;
   updatedAt?: number | null;
 }) {
-  const [lang] = useLang();
   const [query, setQuery] = useState("");
-
-  const voteLabel = (n: number) =>
-    n === 1 ? (lang === "sw" ? "jibu" : "rating") : lang === "sw" ? "majibu" : "ratings";
 
   const { orderedRows, rankCounts } = useMemo(() => {
     const eligible = orderRankedCounties(aggregate.rows.filter((r) => r.published));
@@ -119,20 +121,20 @@ export function NationalLiveRanking({
       : null;
 
   return (
-    <div className="space-y-4">
+    <div lang={lang} className="space-y-4">
       <header className="space-y-2 border-b border-border-subtle pb-4 dark:border-white/10">
         <p className="text-xs font-bold uppercase tracking-wider text-civic-orange">{t(lang, "womenReps.sectionLabel")}</p>
         <h1 className="font-serif text-2xl font-bold leading-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
-          {poll.title}
+          {pollTitle(poll, lang)}
         </h1>
         <p className="text-sm text-text-secondary">
           {aggregate.acceptedCount.toLocaleString()}{" "}
           {lang === "sw" ? "kura zilizokubaliwa" : "accepted votes"} · {aggregate.assessmentTerm} ·{" "}
-          {lang === "sw" ? "Kaunti 47" : "All 47 counties"}
+          {lang === "sw" ? "Kaunti zote 47" : "All 47 counties"}
           {live ? (
             <span className="ml-2 inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-              Live
+              {t(lang, "national.rankings.live")}
             </span>
           ) : null}
         </p>
@@ -145,12 +147,21 @@ export function NationalLiveRanking({
           type="search"
           className="input w-full sm:max-w-md"
           placeholder={t(lang, "national.rankings.search")}
+          aria-label={t(lang, "national.rankings.search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <NationalRankingPosterDownload />
       </div>
-      <p className="text-xs text-text-secondary">{t(lang, "national.rankings.order")}</p>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+        <p className="text-text-secondary">{t(lang, "national.rankings.order")}</p>
+        <Link
+          href="/women-representatives/about#ranking-methodology"
+          className="font-semibold text-nairobi-deep underline dark:text-warm-sand"
+        >
+          {t(lang, "national.rankings.methodologyLink")}
+        </Link>
+      </div>
       <ol className="grid list-none gap-3 sm:grid-cols-2">
         {rows.map((row) => {
           let rankLabel = "";
@@ -161,7 +172,7 @@ export function NationalLiveRanking({
           }
           return (
             <li key={row.countyCode}>
-              <NationalRankingCard row={row} rankLabel={rankLabel} voteLabel={voteLabel} />
+              <NationalRankingCard row={row} rankLabel={rankLabel} lang={lang} />
             </li>
           );
         })}
@@ -174,13 +185,6 @@ export function NationalLiveRanking({
         wardCount={aggregate.eligiblePublishedCounties}
         lastUpdatedLabel={lastUpdatedLabel}
       />
-      <p className="text-xs text-text-secondary">
-        {t(lang, "national.rankings.formula")}{" "}
-        <Link href="/women-representatives/about" className="underline">
-          {t(lang, "national.rankings.howItWorks")}
-        </Link>
-        .
-      </p>
     </div>
   );
 }

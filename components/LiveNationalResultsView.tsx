@@ -3,16 +3,21 @@ import { useCallback, useEffect, useState } from "react";
 import type { Poll } from "@/lib/polls";
 import type { NationalAggregatePayload } from "@/lib/national-aggregates";
 import { NationalLiveRanking } from "@/components/NationalLiveRanking";
+import { t, type Lang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 const REFRESH_MS = 30000;
 
 export function LiveNationalResultsView({
   poll,
   initialAggregate,
+  initialLang,
 }: {
   poll: Poll;
   initialAggregate: NationalAggregatePayload | null;
+  initialLang: Lang;
 }) {
+  const [lang] = useLang(initialLang);
   const [aggregate, setAggregate] = useState<NationalAggregatePayload | null>(initialAggregate);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [refreshFailed, setRefreshFailed] = useState(false);
@@ -54,30 +59,30 @@ export function LiveNationalResultsView({
 
   if (!aggregate) {
     return (
-      <div className="card text-sm">
-        National results are temporarily unavailable.
+      <div lang={lang} className="card text-sm">
+        {t(lang, "national.rankings.temporarilyUnavailable")}
         <button type="button" className="btn-secondary mt-3" onClick={() => void refresh({ manual: true })}>
-          Retry
+          {t(lang, "national.rankings.retry")}
         </button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div lang={lang} className="space-y-3">
       {refreshFailed ? (
         <p className="text-xs text-text-secondary">
-          Auto-refresh failed — showing the latest loaded figures.{" "}
+          {t(lang, "national.rankings.refreshFailed")}{" "}
           <button
             type="button"
             className="font-semibold underline"
             onClick={() => void refresh({ manual: true })}
           >
-            Retry
+            {t(lang, "national.rankings.retry")}
           </button>
         </p>
       ) : null}
-      <NationalLiveRanking poll={poll} aggregate={aggregate} live updatedAt={updatedAt} />
+      <NationalLiveRanking poll={poll} aggregate={aggregate} lang={lang} live updatedAt={updatedAt} />
     </div>
   );
 }

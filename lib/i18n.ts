@@ -158,15 +158,89 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     sw: "Tafuta mwakilishi au kaunti",
   },
   "national.rankings.tiedRank": { en: "Tied #{rank}", sw: "Sare #{rank}" },
+  "national.rankings.approval": { en: "Positive approval", sw: "Asilimia ya kukubalika" },
+  "national.rankings.countyProfile": { en: "County profile", sw: "Wasifu wa kaunti" },
+  "national.rankings.live": { en: "Live", sw: "Moja kwa moja" },
   "national.rankings.order": {
-    en: "Ranked by positive approval. Counties tied on approval share a rank, with more ratings listed first.",
-    sw: "Nafasi hupangwa kwa asilimia ya idhini chanya. Kaunti zenye asilimia sawa hushiriki nafasi, huku ile yenye tathmini nyingi zaidi ikionyeshwa kwanza.",
+    en: "Ranked by the percentage of ratings marked Excellent or Good. Counties with the same approval share a rank, with more ratings listed first.",
+    sw: "Nafasi hupangwa kwa asilimia ya tathmini za Nzuri sana au Nzuri. Kaunti zenye asilimia sawa hupata nafasi moja, na kaunti yenye tathmini nyingi zaidi huonyeshwa kwanza.",
   },
+  "national.rankings.positiveCount": {
+    en: "{positive} of {total} rated Excellent or Good",
+    sw: "{positive} kati ya {total} walichagua Nzuri sana au Nzuri",
+  },
+  "national.rankings.awaitingResponses": { en: "Awaiting responses", sw: "Tunasubiri majibu" },
   "national.rankings.formula": {
-    en: "Positive approval = (Excellent + Good) ÷ substantive ratings. “Insufficient information” responses are excluded from the denominator.",
-    sw: "Idhini chanya = (Bora Sana + Nzuri) ÷ tathmini zenye maana. Majibu ya “Habari za kutosha” hayamo kwenye mgawanyo.",
+    en: "Positive approval (%) = (Excellent + Good) ÷ (Excellent + Good + Fair + Poor + Very poor) × 100",
+    sw: "Asilimia ya kukubalika = (Nzuri sana + Nzuri) ÷ (Nzuri sana + Nzuri + Wastani + Mbaya + Mbaya sana) × 100",
   },
-  "national.rankings.howItWorks": { en: "how it works", sw: "jinsi inavyofanya kazi" },
+  "national.rankings.methodologyLink": { en: "Ranking methodology", sw: "Mbinu ya kupanga nafasi" },
+  "national.rankings.temporarilyUnavailable": {
+    en: "National results are temporarily unavailable.",
+    sw: "Matokeo ya kitaifa hayapatikani kwa sasa.",
+  },
+  "national.rankings.refreshFailed": {
+    en: "Could not refresh the rankings. Showing the last results loaded.",
+    sw: "Matokeo mapya hayakupatikana. Matokeo yaliyopakiwa mara ya mwisho ndiyo yanayoonyeshwa.",
+  },
+  "national.rankings.retry": { en: "Retry", sw: "Jaribu tena" },
+
+  "national.methodology.title": { en: "How this poll works", sw: "Jinsi kura hii inavyofanya kazi" },
+  "national.methodology.intro": {
+    en: "Give one overall rating for your county’s Woman Representative based on her work in Parliament and in your county during 2022–2026.",
+    sw: "Toa tathmini moja ya jumla ya utendaji wa Mwakilishi wa Wanawake wa kaunti yako Bungeni na katika kaunti yako kati ya 2022 na 2026.",
+  },
+  "national.methodology.tallies": {
+    en: "The results combine demo ratings added at launch with ratings from residents. Each rating is counted in the county recorded when it was submitted.",
+    sw: "Matokeo yanajumuisha tathmini za majaribio zilizowekwa wakati wa uzinduzi pamoja na tathmini za wakazi. Kila tathmini huhesabiwa katika kaunti iliyorekodiwa ilipowasilishwa.",
+  },
+  "national.methodology.ratingGroups": {
+    en: "Excellent and Good are positive ratings. Fair is neutral. Poor and Very poor are negative. All five count toward the total used for approval. “Insufficient information” counts toward participation only.",
+    sw: "Nzuri sana na Nzuri ni tathmini chanya. Wastani ni tathmini ya kati. Mbaya na Mbaya sana ni tathmini hasi. Chaguo hizo tano hujumuishwa katika jumla inayotumika kukokotoa asilimia ya kukubalika. “Taarifa haitoshi” huhesabiwa katika idadi ya walioshiriki pekee.",
+  },
+  "national.methodology.example": {
+    en: "For example, 2 positive ratings out of 3 give 66.7% approval. That ranks above 5 positive ratings out of 9, which give 55.6% approval.",
+    sw: "Kwa mfano, tathmini chanya 2 kati ya 3 hutoa asilimia 66.7 ya kukubalika. Asilimia hiyo iko juu ya asilimia 55.6 inayotokana na tathmini chanya 5 kati ya 9.",
+  },
+  "national.methodology.threshold": {
+    en: "The minimum number of substantive ratings a county needs to receive a rank is {threshold}.",
+    sw: "Idadi ya chini ya tathmini zinazotumika kuipa kaunti nafasi ni {threshold}.",
+  },
+  "national.methodology.scopeTitle": { en: "What you are asked to judge", sw: "Unachotathmini" },
+  "national.methodology.scopeIntro": {
+    en: "Give one rating for the period as a whole, taking into account the following areas of work.",
+    sw: "Toa tathmini moja kwa kipindi hicho chote kwa kuzingatia maeneo yafuatayo ya kazi.",
+  },
+  "national.methodology.parliament": {
+    en: "Legislation, oversight, and representation in the National Assembly",
+    sw: "Utungaji wa sheria, uangalizi na uwakilishi katika Bunge la Kitaifa",
+  },
+  "national.methodology.projects": {
+    en: "NGAAF-related programmes, devolution of funds, and county projects you know about",
+    sw: "Mipango inayohusiana na NGAAF, ugatuzi wa fedha na miradi ya kaunti unayoifahamu",
+  },
+  "national.methodology.impact": {
+    en: "Visible impact for women, youth, and vulnerable groups in your community",
+    sw: "Athari zinazoonekana kwa wanawake, vijana na makundi yaliyo katika mazingira magumu katika jamii yako",
+  },
+  "national.methodology.sourcesTitle": { en: "Other information on this site", sw: "Taarifa nyingine kwenye tovuti hii" },
+  "national.methodology.profiles": {
+    en: "County profiles provide names, photos, and links to parliamentary profiles for reference.",
+    sw: "Wasifu wa kaunti una majina, picha na viungo vya wasifu wa Bunge kwa marejeleo.",
+  },
+  "national.methodology.aiHelp": {
+    en: "Ask Sauti Mtaani can explain the rating options and poll rules. Each rating reflects the participant’s own judgment.",
+    sw: "Uliza Sauti Mtaani inaweza kueleza chaguo za tathmini na kanuni za kura. Kila tathmini huonyesha maoni ya mshiriki mwenyewe.",
+  },
+  "national.methodology.otherPolls": {
+    en: "Nairobi ward polls and the 2027 preference survey each publish their own results.",
+    sw: "Kura za kata za Nairobi na utafiti wa mapendeleo wa 2027 huchapisha matokeo yao kando.",
+  },
+  "national.methodology.limitsTitle": { en: "Limitations", sw: "Mipaka ya matokeo" },
+  "national.methodology.limits": {
+    en: "Participants choose to take part online. Their views may differ from those of voters across Kenya. Each registered participant may submit one rating for this poll. Participation has no effect on bursaries, NGAAF programmes, or government services.",
+    sw: "Washiriki hujiunga kwa hiari mtandaoni. Maoni yao yanaweza kutofautiana na maoni ya wapiga kura kote Kenya. Kila mshiriki aliyejisajili anaweza kutoa tathmini moja katika kura hii. Kushiriki hakuathiri ufadhili wa masomo, mipango ya NGAAF au huduma za serikali.",
+  },
 
   // --- ward combobox ---
   "ward.label": { en: "Ward", sw: "Kata" },
