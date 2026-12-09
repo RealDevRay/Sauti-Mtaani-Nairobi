@@ -76,10 +76,11 @@ export async function fetchNationalRatingCounts(
       else if (key === "very_poor") bucket.very_poor += n;
       else if (key === "insufficient") bucket.insufficient += n;
     }
-  } catch {
-    // Unconfigured or RPC not migrated — return empty skeleton for all 47 counties.
+    return byCounty;
+  } catch (err) {
+    console.error("[national-aggregates] fetchNationalRatingCounts failed:", err);
+    throw err;
   }
-  return byCounty;
 }
 
 export async function buildNationalAggregate(

@@ -357,18 +357,18 @@ export async function submitPollAtomic(
         });
       }
     } else if (nationalColumnIssue) {
-      const retry = await sb.from("poll_submissions").insert(submissionBase).select("id").single();
-      inserted = retry.data as { id: string } | null;
-      insErr = retry.error;
-      if (!insErr) {
-        await sb.from("security_events").insert({
-          poll_id: pollId,
-          event_type: "national_snapshot_degraded",
-          ip_digest: ipD,
-          browser_digest: brD,
-          details: { county: submissionCounty },
-        });
-      }
+      await sb.from("security_events").insert({
+        poll_id: pollId,
+        event_type: "national_snapshot_degraded",
+        ip_digest: ipD,
+        browser_digest: brD,
+        details: { county: submissionCounty, reason: "national_columns_missing" },
+      });
+      return {
+        ok: false,
+        code: "server",
+        message: "National poll requires database migration 013. Please contact an administrator.",
+      };
     } else if (wardIssue && wardForInsert && wardForInsert !== v.ward_slug) {
       const retry = await sb
         .from("poll_submissions")

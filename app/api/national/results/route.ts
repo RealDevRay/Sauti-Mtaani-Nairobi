@@ -56,7 +56,8 @@ export async function GET(req: Request) {
   try {
     const aggregate = await buildNationalAggregate(pollId);
     return NextResponse.json({ ok: true, aggregate });
-  } catch {
+  } catch (err) {
+    console.error("[api/national/results] buildNationalAggregate failed:", err);
     return NextResponse.json({ ok: false, message: "Could not load national results." }, { status: 503 });
   }
 }
