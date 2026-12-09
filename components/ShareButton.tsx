@@ -3,12 +3,11 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { NationalAggregatePayload } from "@/lib/national-aggregates";
-import { shareOrDownloadNationalPoster } from "@/lib/download-national-poster";
+import { downloadNationalPoster } from "@/lib/download-national-poster";
 import { NationalPosterDownloadButton } from "@/components/NationalPosterDownloadButton";
 import {
   nationalBallotShareText,
   nationalBallotUrl,
-  nationalRankingsSharePageUrl,
   nationalRankingsShareText,
   nationalRankingsUrl,
   nationalShareFocus,
@@ -35,6 +34,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
   const rootRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [posterBusy, setPosterBusy] = useState(false);
   const [posterError, setPosterError] = useState<string | null>(null);
   const [aggregate, setAggregate] = useState<NationalAggregatePayload | null>(null);
@@ -43,7 +43,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
   const inverted = variant === "inverted";
 
   useEffect(() => {
-    if (focus === "page") return;
+    if (!open || focus === "page") return;
     let cancelled = false;
     void fetch("/api/national/results", { cache: "no-store" })
       .then((r) => r.json())
@@ -54,7 +54,7 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
     return () => {
       cancelled = true;
     };
-  }, [focus]);
+  }, [open, focus]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,15 +74,8 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
 
   const pageUrl = typeof window !== "undefined" ? window.location.href : nationalRankingsUrl();
 
-  const rankingsUrlBase =
-    typeof window !== "undefined" ? nationalRankingsUrl(window.location.origin) : nationalRankingsUrl();
   const rankingsUrl =
-    focus === "rankings" && aggregate?.updatedAt
-      ? nationalRankingsSharePageUrl(
-          typeof window !== "undefined" ? window.location.origin : undefined,
-          aggregate.updatedAt
-        )
-      : rankingsUrlBase;
+    typeof window !== "undefined" ? nationalRankingsUrl(window.location.origin) : nationalRankingsUrl();
   const ballotUrl =
     typeof window !== "undefined" ? nationalBallotUrl(window.location.origin) : nationalBallotUrl();
 
@@ -92,8 +85,8 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
     focus === "ballot" ? ballotUrl : focus === "rankings" ? rankingsUrl : pageUrl;
 
   const primaryText =
-    focus === "rankings" && aggregate
-      ? nationalRankingsShareText(aggregate.rows, aggregate.acceptedCount, lang)
+    focus === "rankings"
+      ? nationalRankingsShareText(aggregate?.rows ?? [], aggregate?.acceptedCount ?? 0, lang)
       : focus === "ballot"
         ? nationalBallotShareText(lang)
         : defaultText;
@@ -101,10 +94,11 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
   const copyLink = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(primaryUrl);
+      setCopyFailed(false);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* clipboard unavailable */
+      setCopyFailed(true);
     }
   }, [primaryUrl]);
 
@@ -123,8 +117,8 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
         });
         setOpen(false);
         return;
-      } catch {
-        /* dismissed */
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }
     openWhatsApp();
@@ -133,14 +127,14 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
   const onPoster = useCallback(async () => {
     setPosterError(null);
     setPosterBusy(true);
-    const result = await shareOrDownloadNationalPoster(primaryText);
+    const result = await downloadNationalPoster(lang);
     setPosterBusy(false);
     if (result.ok) {
       setOpen(false);
     } else {
       setPosterError(result.message);
     }
-  }, [primaryText]);
+  }, [lang]);
 
   const menuItem =
     "flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm font-medium text-nairobi-deep hover:bg-black/5 dark:text-warm-sand dark:hover:bg-white/10";
@@ -149,7 +143,13 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
     <span ref={rootRef} className="relative inline-flex items-center">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) {
+            setAggregate(null);
+            setCopyFailed(false);
+          }
+          setOpen(!open);
+        }}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
@@ -176,6 +176,15 @@ export function ShareButton({ variant = "default" }: { variant?: "default" | "in
           <button type="button" role="menuitem" className={menuItem} onClick={() => void copyLink()}>
             {copied ? t(lang, "national.share.copied") : t(lang, "national.share.copyLink")}
           </button>
+          {copyFailed ? (
+            <input
+              readOnly
+              aria-label={t(lang, "national.share.copyLink")}
+              className="mx-2 my-1 w-[calc(100%-1rem)] rounded border border-border-subtle px-2 py-1 text-xs text-text-primary"
+              value={primaryUrl}
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          ) : null}
           <button type="button" role="menuitem" className={menuItem} onClick={openWhatsApp}>
             {focus === "ballot"
               ? t(lang, "national.share.whatsappBallot")

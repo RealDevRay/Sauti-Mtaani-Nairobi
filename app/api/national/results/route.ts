@@ -6,6 +6,9 @@ import { womenRepEntries } from "@/lib/women-reps-directory";
 import { getNationalRankingEligibilityThreshold } from "@/lib/national-threshold";
 import { computeCountyApproval } from "@/lib/national-approval";
 
+export const dynamic = "force-dynamic";
+const responseHeaders = { "Cache-Control": "no-store" };
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const pollId = url.searchParams.get("pollId") ?? NATIONAL_PERFORMANCE_POLL_ID;
@@ -50,14 +53,14 @@ export async function GET(req: Request) {
         updatedAt: new Date().toISOString(),
         rows,
       },
-    });
+    }, { headers: responseHeaders });
   }
 
   try {
     const aggregate = await buildNationalAggregate(pollId);
-    return NextResponse.json({ ok: true, aggregate });
+    return NextResponse.json({ ok: true, aggregate }, { headers: responseHeaders });
   } catch (err) {
     console.error("[api/national/results] buildNationalAggregate failed:", err);
-    return NextResponse.json({ ok: false, message: "Could not load national results." }, { status: 503 });
+    return NextResponse.json({ ok: false, message: "Could not load national results." }, { status: 503, headers: responseHeaders });
   }
 }

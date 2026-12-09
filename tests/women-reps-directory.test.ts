@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertFortySevenCounties, isValidCountyCode, representativeIdForCounty } from "@/lib/county-codes";
-import { womenRepByCountyCode, womenRepBySlug, womenRepEntries } from "@/lib/women-reps-directory";
+import { womenRepByCountyCode, womenRepBySlug, womenRepEntries, womenRepParliamentUrl, womenRepProfilePath } from "@/lib/women-reps-directory";
 
 describe("women-reps directory", () => {
   it("has exactly 47 unique county codes", () => {
@@ -23,5 +23,15 @@ describe("women-reps directory", () => {
   it("validates county codes", () => {
     expect(isValidCountyCode("047")).toBe(true);
     expect(isValidCountyCode("048")).toBe(false);
+  });
+
+  it("provides a distinct official profile for every county route", () => {
+    const entries = womenRepEntries();
+    expect(new Set(entries.map(womenRepParliamentUrl)).size).toBe(47);
+    for (const entry of entries) {
+      expect(womenRepParliamentUrl(entry)).toMatch(/^https:\/\/www\.parliament\.go\.ke\/the-national-assembly\/hon-/);
+      expect(womenRepProfilePath(entry.slug)).toBe(`/women-representatives/${entry.slug}`);
+      expect(womenRepBySlug(entry.slug)).toBe(entry);
+    }
   });
 });

@@ -11,6 +11,11 @@ const pdfPackages = [
   "pdfkit",
 ];
 
+const rankingGraphicFiles = [
+  "./public/images/women-reps/*.webp",
+  "./node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-*-normal.woff",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -32,6 +37,11 @@ const nextConfig = {
         "./node_modules/pdfkit/js/standard-fonts/**/*",
         "./node_modules/pdfkit/js/data/**/*",
       ],
+      "/api/og/national-rankings": rankingGraphicFiles,
+      "/api/national/poster": rankingGraphicFiles,
+      "/women-representatives/results/poster": rankingGraphicFiles,
+      "/women-representatives/results/opengraph-image": rankingGraphicFiles,
+      "/polls/*/opengraph-image": rankingGraphicFiles,
     },
   },
   async headers() {

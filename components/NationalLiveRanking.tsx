@@ -10,6 +10,7 @@ import { RepresentativePortrait } from "@/components/rankings/RepresentativePort
 import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
 import { t, type Lang } from "@/lib/i18n";
 import { formatCountyWithCode } from "@/lib/county-display";
+import { womenRepProfilePath } from "@/lib/women-reps-directory";
 
 function NationalRankingCard({
   row,
@@ -59,7 +60,7 @@ function NationalRankingCard({
             : t(lang, "national.rankings.awaitingResponses")}
         </p>
         <Link
-          href={`/women-representatives/${row.countySlug}`}
+          href={womenRepProfilePath(row.countySlug)}
           className="mt-1 inline-block text-xs font-semibold underline text-nairobi-deep dark:text-warm-sand"
         >
           {t(lang, "national.rankings.countyProfile")}
@@ -117,6 +118,7 @@ export function NationalLiveRanking({
       ? new Intl.DateTimeFormat(lang === "sw" ? "sw-KE" : "en-KE", {
           dateStyle: "medium",
           timeStyle: "short",
+          timeZone: "Africa/Nairobi",
         }).format(new Date(updatedAt))
       : null;
 
@@ -139,9 +141,6 @@ export function NationalLiveRanking({
           ) : null}
         </p>
       </header>
-      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100">
-        {t(lang, "national.rankings.disclaimer")}
-      </p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <input
           type="search"
@@ -151,7 +150,7 @@ export function NationalLiveRanking({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <NationalRankingPosterDownload />
+        <NationalRankingPosterDownload lang={lang} />
       </div>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
         <p className="text-text-secondary">{t(lang, "national.rankings.order")}</p>

@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { isNationalPerformancePoll } from "@/lib/national-constants";
 import { buildNationalAggregate } from "@/lib/national-aggregates";
-import { leaderboardShareLines, nationalBallotOgImageUrl, SITE_ORIGIN } from "@/lib/national-share";
+import { leaderboardShareLines, nationalBallotOgImageUrl, nationalRankingsPreviewVersion, SITE_ORIGIN } from "@/lib/national-share";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
       let title = `${poll.title} — Vote now`;
       try {
         const national = await buildNationalAggregate(poll.id);
-        imageUrl = nationalBallotOgImageUrl(SITE_ORIGIN, national.updatedAt);
+        imageUrl = nationalBallotOgImageUrl(SITE_ORIGIN, await nationalRankingsPreviewVersion(national));
         const leaders = leaderboardShareLines(national.rows, 3);
         if (leaders.length > 0) {
           title = `Vote now · Live: ${leaders.join(" · ")}`;

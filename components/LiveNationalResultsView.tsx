@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Poll } from "@/lib/polls";
 import type { NationalAggregatePayload } from "@/lib/national-aggregates";
 import { NationalLiveRanking } from "@/components/NationalLiveRanking";
@@ -19,31 +19,35 @@ export function LiveNationalResultsView({
 }) {
   const [lang] = useLang(initialLang);
   const [aggregate, setAggregate] = useState<NationalAggregatePayload | null>(initialAggregate);
-  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const pending = useRef<AbortController | null>(null);
 
   const refresh = useCallback(async (opts?: { manual?: boolean }) => {
     if (!opts?.manual && typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
     try {
-      const res = await fetch("/api/national/results", { cache: "no-store" });
-      const data = (await res.json().catch(() => null)) as {
+      const res = await fetch("/api/national/results", { cache: "no-store", signal: controller.signal });
+      const data = (await res.json()) as {
         ok?: boolean;
         aggregate?: NationalAggregatePayload;
-      } | null;
-      if (data?.ok && data.aggregate) {
+      };
+      if (controller.signal.aborted) return;
+      if (res.ok && data?.ok && data.aggregate) {
         setAggregate(data.aggregate);
-        setUpdatedAt(Date.now());
         setRefreshFailed(false);
-      } else if (aggregate) {
+      } else {
         setRefreshFailed(true);
       }
     } catch {
-      if (aggregate) setRefreshFailed(true);
+      if (!controller.signal.aborted) setRefreshFailed(true);
+    } finally {
+      if (pending.current === controller) pending.current = null;
     }
-  }, [aggregate]);
+  }, []);
 
   useEffect(() => {
-    if (initialAggregate && updatedAt === null) setUpdatedAt(Date.now());
     void refresh();
     const id = setInterval(() => void refresh(), REFRESH_MS);
     const onVis = () => {
@@ -53,9 +57,9 @@ export function LiveNationalResultsView({
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
+      pending.current?.abort();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refresh]);
 
   if (!aggregate) {
     return (
@@ -68,6 +72,7 @@ export function LiveNationalResultsView({
     );
   }
 
+  const updatedAt = Date.parse(aggregate.updatedAt);
   return (
     <div lang={lang} className="space-y-3">
       {refreshFailed ? (
@@ -82,7 +87,13 @@ export function LiveNationalResultsView({
           </button>
         </p>
       ) : null}
-      <NationalLiveRanking poll={poll} aggregate={aggregate} lang={lang} live updatedAt={updatedAt} />
+      <NationalLiveRanking
+        poll={poll}
+        aggregate={aggregate}
+        lang={lang}
+        live={!refreshFailed}
+        updatedAt={Number.isFinite(updatedAt) ? updatedAt : null}
+      />
     </div>
   );
 }

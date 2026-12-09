@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { womenRepEntries, portraitSourcesForRep } from "@/lib/women-reps-directory";
+import { womenRepEntries, portraitSourcesForRep, womenRepProfilePath } from "@/lib/women-reps-directory";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { resolveLang, LANG_COOKIE } from "@/lib/lang-cookie";
 import { t } from "@/lib/i18n";
@@ -35,7 +35,7 @@ export default function WomenRepresentativesHubPage() {
           {entries.map((e) => (
             <li key={e.code}>
               <Link
-                href={`/women-representatives/${e.slug}`}
+                href={womenRepProfilePath(e.slug)}
                 className="flex gap-3 rounded-lg border border-border-subtle p-3 transition hover:border-nairobi-deep/30 dark:border-white/10"
               >
                 <RepresentativePortrait label={e.displayName} sources={portraitSourcesForRep(e)} />

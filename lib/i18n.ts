@@ -122,6 +122,12 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "Names and photos for orientation only — not performance scores. Portraits courtesy of KEWOPA.",
     sw: "Majina na picha kwa mwongozo tu — si alama za utendaji. Picha kwa hisani ya KEWOPA.",
   },
+  "womenReps.profile.role": { en: "County Woman Representative", sw: "Mwakilishi wa Wanawake wa Kaunti" },
+  "womenReps.profile.parliament": { en: "Read the National Assembly profile", sw: "Soma wasifu wa Bunge la Kitaifa" },
+  "womenReps.profile.results": { en: "Live poll results for {county}", sw: "Matokeo ya moja kwa moja ya {county}" },
+  "womenReps.profile.rank": { en: "National rank", sw: "Nafasi ya kitaifa" },
+  "womenReps.profile.unranked": { en: "This county has no published rank yet.", sw: "Kaunti hii bado haina nafasi iliyochapishwa." },
+  "womenReps.profile.portraitCredit": { en: "Portrait by KEWOPA", sw: "Picha kutoka KEWOPA" },
 
   // --- national share & poster ---
   "national.share.sectionTitle": {
@@ -148,18 +154,18 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "share.menu.more": { en: "More share options…", sw: "Chaguo zingine za kushiriki…" },
   "national.poster.title": { en: "Download rankings poster", sw: "Pakua bango la matokeo" },
   "national.poster.trigger": { en: "Download poster", sw: "Pakua bango" },
-  "national.poster.topN": { en: "Top {n}", sw: "Bora {n}" },
-  "national.rankings.disclaimer": {
-    en: "This is a voluntary online public opinion poll conducted by Sauti Mtaani. Results reflect participating users and are not necessarily representative of all residents or registered voters in Kenya. This is not an official election or a scientifically representative survey.",
-    sw: "Hii ni kura ya maoni ya hiari mtandaoni inayoendeshwa na Sauti Mtaani. Matokeo yanaonyesha maoni ya wanaoshiriki na hayawakilishi lazima wakazi wote au wapiga kura waliosajiliwa Kenya. Hii si uchaguzi rasmi wala utafiti wa kisayansi wa maoni.",
+  "national.poster.downloadFailed": {
+    en: "Could not download the poster. Please try again.",
+    sw: "Bango halikuweza kupakuliwa. Tafadhali jaribu tena.",
   },
+  "national.poster.topN": { en: "Top {n}", sw: "Bora {n}" },
   "national.rankings.search": {
     en: "Search representative or county",
     sw: "Tafuta mwakilishi au kaunti",
   },
   "national.rankings.tiedRank": { en: "Tied #{rank}", sw: "Sare #{rank}" },
   "national.rankings.approval": { en: "Positive approval", sw: "Asilimia ya kukubalika" },
-  "national.rankings.countyProfile": { en: "County profile", sw: "Wasifu wa kaunti" },
+  "national.rankings.countyProfile": { en: "Representative profile", sw: "Wasifu wa mwakilishi" },
   "national.rankings.live": { en: "Live", sw: "Moja kwa moja" },
   "national.rankings.order": {
     en: "Ranked by the percentage of ratings marked Excellent or Good. Counties with the same approval share a rank, with more ratings listed first.",

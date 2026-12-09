@@ -11,6 +11,7 @@ import {
   NATIONAL_PERFORMANCE_POLL_TITLE,
   SITE_ORIGIN,
   nationalRankingsOgImageUrl,
+  nationalRankingsPreviewVersion,
 } from "@/lib/national-share";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
   let title = `${NATIONAL_PERFORMANCE_POLL_TITLE} — Live leaderboard`;
   try {
     const agg = await buildNationalAggregate();
-    imageUrl = nationalRankingsOgImageUrl(SITE_ORIGIN, agg.updatedAt);
+    imageUrl = nationalRankingsOgImageUrl(SITE_ORIGIN, await nationalRankingsPreviewVersion(agg));
     const leaders = leaderboardShareLines(agg.rows, 3);
     if (leaders.length > 0) {
       title = `🏆 ${leaders[0]} — ${NATIONAL_PERFORMANCE_POLL_TITLE}`;
-      description = `Live leaderboard: ${leaders.join(" · ")}. ${agg.acceptedCount.toLocaleString()} citizen ratings. Share or download a rankings poster.`;
+      description = `${leaders.join(" · ")}. ${agg.acceptedCount.toLocaleString()} accepted votes. See the live rankings and representative profiles.`;
     }
   } catch {
     /* defaults */

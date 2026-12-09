@@ -1,7 +1,8 @@
 import { formatApprovalPct, orderRankedCounties } from "./national-approval";
-import type { NationalCountyPublicRow } from "./national-aggregates";
-import { NATIONAL_PERFORMANCE_POLL_ID } from "./national-constants";
+import type { NationalAggregatePayload, NationalCountyPublicRow } from "./national-aggregates";
+import { NATIONAL_PERFORMANCE_POLL_ID, NATIONAL_RESULTS_PATH } from "./national-constants";
 import { pollSlug } from "./poll-slug";
+import { womenRepBySlug } from "./women-reps-directory";
 
 export const NATIONAL_PERFORMANCE_POLL_TITLE = "Women Representatives Performance Rankings 2026";
 
@@ -12,7 +13,7 @@ export function nationalPollSlug(): string {
 }
 
 export function nationalRankingsUrl(origin = SITE_ORIGIN): string {
-  return `${origin}/women-representatives/results`;
+  return `${origin}${NATIONAL_RESULTS_PATH}`;
 }
 
 /** Live social card API (avoids Next opengraph-image immutable 1y CDN cache). */
@@ -30,7 +31,7 @@ function nationalOgImageApiUrl(
   return q ? `${origin}${NATIONAL_OG_IMAGE_API_PATH}?${q}` : `${origin}${NATIONAL_OG_IMAGE_API_PATH}`;
 }
 
-/** OG preview URL; pass aggregate `updatedAt` so crawlers refresh when rankings shift. */
+/** OG preview URL with a new key when the published standings change. */
 export function nationalRankingsOgImageUrl(origin = SITE_ORIGIN, version?: string): string {
   return nationalOgImageApiUrl(origin, "rankings", version);
 }
@@ -39,11 +40,13 @@ export function nationalBallotOgImageUrl(origin = SITE_ORIGIN, version?: string)
   return nationalOgImageApiUrl(origin, "ballot", version);
 }
 
-/** Rankings page URL for share menus — optional bust helps messengers refetch link previews. */
-export function nationalRankingsSharePageUrl(origin = SITE_ORIGIN, cacheBust?: string): string {
-  const base = `${origin}/women-representatives/results`;
-  if (!cacheBust) return base;
-  return `${base}?v=${encodeURIComponent(cacheBust)}`;
+export async function nationalRankingsPreviewVersion(aggregate: NationalAggregatePayload): Promise<string> {
+  const rows = topRankedRows(aggregate.rows, 3).map((row) => [
+    row.countyCode, row.rank, row.representativeName, row.substantive, row.excellent + row.good, row.positiveApprovalPct,
+  ]);
+  const payload = new TextEncoder().encode(JSON.stringify([aggregate.acceptedCount, rows]));
+  const digest = await crypto.subtle.digest("SHA-256", payload);
+  return Array.from(new Uint8Array(digest).slice(0, 8), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /** Stable public entry for share buttons, WhatsApp, and CTAs (redirects to the live ballot). */
@@ -56,7 +59,9 @@ export function nationalBallotUrl(origin = SITE_ORIGIN): string {
 /** Whether the header Share menu should promote the vote link vs live rankings. */
 export function nationalShareFocus(pathname: string | null | undefined): "page" | "rankings" | "ballot" {
   if (!pathname) return "page";
-  if (pathname.includes("/women-representatives/results")) return "rankings";
+  if (pathname === NATIONAL_RESULTS_PATH || pathname.startsWith(`${NATIONAL_RESULTS_PATH}/`)) return "rankings";
+  const profileSlug = pathname.match(/^\/women-representatives\/([^/]+)\/?$/)?.[1];
+  if (profileSlug && womenRepBySlug(profileSlug)) return "page";
   const ballotSlugPath = `/polls/${nationalPollSlug()}`;
   if (
     pathname === NATIONAL_BALLOT_ENTRY_PATH ||
@@ -88,11 +93,13 @@ export function nationalRankingsShareText(
   lang: "en" | "sw" = "en"
 ): string {
   const lines = leaderboardShareLines(rows, 3);
-  const board = lines.length > 0 ? lines.join(" · ") : lang === "sw" ? "Matokeo ya moja kwa moja" : "Live county rankings";
+  const board = lines.length > 0 ? `${lines.join("\n")}\n` : "";
   if (lang === "sw") {
-    return `🏆 ${NATIONAL_PERFORMANCE_POLL_TITLE}\n${board}\n${acceptedCount.toLocaleString()} kura. Tathmini Mwakilishi wa Wanawake wa kaunti yako — jibu moja kwa mtu:`;
+    const total = acceptedCount > 0 ? `${acceptedCount.toLocaleString("sw-KE")} kura zilizokubaliwa. ` : "";
+    return `Ukadiriaji wa Utendaji wa Wawakilishi wa Wanawake 2026\n${board}${total}Tazama nafasi za sasa na wasifu wa wawakilishi.`;
   }
-  return `🏆 ${NATIONAL_PERFORMANCE_POLL_TITLE}\n${board}\n${acceptedCount.toLocaleString()} votes. Rate your county Woman Representative — one vote per person:`;
+  const total = acceptedCount > 0 ? `${acceptedCount.toLocaleString("en-KE")} accepted votes. ` : "";
+  return `${NATIONAL_PERFORMANCE_POLL_TITLE}\n${board}${total}See the live rankings and representative profiles.`;
 }
 
 export function nationalBallotShareText(lang: "en" | "sw" = "en"): string {

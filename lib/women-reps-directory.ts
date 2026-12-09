@@ -10,6 +10,7 @@ export interface WomenRepEntry {
   kewopaFile: string;
   kewopaBase?: string;
   localPortrait?: string;
+  parliamentPath: string;
   repId: string;
 }
 
@@ -25,6 +26,14 @@ export function womenRepByCountyCode(code: string): WomenRepEntry | undefined {
 
 export function womenRepBySlug(slug: string): WomenRepEntry | undefined {
   return ENTRIES.find((e) => e.slug === slug);
+}
+
+export function womenRepProfilePath(slug: string): string {
+  return `/women-representatives/${slug}`;
+}
+
+export function womenRepParliamentUrl(entry: WomenRepEntry): string {
+  return `https://www.parliament.go.ke${entry.parliamentPath}`;
 }
 
 export function womenRepPortraitSources(entry: WomenRepEntry): string[] {
