@@ -19,6 +19,15 @@ export const DEFAULT_NATIONAL_RANKING_THRESHOLD = 1;
 /** County-by-county Women Rep leaderboard (not `/results/<slug>` option breakdown). */
 export const NATIONAL_RESULTS_PATH = "/women-representatives/results";
 
+export type NationalPosterFormat = "full" | "top10";
+export const NATIONAL_POSTER_STORY_LIMIT = 10;
+
+export function nationalPosterFilename(format: NationalPosterFormat): string {
+  return format === "top10"
+    ? "sauti-women-reps-top-10-whatsapp.png"
+    : "sauti-women-reps-rankings-poster.png";
+}
+
 export function isNationalPerformancePoll(poll: {
   id: string;
   scope?: string | null;

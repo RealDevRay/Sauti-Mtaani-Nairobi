@@ -73,6 +73,7 @@ describe("slugMap + resolvePollRef", () => {
     ];
     expect(canonicalPollSlug(dupes[0], dupes)).toBe("survey");
     expect(canonicalPollSlug(dupes[1], dupes)).toBe("survey-2");
+    expect(resultsHref(dupes[1], "survey-2")).toBe("/results/survey-2");
   });
 
   it("pollHref and resultsHref use the slug, not the id", () => {

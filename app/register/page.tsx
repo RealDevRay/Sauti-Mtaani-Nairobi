@@ -5,7 +5,6 @@ import { AGE_BANDS, GENDERS } from "@/lib/nairobi-wards";
 import { safeNextPath } from "@/lib/flow";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
-import { LanguageToggle } from "@/components/LanguageToggle";
 import { WardCombobox } from "@/components/WardCombobox";
 import { CountyCombobox } from "@/components/CountyCombobox";
 import { NAIROBI_COUNTY_CODE } from "@/lib/national-constants";
@@ -87,14 +86,9 @@ function RegisterForm() {
   return (
     <form onSubmit={submit} className="card space-y-5">
       <PageContextNav
-        backFallback={`/consent?next=${encodeURIComponent(next)}`}
-        extra={
-          nationalScope
-            ? [{ href: "/women-representatives/poll", labelEn: "Women Reps poll", labelSw: "Kura ya wanawake" }]
-            : undefined
-        }
+        href={`/consent?next=${encodeURIComponent(next)}${nationalScope ? "&scope=national" : ""}`}
+        label={t(lang, "register.rereadConsent")}
       />
-      <LanguageToggle />
       <p className="text-xs font-bold uppercase tracking-wider text-muted-stone">
         {t(lang, "register.step")}
       </p>
@@ -103,11 +97,6 @@ function RegisterForm() {
       </h1>
       <p className="text-sm text-muted-stone">
         {nationalScope ? t(lang, "register.subNational") : t(lang, "register.sub")}
-      </p>
-      <p className="text-xs">
-        <a className="font-semibold underline text-stone-600 hover:text-nairobi-deep dark:text-stone-300 dark:hover:text-warm-sand" href={`/consent?next=${encodeURIComponent(next)}`}>
-          {t(lang, "register.rereadConsent")}
-        </a>
       </p>
 
       {/* Type-ahead combobox: 100+ wards grouped under 17 constituencies is painful

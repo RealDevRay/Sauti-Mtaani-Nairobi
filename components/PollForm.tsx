@@ -16,7 +16,6 @@ import {
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { candidateImageSources } from "@/lib/candidate-images";
-import { LanguageToggle } from "./LanguageToggle";
 import { CandidateThumb } from "./CandidateThumb";
 import { isNationalPerformancePoll } from "@/lib/national-constants";
 import { resultsHref } from "@/lib/poll-slug";
@@ -70,7 +69,7 @@ export function PollForm({
   const [voterCounty, setVoterCounty] = useState<string | null>(null);
   const errorRef = useRef<HTMLDivElement | null>(null);
   const isNationalPerformance = isNationalPerformancePoll(poll);
-  const resultsLink = resultsHref(poll);
+  const resultsLink = resultsHref(poll, slugRef);
 
   // Validation failures surface above the submit button — move focus there so
   // residents on long forms (and screen readers) actually encounter the message.
@@ -303,7 +302,6 @@ export function PollForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-7" noValidate={false}>
-      <LanguageToggle />
 
       {restored && !already && (
         <p role="status" className="rounded-lg border border-stone-300 bg-stone-50 p-3.5 text-sm font-semibold text-stone-800 dark:border-white/20 dark:bg-white/5 dark:text-warm-sand">

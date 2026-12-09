@@ -8,6 +8,7 @@ import { useLang } from "@/lib/use-lang";
 export interface ResultsListItem {
   poll: Poll;
   count: number | null;
+  href: string;
 }
 
 function ResultsCard({ item }: { item: ResultsListItem }) {
@@ -20,7 +21,7 @@ function ResultsCard({ item }: { item: ResultsListItem }) {
           ? t(lang, "results.acceptedResponsesUnknown")
           : t(lang, "results.acceptedResponses", { n: item.count })}
       </p>
-      <Link href={`/results/${item.poll.id}`} className="btn-secondary mt-3">
+      <Link href={item.href} className="btn-secondary mt-3">
         {t(lang, "results.viewBreakdown")}
       </Link>
     </article>

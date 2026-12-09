@@ -7,11 +7,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
-    const bytes = await renderNationalPosterPng(new URL(req.url).searchParams);
+    const { bytes, filename } = await renderNationalPosterPng(new URL(req.url).searchParams);
     return new NextResponse(bytes, {
       headers: {
         "Content-Type": "image/png",
-        "Content-Disposition": 'attachment; filename="sauti-women-reps-rankings-poster.png"',
+        "Content-Disposition": `attachment; filename="${filename}"`,
         "Cache-Control": "no-store",
       },
     });

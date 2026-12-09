@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { isActive } from "../components/TabNav";
+import { nationalBallotPath } from "../lib/national-registration-flow";
 
 describe("tab active-state matching", () => {
   it("matches exact paths", () => {
@@ -18,6 +19,13 @@ describe("tab active-state matching", () => {
   });
   it("does not prefix-match siblings", () => {
     expect(isActive("/admin/review", "/admin/reports")).toBe(false);
+  });
+  it("keeps the national ballot and its confirmation in Women Reps", () => {
+    for (const path of [nationalBallotPath(), `${nationalBallotPath()}/thanks`]) {
+      expect(isActive("/women-representatives", path)).toBe(true);
+      expect(isActive("/polls", path)).toBe(false);
+    }
+    expect(isActive("/polls", "/polls/nairobi-woman-representative-2027-survey")).toBe(true);
   });
   it("isolates home route / from sub-routes", () => {
     expect(isActive("/", "/")).toBe(true);

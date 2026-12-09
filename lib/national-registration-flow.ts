@@ -6,14 +6,18 @@ export function nationalBallotPath(): string {
   return `/polls/${pollSlug(NATIONAL_PERFORMANCE_POLL_ID, NATIONAL_PERFORMANCE_POLL_TITLE)}`;
 }
 
+export function isNationalBallotPath(pathname: string): boolean {
+  const ref = pathname.split("/")[2];
+  if (!pathname.startsWith("/polls/") || !ref) return false;
+  return ref === NATIONAL_PERFORMANCE_POLL_ID || ref === nationalBallotPath().split("/")[2] ||
+    ref.startsWith("women-representatives-performance-");
+}
+
 /** True when consent/register should collect Kenya county (and Nairobi ward if 047). */
 export function isNationalRegistrationNext(nextPath: string): boolean {
   const path = nextPath.split("?")[0] ?? "";
   if (path.includes("/women-representatives")) return true;
-  const ballot = nationalBallotPath();
-  if (path === ballot || path.startsWith(`${ballot}/`)) return true;
-  if (path.includes("women-representatives-performance")) return true;
-  return false;
+  return isNationalBallotPath(path);
 }
 
 export function registrationScopeSuffix(

@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { ResidentAssist } from "@/components/ResidentAssist";
 import { OfficeHelp } from "@/components/OfficeHelp";
-import { PollTicker } from "@/components/PollTicker";
+import { FeaturedPolls } from "@/components/FeaturedPolls";
 
 const STEP_KEYS = ["home.step1", "home.step2", "home.step3", "home.step4"] as const;
 
@@ -12,8 +12,6 @@ export default function Home() {
   const [lang] = useLang();
   return (
     <div className="space-y-6">
-      <PollTicker />
-
       <section className="border-b border-border-subtle pb-6 dark:border-white/10">
         <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
           {t(lang, "home.heroOverline")}
@@ -43,18 +41,13 @@ export default function Home() {
           </Link>
         </div>
         <p className="mt-4 text-sm">
-          <Link
-            href="/polls/nairobi-woman-representative-2027-survey"
-            className="font-semibold text-nairobi-deep underline hover:text-civic-orange dark:text-warm-sand"
-          >
-            {t(lang, "home.nairobi2027")}
-          </Link>
-          {" · "}
           <Link href="/women-representatives/about" className="underline text-text-secondary">
-            {lang === "sw" ? "Jinsi inavyofanya kazi" : "How rankings work"}
+            {t(lang, "womenReps.aboutLink")}
           </Link>
         </p>
       </section>
+
+      <FeaturedPolls />
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className="card !p-4 sm:!p-5">

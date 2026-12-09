@@ -4,7 +4,6 @@ import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
 import { getPollSnippet } from "@/lib/poll-snippets";
-import { resultsHref } from "@/lib/poll-slug";
 
 export interface RemainingPollSummary {
   id: string;
@@ -17,14 +16,15 @@ export interface RemainingPollSummary {
 export function ThanksView({
   pollId,
   pollSlug,
+  resultsLink,
   remainingPolls = [],
 }: {
   pollId: string;
-  pollSlug?: string;
+  pollSlug: string;
+  resultsLink: string;
   remainingPolls?: RemainingPollSummary[];
 }) {
   const [lang] = useLang();
-  const resultsLink = resultsHref({ id: pollId, title: "" });
   // The thanks URL is guessable — only celebrate when this browser actually
   // holds the participation receipt; otherwise route back to the poll.
   const [confirmed, setConfirmed] = useState<boolean | null>(null);
@@ -58,7 +58,7 @@ export function ThanksView({
         <p className="mt-2 text-sm text-muted-stone">
           {lang === "sw" ? "Jibu maswali kwanza — majibu yako yakipokelewa utaona ukurasa huu." : "Answer the questions first — you'll land here once your answers are received."}
         </p>
-        <Link href={`/polls/${pollSlug ?? pollId}`} className="btn-primary mt-5">
+        <Link href={`/polls/${pollSlug}`} className="btn-primary mt-5">
           {t(lang, "results.takePart")}
         </Link>
       </div>

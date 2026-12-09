@@ -28,7 +28,9 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   // --- shared ---
   "common.language": { en: "Language", sw: "Lugha" },
   "a11y.skipToMain": { en: "Skip to main content", sw: "Nenda moja kwa moja hadi maudhui" },
-  "nav.scrollHint": { en: "More tabs — scroll sideways", sw: "Vichupo vingine — telezesha upande" },
+  "nav.brandHome": { en: "Sauti Mtaani Nairobi home", sw: "Nyumbani kwa Sauti Mtaani Nairobi" },
+  "nav.menu": { en: "Menu", sw: "Menyu" },
+  "nav.primary": { en: "Main navigation", sw: "Urambazaji mkuu" },
   "common.optional": { en: "optional", sw: "si lazima" },
   "common.required": { en: "required", sw: "lazima" },
   "common.optionalLong": {
@@ -83,7 +85,7 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   },
   "register.submitNational": { en: "Save and continue to the poll", sw: "Hifadhi na endelea kwenye kura" },
   "register.step": { en: "Step 2 of 2 — Register", sw: "Hatua ya 2 kati ya 2 — Usajili" },
-  "register.rereadConsent": { en: "← Re-read the consent notice", sw: "← Soma tena taarifa ya idhini" },
+  "register.rereadConsent": { en: "Back to the consent notice", sw: "Rudi kwenye taarifa ya idhini" },
 
   // --- county combobox (national) ---
   "county.label": { en: "County", sw: "Kaunti" },
@@ -112,15 +114,11 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     sw: "Nafasi zinatengenezwa kwa kura hizo tu (si faili tofauti ya utafiti kwenye tovuti hii).",
   },
   "womenReps.aboutLink": { en: "How the rankings are calculated", sw: "Jinsi nafasi zinavyohesabiwa" },
-  "womenReps.hubIntro": {
-    en: "One question, one vote per person — your judgment of the full 2022–2026 term: representation and Parliament, NGAAF funds and projects, and impact on the ground. The rankings are built only from those votes.",
-    sw: "Swali moja, kura moja kwa mtu — tathmini yako ya muhula 2022–2026: uwakilishi na Bunge, fedha na miradi ya NGAAF, na athari mashinani. Nafasi zinatengenezwa kwa kura hizo tu.",
-  },
   "womenReps.rankingsLink": { en: "rankings", sw: "nafasi" },
   "womenReps.directoryTitle": { en: "County directory", sw: "Orodha ya kaunti" },
   "womenReps.directoryNote": {
-    en: "Names and photos for orientation only — not performance scores. Portraits courtesy of KEWOPA.",
-    sw: "Majina na picha kwa mwongozo tu — si alama za utendaji. Picha kwa hisani ya KEWOPA.",
+    en: "Portraits courtesy of",
+    sw: "Picha kwa hisani ya",
   },
   "womenReps.profile.role": { en: "County Woman Representative", sw: "Mwakilishi wa Wanawake wa Kaunti" },
   "womenReps.profile.parliament": { en: "Read the National Assembly profile", sw: "Soma wasifu wa Bunge la Kitaifa" },
@@ -154,6 +152,9 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "share.menu.more": { en: "More share options…", sw: "Chaguo zingine za kushiriki…" },
   "national.poster.title": { en: "Download rankings poster", sw: "Pakua bango la matokeo" },
   "national.poster.trigger": { en: "Download poster", sw: "Pakua bango" },
+  "national.poster.preparing": { en: "Preparing poster…", sw: "Tunatayarisha bango…" },
+  "national.poster.full": { en: "Full rankings", sw: "Nafasi zote" },
+  "national.poster.topTen": { en: "Top 10 · WhatsApp Status", sw: "Kumi bora · Hali ya WhatsApp" },
   "national.poster.downloadFailed": {
     en: "Could not download the poster. Please try again.",
     sw: "Bango halikuweza kupakuliwa. Tafadhali jaribu tena.",
@@ -340,17 +341,14 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   },
   "home.takePart": { en: "Rate your Woman Representative", sw: "Tathmini Mwakilishi wako wa Wanawake" },
   "home.seeResults": { en: "National rankings", sw: "Nafasi za kitaifa" },
-  "home.nairobi2027": {
-    en: "Nairobi only: 2027 preference survey →",
-    sw: "Nairobi pekee: utafiti wa mapendekezo 2027 →",
-  },
+  "home.featuredPolls": { en: "Featured polls", sw: "Kura zilizoteuliwa" },
   "home.howItWorks": { en: "How it works", sw: "Jinsi inavyofanya kazi" },
   "home.step1": { en: "Read the short consent notice.", sw: "Soma taarifa fupi ya idhini." },
   "home.step2": {
     en: "Register with your county (Nairobi wards only if your county is Nairobi), age band and gender.",
     sw: "Jisajili kwa kaunti yako (kata za Nairobi ikiwa uko Nairobi), kikundi cha umri na jinsia.",
   },
-  "home.step3": { en: "Answer a 2–4 question poll.", sw: "Jibu kura yenye maswali 2–4." },
+  "home.step3": { en: "Answer the poll questions.", sw: "Jibu maswali ya kura." },
   "home.step4": {
     en: "See privacy-safe live results.",
     sw: "Ona matokeo ya sasa yaliyolindwa kifaragha.",
@@ -388,15 +386,8 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "pollcard.takePart": { en: "Take part", sw: "Shiriki" },
   "pollcard.liveResults": { en: "Live results", sw: "Matokeo ya sasa" },
   "pollcard.openAllYear": { en: "Open all year", sw: "Wazi mwaka mzima" },
-  "pollcard.questionsStatus": {
-    en: "{n} questions · Status: {status}",
-    sw: "Maswali {n} · Hali: {status}",
-  },
-  // Singular form — "1 questions" reads as a bug on the 1-question ballot.
-  "pollcard.questionsStatusOne": {
-    en: "1 question · Status: {status}",
-    sw: "Swali 1 · Hali: {status}",
-  },
+  "pollcard.questions": { en: "{n} questions", sw: "Maswali {n}" },
+  "pollcard.oneQuestion": { en: "1 question", sw: "Swali 1" },
   "pollcard.statusLive": { en: "live", sw: "inaendelea" },
   "pollcard.statusClosed": { en: "closed", sw: "imefungwa" },
   "pollcard.statusDraft": { en: "draft", sw: "rasimu" },
@@ -515,7 +506,7 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   },
   "poll.notYetOpenBody": { en: "This poll is not yet open.", sw: "Kura hii bado haijafunguliwa." },
   "poll.viewResults": { en: "View results", sw: "Ona matokeo" },
-  "poll.backToAll": { en: "← All polls", sw: "← Kura Zote" },
+  "poll.backToAll": { en: "All polls", sw: "Kura zote" },
   "poll.draftRestored": {
     en: "Your answers were kept — review and submit when ready.",
     sw: "Majibu yako yamehifadhiwa — pitia kisha utume ukiwa tayari.",
@@ -551,7 +542,7 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "results.acceptedResponses": { en: "Accepted responses: {n}", sw: "Majibu yaliyokubaliwa: {n}" },
   "results.acceptedResponsesUnknown": { en: "Accepted responses: —", sw: "Majibu yaliyokubaliwa: —" },
   "results.viewBreakdown": { en: "View breakdown", sw: "Ona muhtasari" },
-  "results.backToAll": { en: "← All results", sw: "← Matokeo Yote" },
+  "results.backToAll": { en: "All results", sw: "Matokeo yote" },
   "results.unavailable": {
     en: "Detailed breakdowns are unavailable right now (backend not configured or no responses yet). Question structure is shown below.",
     sw: "Muhtasari wa kina haupatikani kwa sasa (mfumo wa nyuma haujawekwa au hakuna majibu bado). Muundo wa maswali umeonyeshwa hapa chini.",
@@ -573,7 +564,6 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
   "charts.noBreakdownYet": { en: "No breakdown available yet.", sw: "Hakuna muhtasari unaopatikana bado." },
 
   // --- footer ---
-  "footer.tagline": { en: "Your voice. Your ward. Your Nairobi.", sw: "Sauti yako. Kata yako. Nairobi yako." },
   "footer.controller": { en: "Controller: {controller}", sw: "Msimamizi wa data: {controller}" },
   "footer.contact": { en: "Contact: {contact}", sw: "Mawasiliano: {contact}" },
   "footer.odpcLabel": { en: "ODPC status:", sw: "Hali ya ODPC:" },
@@ -582,7 +572,6 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "Registration details available from the Controller on request.",
     sw: "Maelezo ya usajili yanapatikana kwa Msimamizi ukiomba.",
   },
-  "footer.about": { en: "About the Office & NGAAF", sw: "Kuhusu Ofisi na NGAAF" },
   "footer.staffSignIn": { en: "Staff sign-in", sw: "Ingia (wafanyakazi)" },
   "settings.allowlistHeading": { en: "Who can sign in as staff", sw: "Nani anaweza kuingia kama mfanyakazi" },
   "settings.allowlistBody": {

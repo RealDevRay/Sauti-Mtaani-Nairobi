@@ -15,7 +15,6 @@ export function SiteFooter() {
       <div className="content-width grid gap-6 py-8 sm:grid-cols-2">
         <div>
           <p className="font-bold text-white">Sauti Mtaani Nairobi</p>
-          <p className="mt-1 italic">{t(lang, "footer.tagline")}</p>
           <p className="mt-3 text-sm leading-relaxed">
             {t(lang, "footer.controller", { controller })}
             {contact ? (
@@ -34,7 +33,6 @@ export function SiteFooter() {
           <Link className="hover:underline" href="/privacy">{t(lang, "home.privacyNotice")}</Link>
           <Link className="hover:underline" href="/delete-data">{t(lang, "home.deleteData")}</Link>
           <Link className="hover:underline" href="/methodology">{t(lang, "home.methodology")}</Link>
-          <Link className="hover:underline" href="/about">{t(lang, "footer.about")}</Link>
           <Link className="text-warm-sand/60 hover:underline hover:text-warm-sand" href="/admin/login">{t(lang, "footer.staffSignIn")}</Link>
         </nav>
       </div>

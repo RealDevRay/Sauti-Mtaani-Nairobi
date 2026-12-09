@@ -6,8 +6,7 @@ import { formatCountyWithCode } from "@/lib/county-display";
 import { t, type Lang } from "@/lib/i18n";
 import type { NationalCountyPublicRow } from "@/lib/national-aggregates";
 import { formatApprovalPct } from "@/lib/national-approval";
-import { NATIONAL_ASSESSMENT_TERM, NATIONAL_RESULTS_PATH } from "@/lib/national-constants";
-import { NATIONAL_BALLOT_ENTRY_PATH } from "@/lib/national-share";
+import { NATIONAL_ASSESSMENT_TERM } from "@/lib/national-constants";
 import { useLang } from "@/lib/use-lang";
 import { portraitSourcesForRep, womenRepParliamentUrl, type WomenRepEntry } from "@/lib/women-reps-directory";
 
@@ -20,10 +19,6 @@ export function WomanRepresentativeProfile({ entry, result, initialLang }: {
 
   return (
     <div lang={lang} className="max-w-4xl space-y-5">
-      <Link href="/women-representatives" className="text-sm font-semibold underline underline-offset-4">
-        ← {t(lang, "womenReps.directoryTitle")}
-      </Link>
-
       <header className="overflow-hidden rounded-xl border border-border-subtle bg-civic-white dark:border-white/10 dark:bg-nairobi-deep">
         <div className="h-1.5 bg-civic-orange" />
         <div className="flex flex-wrap items-center gap-5 p-5 sm:gap-7 sm:p-8">
@@ -68,17 +63,11 @@ export function WomanRepresentativeProfile({ entry, result, initialLang }: {
             {t(lang, result ? "womenReps.profile.unranked" : "national.rankings.temporarilyUnavailable")}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link href={NATIONAL_RESULTS_PATH} className="font-semibold underline underline-offset-4">{t(lang, "womenReps.nav.rankings")}</Link>
-          <Link href="/women-representatives/about#ranking-methodology" className="text-sm underline underline-offset-4">
-            {t(lang, "national.rankings.methodologyLink")}
-          </Link>
-        </div>
+        <Link href="/women-representatives/about#ranking-methodology" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+          {t(lang, "national.rankings.methodologyLink")}
+        </Link>
       </section>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={NATIONAL_BALLOT_ENTRY_PATH} className="btn-primary">{t(lang, "womenReps.nav.vote")}</Link>
-        <p className="text-xs text-text-secondary">{t(lang, "womenReps.profile.portraitCredit")}</p>
-      </div>
+      <p className="text-xs text-text-secondary">{t(lang, "womenReps.profile.portraitCredit")}</p>
     </div>
   );
 }

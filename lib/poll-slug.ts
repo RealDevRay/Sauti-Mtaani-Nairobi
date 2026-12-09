@@ -70,9 +70,10 @@ export function pollHref(poll: { id: string; title: string }, polls?: { id: stri
 }
 
 /** Canonical shareable results href for a poll. */
-export function resultsHref(poll: { id: string; title: string }, polls?: { id: string; title: string }[]): string {
+export function resultsHref(poll: { id: string; title: string }, pollsOrSlug?: { id: string; title: string }[] | string): string {
   if (isNationalPerformancePoll(poll)) return NATIONAL_RESULTS_PATH;
-  return `/results/${canonicalPollSlug(poll, polls)}`;
+  const slug = typeof pollsOrSlug === "string" ? pollsOrSlug : canonicalPollSlug(poll, pollsOrSlug);
+  return `/results/${slug}`;
 }
 
 /**

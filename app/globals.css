@@ -19,6 +19,7 @@
 
 html {
   overflow-x: clip;
+  scroll-padding-bottom: calc(var(--smn-participation-height, 4.5rem) + 0.75rem);
 }
 
 body {
@@ -38,7 +39,7 @@ body {
   position: fixed;
   z-index: 40;
   inset: auto;
-  bottom: max(4.75rem, calc(env(safe-area-inset-bottom, 0px) + 3.25rem));
+  bottom: calc(var(--smn-participation-height, 4.5rem) + 0.75rem);
   right: max(1rem, env(safe-area-inset-right, 0px));
   width: 3rem;
   height: 3rem;
@@ -50,10 +51,12 @@ body {
   z-index: 35;
   inset: auto 0 0 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  max-height: min(40dvh, 18rem);
+  overflow-y: auto;
 }
 
 .smn-fixed-bottom-spacer {
-  height: max(3.75rem, calc(2.75rem + env(safe-area-inset-bottom, 0px)));
+  height: var(--smn-participation-height, 4.5rem);
 }
 
 :focus-visible {
@@ -69,24 +72,6 @@ body {
 
 .card-interactive {
   @apply card transition-shadow hover:shadow-md;
-}
-
-.tab-scroll {
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
-  mask-image: linear-gradient(to right, black 92%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black 92%, transparent 100%);
-}
-
-.tab-scroll::-webkit-scrollbar {
-  height: 4px;
-}
-
-.tab-scroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,4 +16,9 @@ describe("national ranking graphics", () => {
   it("keeps the landscape share preview at 1200 × 630 with three leaders", () => {
     expect([OG_SHARE_WIDTH, OG_SHARE_HEIGHT, OG_SHARE_LEADER_COUNT]).toEqual([1200, 630, 3]);
   });
+
+  it("uses a 9:16 canvas for the WhatsApp Status poster", () => {
+    expect(posterDimensions(10, "top10")).toEqual({ width: 1080, height: 1920 });
+    expect(posterDimensions(3, "top10")).toEqual({ width: 1080, height: 1920 });
+  });
 });

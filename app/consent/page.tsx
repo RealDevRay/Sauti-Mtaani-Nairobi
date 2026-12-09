@@ -6,7 +6,6 @@ import { safeNextPath } from "@/lib/flow";
 import { registrationScopeSuffix } from "@/lib/national-registration-flow";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
-import { LanguageToggle } from "@/components/LanguageToggle";
 import { Spinner } from "@/components/Spinner";
 
 export default function ConsentPage() {
@@ -56,7 +55,6 @@ function ConsentForm() {
 
   return (
     <div className="card space-y-4">
-      <LanguageToggle />
       <p className="text-xs font-bold uppercase tracking-wider text-muted-stone" aria-label={lang === "sw" ? "Hatua ya 1 kati ya 2" : "Step 1 of 2"}>
         {lang === "sw" ? "Hatua ya 1 kati ya 2 — Idhini" : "Step 1 of 2 — Consent"}
       </p>

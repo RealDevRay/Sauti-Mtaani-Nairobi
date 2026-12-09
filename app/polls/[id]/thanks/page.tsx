@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getPoll, listPolls } from "@/lib/polls";
-import { resolvePollRef, canonicalPollSlug } from "@/lib/poll-slug";
+import { resolvePollRef, canonicalPollSlug, resultsHref } from "@/lib/poll-slug";
 import { ThanksView } from "@/components/ThanksView";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +38,7 @@ export default async function Thanks({ params }: { params: { id: string } }) {
     <ThanksView
       pollId={poll.id}
       pollSlug={canonical}
+      resultsLink={resultsHref(poll, canonical)}
       remainingPolls={remainingPolls}
     />
   );

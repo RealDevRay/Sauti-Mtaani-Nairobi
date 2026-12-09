@@ -54,7 +54,7 @@ export function LanguageToggle({
               onClick={() => setLang(l.code)}
               aria-pressed={isActive}
               aria-label={l.ariaLabel}
-              className={`relative z-10 min-h-[40px] flex-1 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
+              className={`relative z-10 min-h-11 flex-1 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${
                 isActive
                   ? inverted
                     ? "text-nairobi-deep"

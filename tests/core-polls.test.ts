@@ -120,11 +120,10 @@ describe("core poll provisioning rows", () => {
     expect(candidateInitials("Tabitha Mutinda — Wiper")).toBe("TM");
   });
 
-  it("renders '1 question' (singular) for the single-question ballot", () => {
-    expect(t("en", "pollcard.questionsStatusOne", { n: 1, status: "live" })).toBe("1 question · Status: live");
-    expect(t("sw", "pollcard.questionsStatusOne", { n: 1, status: "inaendelea" })).toBe("Swali 1 · Hali: inaendelea");
-    expect(t("en", "pollcard.questionsStatus", { n: 3, status: "live" })).toBe("3 questions · Status: live");
-    expect(t("en", "pollcard.questionsStatusOne", { n: 1, status: "live" })).not.toContain("questions");
+  it("renders the question count separately from the poll status badge", () => {
+    expect(t("en", "pollcard.oneQuestion")).toBe("1 question");
+    expect(t("sw", "pollcard.oneQuestion")).toBe("Swali 1");
+    expect(t("en", "pollcard.questions", { n: 3 })).toBe("3 questions");
   });
 
   it("leads the polls list with the national performance poll (featured-first)", () => {

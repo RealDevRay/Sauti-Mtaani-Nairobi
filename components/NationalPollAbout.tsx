@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { NationalPerformanceRubric } from "@/components/NationalPerformanceRubric";
 import { t, type Lang } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
@@ -54,10 +53,6 @@ export function NationalPollAbout({ initialLang, threshold }: { initialLang: Lan
         <p>{t(lang, "national.methodology.limits")}</p>
       </section>
 
-      <div className="flex flex-wrap gap-3 pt-2">
-        <Link href="/women-representatives/poll" className="btn-primary">{t(lang, "womenReps.nav.vote")}</Link>
-        <Link href="/women-representatives/results" className="btn-secondary">{t(lang, "womenReps.nav.rankings")}</Link>
-      </div>
     </div>
   );
 }

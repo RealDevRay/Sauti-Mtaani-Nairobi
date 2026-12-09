@@ -9,11 +9,10 @@ import { ResultsExplainer } from "@/components/ResultsExplainer";
 import { LiveRanking } from "@/components/LiveRanking";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/use-lang";
-import { pollHref, pollSlug } from "@/lib/poll-slug";
+import { pollHref } from "@/lib/poll-slug";
 import { getPollSnippet } from "@/lib/poll-snippets";
-import { PollShareButton } from "./PollShareButton";
 import { PageContextNav } from "@/components/PageContextNav";
-import { isNationalPerformancePoll, NATIONAL_RESULTS_PATH } from "@/lib/national-constants";
+import { isNationalPerformancePoll } from "@/lib/national-constants";
 
 function ageLabel(updatedAt: number | null, now: number, lang: "en" | "sw"): string {
   if (updatedAt === null) return lang === "sw" ? "Moja kwa moja" : "Live";
@@ -85,20 +84,7 @@ export function ResultsDetailView({
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <PageContextNav
-          backFallback={isNational ? NATIONAL_RESULTS_PATH : "/results"}
-          extra={
-            isNational
-              ? [
-                  { href: "/women-representatives", labelEn: "Women Reps 2026", labelSw: "Wanawake 2026" },
-                  { href: "/women-representatives/poll", labelEn: "Rate performance", labelSw: "Tathmini" },
-                ]
-              : [{ href: "/polls", labelEn: "Polls", labelSw: "Kura" }]
-          }
-        />
-        <PollShareButton title={pollTitle(poll, lang)} slug={pollSlug(poll.id, poll.title)} />
-      </div>
+      <PageContextNav href="/results" label={t(lang, "results.backToAll")} mobileOnly />
       <div className="flex flex-wrap items-center gap-2.5">
         <h1 className="font-serif text-2xl font-bold tracking-tight text-nairobi-deep dark:text-warm-sand sm:text-3xl">
           {pollTitle(poll, lang)}

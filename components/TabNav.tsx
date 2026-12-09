@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useLang } from "@/lib/use-lang";
-import { t } from "@/lib/i18n";
+import { isNationalBallotPath } from "@/lib/national-registration-flow";
 
 export interface TabItem {
   href: string;
@@ -27,28 +27,30 @@ export interface TabItem {
 export function isActive(href: string, pathname: string): boolean {
   if (href === pathname) return true;
   if (href === "/" || href === "/admin") return false; // index routes: exact only
-  if (href === "/women-representatives") return pathname === href || pathname.startsWith(`${href}/`);
+  if (isNationalBallotPath(pathname)) return href === "/women-representatives";
   return pathname.startsWith(`${href}/`);
 }
 
 export function TabNav({
   items,
   ariaLabel,
-  variant = "light",
+  primary = false,
+  onNavigate,
 }: {
   items: TabItem[];
   ariaLabel: string;
-  variant?: "light" | "inverted";
+  primary?: boolean;
+  onNavigate?: () => void;
 }): JSX.Element {
   const pathname = usePathname();
   const [lang] = useLang();
-  const inverted = variant === "inverted";
   return (
     <nav
       aria-label={ariaLabel}
-      className="tab-scroll inline-flex max-w-full items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/10"
+      className={primary
+        ? "grid grid-cols-2 gap-2 md:flex md:flex-wrap md:gap-1"
+        : "flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/10"}
     >
-      <span className="sr-only">{t(lang, "nav.scrollHint")}</span>
       {items.map((item) => {
         const active = isActive(item.href, pathname);
         const displayLabel = lang === "sw" ? (item.labelSw ?? item.label) : item.label;
@@ -60,16 +62,17 @@ export function TabNav({
           <Link
             key={item.href}
             href={item.href}
-            aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
+            aria-current={active ? (item.href === pathname ? "page" : "location") : undefined}
             aria-label={accessibleName}
-            title={accessibleName}
             className={[
-              "inline-flex min-h-[44px] snap-start items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
+              "inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold leading-snug transition-colors",
+              primary ? "border border-white/15 md:border-transparent" : "justify-center",
               active
-                ? inverted
-                  ? "border-b-2 border-office-orange bg-white/20 text-white shadow-sm"
+                ? primary
+                  ? "bg-white/15 text-white ring-1 ring-inset ring-office-orange/80"
                   : "bg-civic-white text-nairobi-deep shadow-sm dark:bg-white/15 dark:text-warm-sand"
-                : inverted
+                : primary
                   ? "text-warm-sand hover:bg-white/10 hover:text-white"
                   : "text-muted-stone hover:bg-black/5 hover:text-nairobi-deep dark:text-warm-sand/70 dark:hover:text-warm-sand",
             ].join(" ")}
@@ -81,9 +84,6 @@ export function TabNav({
               </span>
             ) : (
               displayLabel
-            )}
-            {item.ariaLabel && !item.label && (
-              <span className="sr-only">{accessibleName}</span>
             )}
             {typeof item.badge === "number" && item.badge > 0 ? (
               <span className="ml-1.5 rounded-full bg-office-orange px-1.5 text-xs font-bold text-white">

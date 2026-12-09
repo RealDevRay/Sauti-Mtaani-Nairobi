@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { getPublicAggregate } from "@/lib/aggregates";
 import { getPublicThreshold } from "@/lib/threshold";
 import { listPolls } from "@/lib/polls";
+import { resultsHref } from "@/lib/poll-slug";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function ResultsIndex() {
       } catch {
         count = null;
       }
-      return { poll, count };
+      return { poll, count, href: resultsHref(poll, polls) };
     })
   );
   return (
