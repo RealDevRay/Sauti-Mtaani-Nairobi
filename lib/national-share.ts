@@ -1,4 +1,4 @@
-import { formatApprovalPct } from "./national-approval";
+import { formatApprovalPct, orderRankedCounties } from "./national-approval";
 import type { NationalCountyPublicRow } from "./national-aggregates";
 import { NATIONAL_PERFORMANCE_POLL_ID } from "./national-constants";
 import { pollSlug } from "./poll-slug";
@@ -72,10 +72,7 @@ export function nationalShareFocus(pathname: string | null | undefined): "page" 
 }
 
 export function topRankedRows(rows: NationalCountyPublicRow[], limit: number) {
-  return rows
-    .filter((r) => r.rank != null && r.positiveApprovalPct != null)
-    .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
-    .slice(0, limit);
+  return orderRankedCounties(rows).slice(0, limit);
 }
 
 export function leaderboardShareLines(rows: NationalCountyPublicRow[], limit = 3): string[] {

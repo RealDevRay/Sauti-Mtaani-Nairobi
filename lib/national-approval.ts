@@ -90,6 +90,21 @@ export function rankEligibleCounties(rows: CountyApprovalResult[]): CountyApprov
   }));
 }
 
+type LeaderboardRow = Pick<CountyApprovalResult, "rank" | "positiveApprovalPct"> &
+  Partial<Pick<CountyApprovalResult, "substantive" | "countyCode">>;
+
+export function orderRankedCounties<Row extends LeaderboardRow>(rows: readonly Row[]) {
+  return rows
+    .filter((row): row is Row & { rank: number; positiveApprovalPct: number } =>
+      row.rank !== null && row.positiveApprovalPct !== null
+    )
+    .sort((a, b) =>
+      a.rank - b.rank ||
+      (b.substantive ?? 0) - (a.substantive ?? 0) ||
+      (a.countyCode ?? "").localeCompare(b.countyCode ?? "")
+    );
+}
+
 export function formatApprovalPct(pct: number | null): string {
   if (pct === null) return "—";
   return `${pct.toFixed(1)}%`;

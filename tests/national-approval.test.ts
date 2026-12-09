@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeCountyApproval,
   formatApprovalPct,
+  orderRankedCounties,
   rankEligibleCounties,
 } from "@/lib/national-approval";
 import { ratingKeyFromOptionId } from "@/lib/national-approval";
@@ -50,40 +51,35 @@ describe("national-approval", () => {
     expect(result.rankEligible).toBe(false);
   });
 
-  it("uses dense ranks and county code tie-break order", () => {
-    const rows = [
-      computeCountyApproval(
-        {
-          countyCode: "002",
-          accepted: 100,
-          excellent: 50,
-          good: 50,
-          fair: 0,
-          poor: 0,
-          very_poor: 0,
-          insufficient: 0,
-        },
-        100
-      ),
-      computeCountyApproval(
-        {
-          countyCode: "001",
-          accepted: 100,
-          excellent: 50,
-          good: 50,
-          fair: 0,
-          poor: 0,
-          very_poor: 0,
-          insufficient: 0,
-        },
-        100
-      ),
-    ];
-    const ranked = rankEligibleCounties(rows);
-    const a = ranked.find((r) => r.countyCode === "001");
-    const b = ranked.find((r) => r.countyCode === "002");
-    expect(a?.rank).toBe(1);
-    expect(b?.rank).toBe(1);
+  it("orders by approval rank, then rating count and county code within a tie", () => {
+    const counts = [
+      ["003", 2, 3],
+      ["022", 7, 11],
+      ["001", 2, 3],
+      ["035", 8, 12],
+      ["025", 7, 10],
+      ["004", 0, 0],
+    ] as const;
+    const rows = counts.map(([countyCode, positive, substantive]) =>
+      computeCountyApproval({
+        countyCode,
+        accepted: substantive,
+        excellent: positive,
+        good: 0,
+        fair: substantive - positive,
+        poor: 0,
+        very_poor: 0,
+        insufficient: 0,
+      }, 1)
+    );
+    const ordered = orderRankedCounties(rankEligibleCounties(rows));
+    expect(ordered.map(({ countyCode, rank }) => [countyCode, rank])).toEqual([
+      ["025", 1],
+      ["035", 2],
+      ["001", 2],
+      ["003", 2],
+      ["022", 3],
+    ]);
   });
 
   it("formats approval to one decimal", () => {

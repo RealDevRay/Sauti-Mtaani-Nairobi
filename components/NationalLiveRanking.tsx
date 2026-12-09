@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useLang } from "@/lib/use-lang";
 import type { Poll } from "@/lib/polls";
 import type { NationalAggregatePayload, NationalCountyPublicRow } from "@/lib/national-aggregates";
-import { formatApprovalPct } from "@/lib/national-approval";
+import { formatApprovalPct, orderRankedCounties } from "@/lib/national-approval";
 import { RankingStats } from "@/components/rankings/RankingStats";
 import { RepresentativePortrait } from "@/components/rankings/RepresentativePortrait";
 import { NationalRankingPosterDownload } from "@/components/NationalRankingPosterDownload";
@@ -13,21 +13,22 @@ import { formatCountyWithCode } from "@/lib/county-display";
 
 function NationalRankingCard({
   row,
+  rankLabel,
   voteLabel,
 }: {
   row: NationalCountyPublicRow;
+  rankLabel: string;
   voteLabel: (n: number) => string;
 }) {
   const hasScore = row.substantive > 0 && row.positiveApprovalPct != null;
   const displayPct = hasScore ? formatApprovalPct(row.positiveApprovalPct) : "—";
   const barPct = hasScore ? row.positiveApprovalPct! : 0;
-  const rankLabel = row.rank != null ? `#${row.rank}` : hasScore ? "·" : "—";
 
   return (
     <article className="flex gap-3 rounded-lg border border-border-subtle bg-civic-white p-3 dark:border-white/10 dark:bg-white/5 sm:p-3.5">
       <div className="flex flex-col items-center gap-1">
-        <span className="tabular-nums text-xs font-bold text-text-secondary" aria-hidden="true">
-          {rankLabel}
+        <span className="tabular-nums text-xs font-bold text-text-secondary">
+          {rankLabel || (hasScore ? "·" : "—")}
         </span>
         <RepresentativePortrait label={row.representativeName} sources={row.portraitSources} />
       </div>
@@ -89,21 +90,25 @@ export function NationalLiveRanking({
   const voteLabel = (n: number) =>
     n === 1 ? (lang === "sw" ? "jibu" : "rating") : lang === "sw" ? "majibu" : "ratings";
 
-  const rows = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const list = [...aggregate.rows];
-    const eligible = list.filter((r) => r.published && r.rank != null);
-    const ineligible = list.filter((r) => !r.published);
-    eligible.sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
-    ineligible.sort((a, b) => a.countyCode.localeCompare(b.countyCode));
-    const ordered = [...eligible, ...ineligible];
-    if (!needle) return ordered;
-    return ordered.filter(
-      (r) =>
+  const { orderedRows, rankCounts } = useMemo(() => {
+    const eligible = orderRankedCounties(aggregate.rows.filter((r) => r.published));
+    const ineligible = aggregate.rows
+      .filter((r) => !r.published)
+      .sort((a, b) => a.countyCode.localeCompare(b.countyCode));
+    const counts = new Map<number, number>();
+    for (const { rank } of eligible) {
+      counts.set(rank, (counts.get(rank) ?? 0) + 1);
+    }
+    return { orderedRows: [...eligible, ...ineligible], rankCounts: counts };
+  }, [aggregate.rows]);
+
+  const needle = query.trim().toLowerCase();
+  const rows = needle
+    ? orderedRows.filter((r) =>
         r.countyName.toLowerCase().includes(needle) ||
         r.representativeName.toLowerCase().includes(needle)
-    );
-  }, [aggregate.rows, query]);
+      )
+    : orderedRows;
 
   const lastUpdatedLabel =
     updatedAt != null
@@ -145,12 +150,21 @@ export function NationalLiveRanking({
         />
         <NationalRankingPosterDownload />
       </div>
+      <p className="text-xs text-text-secondary">{t(lang, "national.rankings.order")}</p>
       <ol className="grid list-none gap-3 sm:grid-cols-2">
-        {rows.map((row) => (
-          <li key={row.countyCode}>
-            <NationalRankingCard row={row} voteLabel={voteLabel} />
-          </li>
-        ))}
+        {rows.map((row) => {
+          let rankLabel = "";
+          if (row.rank != null) {
+            rankLabel = (rankCounts.get(row.rank) ?? 0) > 1
+              ? t(lang, "national.rankings.tiedRank", { rank: row.rank })
+              : `#${row.rank}`;
+          }
+          return (
+            <li key={row.countyCode}>
+              <NationalRankingCard row={row} rankLabel={rankLabel} voteLabel={voteLabel} />
+            </li>
+          );
+        })}
       </ol>
       <RankingStats
         lang={lang}

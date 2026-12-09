@@ -157,6 +157,11 @@ const STRINGS: Record<string, { en: string; sw: string }> = {
     en: "Search representative or county",
     sw: "Tafuta mwakilishi au kaunti",
   },
+  "national.rankings.tiedRank": { en: "Tied #{rank}", sw: "Sare #{rank}" },
+  "national.rankings.order": {
+    en: "Ranked by positive approval. Counties tied on approval share a rank, with more ratings listed first.",
+    sw: "Nafasi hupangwa kwa asilimia ya idhini chanya. Kaunti zenye asilimia sawa hushiriki nafasi, huku ile yenye tathmini nyingi zaidi ikionyeshwa kwanza.",
+  },
   "national.rankings.formula": {
     en: "Positive approval = (Excellent + Good) ÷ substantive ratings. “Insufficient information” responses are excluded from the denominator.",
     sw: "Idhini chanya = (Bora Sana + Nzuri) ÷ tathmini zenye maana. Majibu ya “Habari za kutosha” hayamo kwenye mgawanyo.",

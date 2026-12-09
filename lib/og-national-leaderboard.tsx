@@ -1,4 +1,4 @@
-import { formatApprovalPct } from "./national-approval";
+import { formatApprovalPct, orderRankedCounties } from "./national-approval";
 
 export type OgLeaderRow = {
   rank: number;
@@ -170,17 +170,15 @@ export function ogRowsFromRanked(
   limit: number,
   siteOrigin = "https://www.sautimtaani.site"
 ): OgLeaderRow[] {
-  return rows
-    .filter((r) => r.rank != null && r.positiveApprovalPct != null)
-    .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
+  return orderRankedCounties(rows)
     .slice(0, limit)
     .map((r) => ({
-      rank: r.rank!,
+      rank: r.rank,
       name: r.representativeName,
       county: r.countyName,
       countyCode: r.countyCode,
       pct: formatApprovalPct(r.positiveApprovalPct),
-      approvalPct: r.positiveApprovalPct ?? 0,
+      approvalPct: r.positiveApprovalPct,
       ratingCount: r.substantive ?? 0,
       countySlug: r.countySlug,
       portraitUrl: pickOgPosterPortraitUrl(r.countyCode, r.portraitSources, siteOrigin),
